@@ -1,0 +1,456 @@
+{
+  "id": "mui_progress",
+  "name": "Progress Bar",
+  "width": 280,
+  "height": 64,
+  "cornerRadius": 0,
+  "fit": "Contain",
+  "backgroundColor": "#FFFFFF",
+  "opacity": 1,
+  "objects": [
+    {
+      "id": "label",
+      "name": "Label",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 70.5,
+        "y": 21.26,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "geometry": {
+        "type": "Text",
+        "text": "Uploading",
+        "fontSize": 14,
+        "fontFamily": "Inter",
+        "fontWeight": 600,
+        "textAlign": "left",
+        "textVerticalAlign": "middle",
+        "letterSpacing": 0,
+        "lineHeight": 1.4,
+        "width": 109,
+        "height": 24
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#17171C",
+          "opacity": 1
+        }
+      },
+      "zIndex": 0,
+      "logicProperties": [
+        {
+          "id": "label_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_ink"
+        },
+        {
+          "id": "label_lp_text",
+          "name": "text",
+          "valueType": "variable",
+          "variableId": "in_labeltext"
+        }
+      ]
+    },
+    {
+      "id": "percent",
+      "name": "Percent",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 204,
+        "y": 21.26,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 0.55,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "geometry": {
+        "type": "Text",
+        "text": "40%",
+        "fontSize": 14,
+        "fontFamily": "Inter",
+        "fontWeight": 600,
+        "textAlign": "right",
+        "textVerticalAlign": "middle",
+        "letterSpacing": 0,
+        "lineHeight": 1.4,
+        "width": 120,
+        "height": 24
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#17171C",
+          "opacity": 1
+        }
+      },
+      "zIndex": 1,
+      "logicProperties": [
+        {
+          "id": "percent_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_ink"
+        },
+        {
+          "id": "percent_lp_text",
+          "name": "text",
+          "valueType": "expression",
+          "formula": "Math.round(value) + \"%\""
+        }
+      ]
+    },
+    {
+      "id": "track",
+      "name": "Track",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 140,
+        "y": 44,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 0.12,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 248,
+      "height": 10,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 248,
+        "height": 10,
+        "cornerRadius": 5,
+        "corner_radius": [
+          5,
+          5,
+          5,
+          5
+        ]
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#17171C",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 2,
+      "logicProperties": [
+        {
+          "id": "track_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_ink"
+        }
+      ]
+    },
+    {
+      "id": "fill",
+      "name": "Fill",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 65.6,
+        "y": 44,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 99.2,
+      "height": 10,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 99.2,
+        "height": 10,
+        "cornerRadius": 5
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#FF5A1F",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 3,
+      "logicProperties": [
+        {
+          "id": "fill_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_accent"
+        },
+        {
+          "id": "fill_lp_geometry.width",
+          "name": "geometry.width",
+          "valueType": "expression",
+          "formula": "Math.max(10, value / 100 * 248)"
+        },
+        {
+          "id": "fill_lp_x",
+          "name": "x",
+          "valueType": "expression",
+          "formula": "16 + Math.max(10, value / 100 * 248) / 2"
+        }
+      ]
+    },
+    {
+      "id": "pulse",
+      "name": "Pulse",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 110.2,
+        "y": 44,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 0,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 10,
+      "height": 10,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 10,
+        "height": 10,
+        "cornerRadius": 5,
+        "corner_radius": [
+          5,
+          5,
+          5,
+          5
+        ]
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#FF5A1F",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 4,
+      "logicProperties": [
+        {
+          "id": "pulse_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_accent"
+        },
+        {
+          "id": "pulse_lp_x",
+          "name": "x",
+          "valueType": "expression",
+          "formula": "16 + Math.max(10, value / 100 * 248) - 5"
+        }
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "anim_pulse",
+      "name": "Pulse",
+      "duration": 1.4,
+      "loop": true,
+      "tracks": [
+        {
+          "id": "t_6",
+          "object_id": "pulse",
+          "property": "transform.opacity",
+          "keyframes": [
+            {
+              "id": "k_7",
+              "time": 0,
+              "value": 0.5,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_8",
+              "time": 1.1,
+              "value": 0,
+              "easing": "easeOutQuart"
+            },
+            {
+              "id": "k_9",
+              "time": 1.4,
+              "value": 0,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_10",
+          "object_id": "pulse",
+          "property": "transform.scale_x",
+          "keyframes": [
+            {
+              "id": "k_11",
+              "time": 0,
+              "value": 1,
+              "easing": "easeOutQuart"
+            },
+            {
+              "id": "k_12",
+              "time": 1.1,
+              "value": 2.6,
+              "easing": "easeOutQuart"
+            },
+            {
+              "id": "k_13",
+              "time": 1.4,
+              "value": 2.6,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_14",
+          "object_id": "pulse",
+          "property": "transform.scale_y",
+          "keyframes": [
+            {
+              "id": "k_15",
+              "time": 0,
+              "value": 1,
+              "easing": "easeOutQuart"
+            },
+            {
+              "id": "k_16",
+              "time": 1.1,
+              "value": 2.6,
+              "easing": "easeOutQuart"
+            },
+            {
+              "id": "k_17",
+              "time": 1.4,
+              "value": 2.6,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "navigation": [],
+  "animationFlow": [
+    {
+      "id": "flow_load_layer_pulse",
+      "trigger": "on_load",
+      "targetAnimationId": "anim_pulse",
+      "loop": true,
+      "delay": 0
+    }
+  ],
+  "stateVariables": [],
+  "stateMachine": {
+    "inputs": [
+      {
+        "id": "in_accent",
+        "name": "accent",
+        "value": {
+          "type": "Text",
+          "value": "#FF5A1F",
+          "defaultValue": "#FF5A1F"
+        }
+      },
+      {
+        "id": "in_ink",
+        "name": "ink",
+        "value": {
+          "type": "Text",
+          "value": "#17171C",
+          "defaultValue": "#17171C"
+        }
+      },
+      {
+        "id": "in_labeltext",
+        "name": "labelText",
+        "value": {
+          "type": "Text",
+          "value": "Uploading",
+          "defaultValue": "Uploading"
+        }
+      },
+      {
+        "id": "in_value",
+        "name": "value",
+        "value": {
+          "type": "Number",
+          "value": 40,
+          "defaultValue": 40
+        }
+      }
+    ],
+    "layers": [
+      {
+        "id": "layer_pulse",
+        "name": "Pulse",
+        "entryStateId": "s_pulse_pulse",
+        "states": [
+          {
+            "id": "s_pulse_pulse",
+            "name": "Pulse",
+            "animationId": "anim_pulse",
+            "loop": true,
+            "transitions": []
+          }
+        ]
+      }
+    ],
+    "logicNodes": []
+  },
+  "physics": {
+    "enabled": false,
+    "gravity": {
+      "x": 0,
+      "y": 9.8
+    }
+  },
+  "backgroundVisible": false,
+  "seo": {
+    "title": "Progress Bar — Exode Motion UI",
+    "description": "A progress bar bound to one number. The fill and the percentage follow the value, and the leading edge pulses while it works."
+  }
+}

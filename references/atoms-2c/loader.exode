@@ -1,0 +1,999 @@
+{
+  "id": "mui_loader",
+  "name": "Loading Dots",
+  "width": 96,
+  "height": 56,
+  "cornerRadius": 0,
+  "fit": "Contain",
+  "backgroundColor": "#FFFFFF",
+  "opacity": 1,
+  "objects": [
+    {
+      "id": "dot_1",
+      "name": "Dot 1",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 26,
+        "y": 34,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 12,
+      "height": 12,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 12,
+        "height": 12,
+        "cornerRadius": 6
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#FF5A1F",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 0,
+      "logicProperties": [
+        {
+          "id": "dot_1_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_accent"
+        }
+      ]
+    },
+    {
+      "id": "dot_2",
+      "name": "Dot 2",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 48,
+        "y": 34,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 12,
+      "height": 12,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 12,
+        "height": 12,
+        "cornerRadius": 6
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#FF5A1F",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 1,
+      "logicProperties": [
+        {
+          "id": "dot_2_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_accent"
+        }
+      ]
+    },
+    {
+      "id": "dot_3",
+      "name": "Dot 3",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 70,
+        "y": 34,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 12,
+      "height": 12,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 12,
+        "height": 12,
+        "cornerRadius": 6
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#FF5A1F",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 2,
+      "logicProperties": [
+        {
+          "id": "dot_3_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_accent"
+        }
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "anim_hop",
+      "name": "Hop",
+      "duration": 1.1,
+      "loop": true,
+      "tracks": [
+        {
+          "id": "t_2",
+          "object_id": "dot_1",
+          "property": "transform.y",
+          "keyframes": [
+            {
+              "id": "k_3",
+              "time": 0,
+              "value": 34,
+              "easing": "linear"
+            },
+            {
+              "id": "k_4",
+              "time": 0.06600000000000006,
+              "value": 28.84625626241451,
+              "easing": "linear"
+            },
+            {
+              "id": "k_5",
+              "time": 0.1375,
+              "value": 24.100505063388336,
+              "easing": "linear"
+            },
+            {
+              "id": "k_6",
+              "time": 0.20899999999999996,
+              "value": 20.98312919756448,
+              "easing": "linear"
+            },
+            {
+              "id": "k_7",
+              "time": 0.275,
+              "value": 20,
+              "easing": "linear"
+            },
+            {
+              "id": "k_8",
+              "time": 0.3410000000000001,
+              "value": 20.98312919756448,
+              "easing": "linear"
+            },
+            {
+              "id": "k_9",
+              "time": 0.41250000000000003,
+              "value": 24.100505063388333,
+              "easing": "linear"
+            },
+            {
+              "id": "k_10",
+              "time": 0.484,
+              "value": 28.846256262414506,
+              "easing": "linear"
+            },
+            {
+              "id": "k_11",
+              "time": 0.55,
+              "value": 34,
+              "easing": "linear"
+            },
+            {
+              "id": "k_12",
+              "time": 0.6160000000000001,
+              "value": 35.46239186827273,
+              "easing": "linear"
+            },
+            {
+              "id": "k_13",
+              "time": 0.7040000000000002,
+              "value": 34,
+              "easing": "linear"
+            },
+            {
+              "id": "k_14",
+              "time": 1.1,
+              "value": 34,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "id": "t_15",
+          "object_id": "dot_1",
+          "property": "geometry.height",
+          "keyframes": [
+            {
+              "id": "k_16",
+              "time": 0,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_17",
+              "time": 0.06600000000000006,
+              "value": 12.736249105369357,
+              "easing": "linear"
+            },
+            {
+              "id": "k_18",
+              "time": 0.1375,
+              "value": 13.414213562373096,
+              "easing": "linear"
+            },
+            {
+              "id": "k_19",
+              "time": 0.20899999999999996,
+              "value": 13.859552971776502,
+              "easing": "linear"
+            },
+            {
+              "id": "k_20",
+              "time": 0.275,
+              "value": 14,
+              "easing": "linear"
+            },
+            {
+              "id": "k_21",
+              "time": 0.3410000000000001,
+              "value": 13.859552971776504,
+              "easing": "linear"
+            },
+            {
+              "id": "k_22",
+              "time": 0.41250000000000003,
+              "value": 13.414213562373096,
+              "easing": "linear"
+            },
+            {
+              "id": "k_23",
+              "time": 0.484,
+              "value": 12.736249105369357,
+              "easing": "linear"
+            },
+            {
+              "id": "k_24",
+              "time": 0.55,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_25",
+              "time": 0.6160000000000001,
+              "value": 10.050144175636353,
+              "easing": "linear"
+            },
+            {
+              "id": "k_26",
+              "time": 0.7040000000000002,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_27",
+              "time": 1.1,
+              "value": 12,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "id": "t_28",
+          "object_id": "dot_1",
+          "property": "geometry.width",
+          "keyframes": [
+            {
+              "id": "k_29",
+              "time": 0,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_30",
+              "time": 0.06600000000000006,
+              "value": 11.631875447315322,
+              "easing": "linear"
+            },
+            {
+              "id": "k_31",
+              "time": 0.1375,
+              "value": 11.292893218813452,
+              "easing": "linear"
+            },
+            {
+              "id": "k_32",
+              "time": 0.20899999999999996,
+              "value": 11.070223514111749,
+              "easing": "linear"
+            },
+            {
+              "id": "k_33",
+              "time": 0.275,
+              "value": 11,
+              "easing": "linear"
+            },
+            {
+              "id": "k_34",
+              "time": 0.3410000000000001,
+              "value": 11.070223514111749,
+              "easing": "linear"
+            },
+            {
+              "id": "k_35",
+              "time": 0.41250000000000003,
+              "value": 11.292893218813452,
+              "easing": "linear"
+            },
+            {
+              "id": "k_36",
+              "time": 0.484,
+              "value": 11.631875447315322,
+              "easing": "linear"
+            },
+            {
+              "id": "k_37",
+              "time": 0.55,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_38",
+              "time": 0.6160000000000001,
+              "value": 13.949855824363647,
+              "easing": "linear"
+            },
+            {
+              "id": "k_39",
+              "time": 0.7040000000000002,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_40",
+              "time": 1.1,
+              "value": 12,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "id": "t_42",
+          "object_id": "dot_2",
+          "property": "transform.y",
+          "keyframes": [
+            {
+              "id": "k_43",
+              "time": 0,
+              "value": 34,
+              "easing": "linear"
+            },
+            {
+              "id": "k_44",
+              "time": 0.15300000000000002,
+              "value": 34,
+              "easing": "linear"
+            },
+            {
+              "id": "k_45",
+              "time": 0.15400000000000003,
+              "value": 34,
+              "easing": "linear"
+            },
+            {
+              "id": "k_46",
+              "time": 0.21999999999999997,
+              "value": 28.84625626241451,
+              "easing": "linear"
+            },
+            {
+              "id": "k_47",
+              "time": 0.29150000000000004,
+              "value": 24.100505063388336,
+              "easing": "linear"
+            },
+            {
+              "id": "k_48",
+              "time": 0.3630000000000001,
+              "value": 20.98312919756448,
+              "easing": "linear"
+            },
+            {
+              "id": "k_49",
+              "time": 0.42900000000000005,
+              "value": 20,
+              "easing": "linear"
+            },
+            {
+              "id": "k_50",
+              "time": 0.495,
+              "value": 20.98312919756448,
+              "easing": "linear"
+            },
+            {
+              "id": "k_51",
+              "time": 0.5665000000000001,
+              "value": 24.100505063388333,
+              "easing": "linear"
+            },
+            {
+              "id": "k_52",
+              "time": 0.6380000000000001,
+              "value": 28.846256262414506,
+              "easing": "linear"
+            },
+            {
+              "id": "k_53",
+              "time": 0.7040000000000001,
+              "value": 34,
+              "easing": "linear"
+            },
+            {
+              "id": "k_54",
+              "time": 0.7700000000000001,
+              "value": 35.46239186827273,
+              "easing": "linear"
+            },
+            {
+              "id": "k_55",
+              "time": 0.8580000000000001,
+              "value": 34,
+              "easing": "linear"
+            },
+            {
+              "id": "k_56",
+              "time": 1.1,
+              "value": 34,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "id": "t_57",
+          "object_id": "dot_2",
+          "property": "geometry.height",
+          "keyframes": [
+            {
+              "id": "k_58",
+              "time": 0,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_59",
+              "time": 0.15300000000000002,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_60",
+              "time": 0.15400000000000003,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_61",
+              "time": 0.21999999999999997,
+              "value": 12.736249105369357,
+              "easing": "linear"
+            },
+            {
+              "id": "k_62",
+              "time": 0.29150000000000004,
+              "value": 13.414213562373096,
+              "easing": "linear"
+            },
+            {
+              "id": "k_63",
+              "time": 0.3630000000000001,
+              "value": 13.859552971776502,
+              "easing": "linear"
+            },
+            {
+              "id": "k_64",
+              "time": 0.42900000000000005,
+              "value": 14,
+              "easing": "linear"
+            },
+            {
+              "id": "k_65",
+              "time": 0.495,
+              "value": 13.859552971776504,
+              "easing": "linear"
+            },
+            {
+              "id": "k_66",
+              "time": 0.5665000000000001,
+              "value": 13.414213562373096,
+              "easing": "linear"
+            },
+            {
+              "id": "k_67",
+              "time": 0.6380000000000001,
+              "value": 12.736249105369357,
+              "easing": "linear"
+            },
+            {
+              "id": "k_68",
+              "time": 0.7040000000000001,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_69",
+              "time": 0.7700000000000001,
+              "value": 10.050144175636353,
+              "easing": "linear"
+            },
+            {
+              "id": "k_70",
+              "time": 0.8580000000000001,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_71",
+              "time": 1.1,
+              "value": 12,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "id": "t_72",
+          "object_id": "dot_2",
+          "property": "geometry.width",
+          "keyframes": [
+            {
+              "id": "k_73",
+              "time": 0,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_74",
+              "time": 0.15300000000000002,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_75",
+              "time": 0.15400000000000003,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_76",
+              "time": 0.21999999999999997,
+              "value": 11.631875447315322,
+              "easing": "linear"
+            },
+            {
+              "id": "k_77",
+              "time": 0.29150000000000004,
+              "value": 11.292893218813452,
+              "easing": "linear"
+            },
+            {
+              "id": "k_78",
+              "time": 0.3630000000000001,
+              "value": 11.070223514111749,
+              "easing": "linear"
+            },
+            {
+              "id": "k_79",
+              "time": 0.42900000000000005,
+              "value": 11,
+              "easing": "linear"
+            },
+            {
+              "id": "k_80",
+              "time": 0.495,
+              "value": 11.070223514111749,
+              "easing": "linear"
+            },
+            {
+              "id": "k_81",
+              "time": 0.5665000000000001,
+              "value": 11.292893218813452,
+              "easing": "linear"
+            },
+            {
+              "id": "k_82",
+              "time": 0.6380000000000001,
+              "value": 11.631875447315322,
+              "easing": "linear"
+            },
+            {
+              "id": "k_83",
+              "time": 0.7040000000000001,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_84",
+              "time": 0.7700000000000001,
+              "value": 13.949855824363647,
+              "easing": "linear"
+            },
+            {
+              "id": "k_85",
+              "time": 0.8580000000000001,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_86",
+              "time": 1.1,
+              "value": 12,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "id": "t_88",
+          "object_id": "dot_3",
+          "property": "transform.y",
+          "keyframes": [
+            {
+              "id": "k_89",
+              "time": 0,
+              "value": 34,
+              "easing": "linear"
+            },
+            {
+              "id": "k_90",
+              "time": 0.30700000000000005,
+              "value": 34,
+              "easing": "linear"
+            },
+            {
+              "id": "k_91",
+              "time": 0.30800000000000005,
+              "value": 34,
+              "easing": "linear"
+            },
+            {
+              "id": "k_92",
+              "time": 0.3740000000000001,
+              "value": 28.84625626241451,
+              "easing": "linear"
+            },
+            {
+              "id": "k_93",
+              "time": 0.44550000000000006,
+              "value": 24.100505063388336,
+              "easing": "linear"
+            },
+            {
+              "id": "k_94",
+              "time": 0.517,
+              "value": 20.98312919756448,
+              "easing": "linear"
+            },
+            {
+              "id": "k_95",
+              "time": 0.5830000000000001,
+              "value": 20,
+              "easing": "linear"
+            },
+            {
+              "id": "k_96",
+              "time": 0.6490000000000001,
+              "value": 20.98312919756448,
+              "easing": "linear"
+            },
+            {
+              "id": "k_97",
+              "time": 0.7205000000000001,
+              "value": 24.100505063388333,
+              "easing": "linear"
+            },
+            {
+              "id": "k_98",
+              "time": 0.792,
+              "value": 28.846256262414506,
+              "easing": "linear"
+            },
+            {
+              "id": "k_99",
+              "time": 0.8580000000000001,
+              "value": 34,
+              "easing": "linear"
+            },
+            {
+              "id": "k_100",
+              "time": 0.9240000000000002,
+              "value": 35.46239186827273,
+              "easing": "linear"
+            },
+            {
+              "id": "k_101",
+              "time": 1.0120000000000002,
+              "value": 34,
+              "easing": "linear"
+            },
+            {
+              "id": "k_102",
+              "time": 1.1,
+              "value": 34,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "id": "t_103",
+          "object_id": "dot_3",
+          "property": "geometry.height",
+          "keyframes": [
+            {
+              "id": "k_104",
+              "time": 0,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_105",
+              "time": 0.30700000000000005,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_106",
+              "time": 0.30800000000000005,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_107",
+              "time": 0.3740000000000001,
+              "value": 12.736249105369357,
+              "easing": "linear"
+            },
+            {
+              "id": "k_108",
+              "time": 0.44550000000000006,
+              "value": 13.414213562373096,
+              "easing": "linear"
+            },
+            {
+              "id": "k_109",
+              "time": 0.517,
+              "value": 13.859552971776502,
+              "easing": "linear"
+            },
+            {
+              "id": "k_110",
+              "time": 0.5830000000000001,
+              "value": 14,
+              "easing": "linear"
+            },
+            {
+              "id": "k_111",
+              "time": 0.6490000000000001,
+              "value": 13.859552971776504,
+              "easing": "linear"
+            },
+            {
+              "id": "k_112",
+              "time": 0.7205000000000001,
+              "value": 13.414213562373096,
+              "easing": "linear"
+            },
+            {
+              "id": "k_113",
+              "time": 0.792,
+              "value": 12.736249105369357,
+              "easing": "linear"
+            },
+            {
+              "id": "k_114",
+              "time": 0.8580000000000001,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_115",
+              "time": 0.9240000000000002,
+              "value": 10.050144175636353,
+              "easing": "linear"
+            },
+            {
+              "id": "k_116",
+              "time": 1.0120000000000002,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_117",
+              "time": 1.1,
+              "value": 12,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "id": "t_118",
+          "object_id": "dot_3",
+          "property": "geometry.width",
+          "keyframes": [
+            {
+              "id": "k_119",
+              "time": 0,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_120",
+              "time": 0.30700000000000005,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_121",
+              "time": 0.30800000000000005,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_122",
+              "time": 0.3740000000000001,
+              "value": 11.631875447315322,
+              "easing": "linear"
+            },
+            {
+              "id": "k_123",
+              "time": 0.44550000000000006,
+              "value": 11.292893218813452,
+              "easing": "linear"
+            },
+            {
+              "id": "k_124",
+              "time": 0.517,
+              "value": 11.070223514111749,
+              "easing": "linear"
+            },
+            {
+              "id": "k_125",
+              "time": 0.5830000000000001,
+              "value": 11,
+              "easing": "linear"
+            },
+            {
+              "id": "k_126",
+              "time": 0.6490000000000001,
+              "value": 11.070223514111749,
+              "easing": "linear"
+            },
+            {
+              "id": "k_127",
+              "time": 0.7205000000000001,
+              "value": 11.292893218813452,
+              "easing": "linear"
+            },
+            {
+              "id": "k_128",
+              "time": 0.792,
+              "value": 11.631875447315322,
+              "easing": "linear"
+            },
+            {
+              "id": "k_129",
+              "time": 0.8580000000000001,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_130",
+              "time": 0.9240000000000002,
+              "value": 13.949855824363647,
+              "easing": "linear"
+            },
+            {
+              "id": "k_131",
+              "time": 1.0120000000000002,
+              "value": 12,
+              "easing": "linear"
+            },
+            {
+              "id": "k_132",
+              "time": 1.1,
+              "value": 12,
+              "easing": "linear"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "navigation": [],
+  "animationFlow": [
+    {
+      "id": "flow_load_layer_hop",
+      "trigger": "on_load",
+      "targetAnimationId": "anim_hop",
+      "loop": true,
+      "delay": 0
+    }
+  ],
+  "stateVariables": [],
+  "stateMachine": {
+    "inputs": [
+      {
+        "id": "in_accent",
+        "name": "accent",
+        "value": {
+          "type": "Text",
+          "value": "#FF5A1F",
+          "defaultValue": "#FF5A1F"
+        }
+      }
+    ],
+    "layers": [
+      {
+        "id": "layer_hop",
+        "name": "Hop",
+        "entryStateId": "s_hop_hop",
+        "states": [
+          {
+            "id": "s_hop_hop",
+            "name": "Hop",
+            "animationId": "anim_hop",
+            "loop": true,
+            "transitions": []
+          }
+        ]
+      }
+    ],
+    "logicNodes": []
+  },
+  "physics": {
+    "enabled": false,
+    "gravity": {
+      "x": 0,
+      "y": 9.8
+    }
+  },
+  "backgroundVisible": false,
+  "seo": {
+    "title": "Loading Dots — Exode Motion UI",
+    "description": "Three dots that hop in a wave and squash as they land. Loops for as long as it is on screen."
+  }
+}

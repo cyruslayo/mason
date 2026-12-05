@@ -1,0 +1,187 @@
+{
+  "id": "fx_javascript_magnetic_button",
+  "name": "Magnetic Confetti Button",
+  "width": 720,
+  "height": 440,
+  "cornerRadius": 0,
+  "fit": "Layout",
+  "backgroundColor": "#f5f5f4",
+  "opacity": 1,
+  "x": -360,
+  "y": -220,
+  "responsive": {
+    "enabled": true,
+    "mode": "constraint",
+    "width": {
+      "type": "fixed"
+    },
+    "height": {
+      "type": "fixed"
+    },
+    "maintainAspectRatio": false,
+    "scaleObjects": false,
+    "breakpoints": [
+      {
+        "id": "bp_mobile",
+        "name": "Mobile",
+        "minWidth": 0,
+        "maxWidth": 599
+      },
+      {
+        "id": "bp_tablet",
+        "name": "Tablet",
+        "minWidth": 600,
+        "maxWidth": 1023
+      },
+      {
+        "id": "bp_desktop",
+        "name": "Desktop",
+        "minWidth": 1024
+      }
+    ]
+  },
+  "layoutProps": {
+    "mode": "linear",
+    "direction": "vertical",
+    "gap": 0,
+    "padding": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "alignItems": "stretch",
+    "layoutSizingHorizontal": "fixed",
+    "layoutSizingVertical": "fixed"
+  },
+  "seo": {
+    "title": "Magnetic Confetti Button — ExodeUI",
+    "description": "A button that leans toward the cursor like a magnet and bursts into spinning confetti on click."
+  },
+  "stateMachine": {
+    "inputs": [
+      {
+        "id": "in_label",
+        "name": "label",
+        "value": {
+          "type": "Text",
+          "value": "Claim reward",
+          "defaultValue": "Claim reward"
+        }
+      },
+      {
+        "id": "in_strength",
+        "name": "strength",
+        "value": {
+          "type": "Number",
+          "value": 0.35,
+          "defaultValue": 0.35
+        }
+      },
+      {
+        "id": "in_accent",
+        "name": "accent",
+        "value": {
+          "type": "Text",
+          "value": "#111827",
+          "defaultValue": "#111827"
+        }
+      },
+      {
+        "id": "in_accent2",
+        "name": "accent2",
+        "value": {
+          "type": "Text",
+          "value": "#f59e0b",
+          "defaultValue": "#f59e0b"
+        }
+      },
+      {
+        "id": "in_bg",
+        "name": "bg",
+        "value": {
+          "type": "Text",
+          "value": "#f5f5f4",
+          "defaultValue": "#f5f5f4"
+        }
+      }
+    ],
+    "layers": [
+      {
+        "name": "Base",
+        "entryStateId": "s_idle",
+        "states": [
+          {
+            "id": "s_idle",
+            "name": "Idle",
+            "loop": true,
+            "transitions": []
+          }
+        ]
+      }
+    ],
+    "logicNodes": []
+  },
+  "animations": [],
+  "physics": {
+    "enabled": false,
+    "gravity": {
+      "x": 0,
+      "y": 9.8
+    }
+  },
+  "animationFlow": [],
+  "navigation": [],
+  "stateVariables": [],
+  "objects": [
+    {
+      "id": "stage",
+      "name": "Stage",
+      "type": "Group",
+      "transform": {
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "width": 720,
+      "height": 440,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 720,
+        "height": 440,
+        "cornerRadius": 0
+      },
+      "cornerRadius": 0,
+      "children": [],
+      "clipContent": true,
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#f5f5f4",
+          "opacity": 1
+        },
+        "effects": [
+          {
+            "id": "fx_javascript-magnetic-button",
+            "type": "CustomEffect",
+            "name": "Magnetic Confetti Button",
+            "isEnabled": true,
+            "params": {},
+            "code": "/* Shared by every motion-ui effect (prepended to each one).\n   Rules for this file and the effects: the .bexode compiler minifies effect\n   code, so use explicit semicolons, block comments only, and never write a\n   minus followed by a negative value (it collapses to a decrement). */\n\n/* Read a live state-machine input, falling back to a default. */\nfunction inp(env, name, fallback) {\n  const v = env.inputs ? env.inputs[name] : undefined;\n  if (v === undefined || v === null || v === '') return fallback;\n  if (typeof fallback === 'number') {\n    const n = Number(v);\n    return isFinite(n) ? n : fallback;\n  }\n  if (typeof fallback === 'boolean') return v === true || v === 1 || v === 'true';\n  return v;\n}\n\n/* '#rgb' / '#rrggbb' to [r, g, b]; anything else falls back to white. */\nfunction rgbOf(hex) {\n  let h = String(hex || '').trim().replace('#', '');\n  if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];\n  if (!/^[0-9a-fA-F]{6}$/.test(h)) return [255, 255, 255];\n  const n = parseInt(h, 16);\n  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];\n}\n\nfunction rgba(hex, a) {\n  const c = rgbOf(hex);\n  return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + Math.max(0, Math.min(1, a)) + ')';\n}\n\nfunction mix(a, b, t) {\n  const x = rgbOf(a), y = rgbOf(b);\n  const r = Math.round(x[0] + (y[0] - x[0]) * t);\n  const g = Math.round(x[1] + (y[1] - x[1]) * t);\n  const bl = Math.round(x[2] + (y[2] - x[2]) * t);\n  return '#' + ((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1);\n}\n\n/* A soft round glow, rendered once per colour and blitted with drawImage\n   (much cheaper than shadowBlur on every particle). */\nconst __glows = {};\nfunction glowSprite(hex) {\n  if (__glows[hex]) return __glows[hex];\n  const s = 64;\n  const c = document.createElement('canvas');\n  c.width = s; c.height = s;\n  const g = c.getContext('2d');\n  const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);\n  gr.addColorStop(0, rgba(hex, 1));\n  gr.addColorStop(0.18, rgba(hex, 0.55));\n  gr.addColorStop(0.45, rgba(hex, 0.14));\n  gr.addColorStop(1, rgba(hex, 0));\n  g.fillStyle = gr;\n  g.fillRect(0, 0, s, s);\n  __glows[hex] = c;\n  return c;\n}\n\nfunction glow(ctx, hex, x, y, r, a) {\n  if (r <= 0 || a <= 0) return;\n  ctx.globalAlpha = Math.min(1, a);\n  ctx.drawImage(glowSprite(hex), x - r, y - r, r * 2, r * 2);\n  ctx.globalAlpha = 1;\n}\n\n/* Frame clock: seconds since start and a clamped delta. */\nfunction tick(S) {\n  const now = performance.now();\n  if (!S.t0) { S.t0 = now; S.last = now; }\n  S.dt = Math.min(0.05, Math.max(0.001, (now - S.last) / 1000));\n  S.last = now;\n  S.age = (now - S.t0) / 1000;\n  return S.dt;\n}\n\n/* Deterministic pseudo-random so layouts are stable across resizes. */\nfunction rng(seed) {\n  let s = seed >>> 0 || 1;\n  return function () {\n    s = (s * 1664525 + 1013904223) >>> 0;\n    return s / 4294967296;\n  };\n}\n\nfunction ease(x) { return x < 0.5 ? 4 * x * x * x : 1 + (Math.pow(2 * x - 2, 3)) / 2; }\nfunction clamp(v, a, b) { return v < a ? a : v > b ? b : v; }\n\nconst SANS = 'Inter, Helvetica, Arial, sans-serif';\nconst MONO = 'ui-monospace, Menlo, monospace';\n\nfunction roundRect(ctx, x, y, w, h, r) {\n  r = Math.min(r, w / 2, h / 2);\n  ctx.beginPath();\n  ctx.moveTo(x + r, y);\n  ctx.arcTo(x + w, y, x + w, y + h, r);\n  ctx.arcTo(x + w, y + h, x, y + h, r);\n  ctx.arcTo(x, y + h, x, y, r);\n  ctx.arcTo(x, y, x + w, y, r);\n  ctx.closePath();\n}\n\n/* Shared backdrop: flat colour, soft vignette and fine grain. */\nfunction backdrop(ctx, W, H, bg, tint, amt) {\n  ctx.fillStyle = bg;\n  ctx.fillRect(0, 0, W, H);\n  if (tint && amt > 0) {\n    const gr = ctx.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H * 0.45, Math.max(W, H) * 0.7);\n    gr.addColorStop(0, rgba(tint, 0.10 * amt));\n    gr.addColorStop(1, rgba(tint, 0));\n    ctx.fillStyle = gr;\n    ctx.fillRect(0, 0, W, H);\n  }\n  const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.8);\n  vg.addColorStop(0, 'rgba(0,0,0,0)');\n  vg.addColorStop(1, 'rgba(0,0,0,0.45)');\n  ctx.fillStyle = vg;\n  ctx.fillRect(0, 0, W, H);\n}\n\n/* Greedy word wrap with the current ctx.font. */\nfunction wrap(ctx, text, maxW) {\n  const out = [];\n  String(text).split('\\n').forEach(function (para) {\n    const words = para.split(' ');\n    let cur = '';\n    for (let i = 0; i < words.length; i++) {\n      const next = cur ? cur + ' ' + words[i] : words[i];\n      if (cur && ctx.measureText(next).width > maxW) { out.push(cur); cur = words[i]; } else cur = next;\n    }\n    out.push(cur);\n  });\n  return out;\n}\n\n/* Largest font size (up to max) at which text wraps into maxLines within maxW. */\nfunction fitFont(ctx, text, weight, family, maxW, maxLines, max, min) {\n  let fs = max;\n  while (fs > min) {\n    ctx.font = weight + ' ' + fs + 'px ' + family;\n    if (wrap(ctx, text, maxW).length <= maxLines) break;\n    fs = fs * 0.92;\n  }\n  ctx.font = weight + ' ' + fs + 'px ' + family;\n  return fs;\n}\n\n/* Smoothed pointer that idles along a slow figure-eight when the cursor is away. */\nfunction follow(S, env, W, H, k) {\n  const pt = env.pointer || {};\n  const t = S.age || 0;\n  const tx = pt.isHovered ? pt.localX : W / 2 + Math.sin(t * 0.37) * W * 0.3;\n  const ty = pt.isHovered ? pt.localY : H / 2 + Math.sin(t * 0.74) * H * 0.22;\n  if (S.px === undefined) { S.px = tx; S.py = ty; }\n  S.px += (tx - S.px) * Math.min(1, S.dt * (k || 6));\n  S.py += (ty - S.py) * Math.min(1, S.dt * (k || 6));\n  S.inside = !!pt.isHovered;\n  return pt;\n}\n\n/* Optional centred headline over a background effect. */\nfunction title(ctx, W, H, text, sub, ink, accent, bg) {\n  if (!text) return;\n  if (bg) {\n    /* Soft scrim so the headline reads over busy motion. */\n    const sc = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.min(W * 0.5, 560));\n    sc.addColorStop(0, rgba(bg, 0.72));\n    sc.addColorStop(1, rgba(bg, 0));\n    ctx.fillStyle = sc;\n    ctx.fillRect(0, 0, W, H);\n  }\n  ctx.textAlign = 'center';\n  ctx.textBaseline = 'alphabetic';\n  const maxW = Math.min(W * 0.86, 900);\n  const fs = fitFont(ctx, text, 600, SANS, maxW, 2, clamp(W * 0.065, 26, 72), 16);\n  const lines = wrap(ctx, text, maxW);\n  const lh = fs * 1.08;\n  const y0 = H / 2 - (lines.length * lh) / 2 + fs * 0.8 - (sub ? fs * 0.35 : 0);\n  ctx.fillStyle = ink;\n  lines.forEach(function (l, i) { ctx.fillText(l, W / 2, y0 + i * lh); });\n  if (sub) {\n    ctx.font = '500 ' + clamp(fs * 0.24, 11, 15) + 'px ' + MONO;\n    ctx.fillStyle = rgba(accent, 0.85);\n    ctx.fillText(String(sub).toUpperCase(), W / 2, y0 + (lines.length - 1) * lh + fs * 0.9);\n  }\n}\n\n/* Helpers shared by the framework-examples effects (prepended after the\n   motion-ui _kit.js). Same rules: explicit semicolons, block comments only,\n   and never write a minus followed by a negative value. */\n\n/* Pointer in artboard space with press and release edges. */\nfunction ptr(S, env) {\n  const pt = env.pointer || {};\n  const down = !!(pt.isDown || pt.down);\n  const p = {\n    x: pt.isHovered ? pt.localX : -9999,\n    y: pt.isHovered ? pt.localY : -9999,\n    over: !!pt.isHovered,\n    down: down,\n    pressed: down && !S.__down,\n    released: !down && !!S.__down,\n  };\n  S.__down = down;\n  return p;\n}\n\n/* Damped spring on o[key] toward target; velocity lives in o[key + 'V']. */\nfunction spring(o, key, target, k, c, dt) {\n  const vk = key + 'V';\n  const v = o[vk] || 0;\n  const a = (target - o[key]) * k - v * c;\n  o[vk] = v + a * dt;\n  o[key] += o[vk] * dt;\n}\n\nfunction approach(cur, target, rate, dt) { return cur + (target - cur) * Math.min(1, dt * rate); }\nfunction hit(p, x, y, w, h) { return p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h; }\nfunction near(p, x, y, r) { return Math.hypot(p.x - x, p.y - y) <= r; }\nfunction emit(env, name) { if (typeof env.emit === 'function') env.emit(name); }\nfunction lerp(a, b, t) { return a + (b - a) * t; }\nfunction easeOut(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }\nfunction easeInOut(t) { t = clamp(t, 0, 1); return t < 0.5 ? 4 * t * t * t : 1 + Math.pow(2 * t - 2, 3) / 2; }\nfunction backOut(t) { t = clamp(t, 0, 1); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }\n\n/* Start a frame: artboard-space origin and a flat background. */\nfunction begin(ctx, W, H, bg) {\n  ctx.save();\n  ctx.translate(-W / 2, -H / 2);\n  ctx.fillStyle = bg;\n  ctx.fillRect(0, 0, W, H);\n}\n\n/* Size unit that scales with the container. */\nfunction unit(W, H) { return clamp(Math.min(W / 720, H / 440), 0.55, 1.6); }\n\nfunction text(ctx, str, x, y, size, weight, color, align, base) {\n  ctx.font = (weight || 500) + ' ' + size + 'px ' + SANS;\n  ctx.textAlign = align || 'center';\n  ctx.textBaseline = base || 'middle';\n  ctx.fillStyle = color;\n  ctx.fillText(str, x, y);\n}\n\n/* Small caption at the bottom telling the visitor what to do. */\nfunction hint(ctx, W, H, str, ink) {\n  ctx.font = '500 ' + clamp(W * 0.018, 11, 13) + 'px ' + MONO;\n  ctx.textAlign = 'center';\n  ctx.textBaseline = 'alphabetic';\n  ctx.fillStyle = rgba(ink, 0.45);\n  ctx.fillText(String(str).toUpperCase(), W / 2, H - clamp(H * 0.05, 14, 26));\n}\n\n/* Rounded panel with optional stroke. */\nfunction panel(ctx, x, y, w, h, r, fill, stroke, lw) {\n  roundRect(ctx, x, y, w, h, r);\n  if (fill) { ctx.fillStyle = fill; ctx.fill(); }\n  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }\n}\n\nfunction circle(ctx, x, y, r, fill) {\n  ctx.beginPath();\n  ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2);\n  ctx.fillStyle = fill;\n  ctx.fill();\n}\n\nfunction ring(ctx, x, y, r, a0, a1, color, lw, cap) {\n  ctx.beginPath();\n  ctx.arc(x, y, Math.max(0, r), a0, a1);\n  ctx.strokeStyle = color;\n  ctx.lineWidth = lw;\n  ctx.lineCap = cap || 'round';\n  ctx.stroke();\n}\n\n/* Simple burst particles: push with burst(), draw with particles(). */\nfunction burst(S, x, y, n, colors, speed) {\n  S.parts = S.parts || [];\n  for (let i = 0; i < n; i++) {\n    const a = Math.random() * Math.PI * 2;\n    const v = (0.4 + Math.random() * 0.8) * (speed || 220);\n    S.parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 2 + Math.random() * 3, life: 1, c: colors[i % colors.length] });\n  }\n}\nfunction particles(ctx, S, dt, gravity) {\n  const P = S.parts || [];\n  for (let i = P.length - 1; i >= 0; i--) {\n    const q = P[i];\n    q.vy += (gravity || 0) * dt;\n    q.x += q.vx * dt;\n    q.y += q.vy * dt;\n    q.vx *= 0.985;\n    q.life -= dt * 1.4;\n    if (q.life <= 0) { P.splice(i, 1); continue; }\n    ctx.globalAlpha = q.life;\n    circle(ctx, q.x, q.y, q.r, q.c);\n  }\n  ctx.globalAlpha = 1;\n}\n\n/* Magnetic Confetti Button: offset springs toward a fraction of the pointer\n   offset within the attraction radius; label moves more; click = confetti. */\nlet S = null;\n\nfunction render(ctx, env) {\n  const W = env.width, H = env.height;\n  if (!S) S = { x: 0, y: 0, lx: 0, ly: 0, conf: [], sc: 1 };\n  const dt = tick(S);\n  const p = ptr(S, env);\n  const label = String(inp(env, 'label', 'Claim reward'));\n  const strength = clamp(inp(env, 'strength', 0.35), 0, 0.8);\n  const accent = inp(env, 'accent', '#111827');\n  const conf = inp(env, 'accent2', '#f59e0b');\n  const bg = inp(env, 'bg', '#f5f5f4');\n  const u = unit(W, H);\n  begin(ctx, W, H, bg);\n  const cx = W / 2, cy = H / 2 - 10 * u;\n  ctx.font = '700 ' + 17 * u + 'px ' + SANS;\n  const bw = ctx.measureText(label).width + 64 * u, bh = 60 * u;\n  const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy);\n  const reach = 170 * u;\n  const inR = p.over && d < reach;\n  spring(S, 'x', inR ? dx * strength : 0, 160, 14, dt);\n  spring(S, 'y', inR ? dy * strength : 0, 160, 14, dt);\n  spring(S, 'lx', inR ? dx * strength * 1.6 : 0, 160, 14, dt);\n  spring(S, 'ly', inR ? dy * strength * 1.6 : 0, 160, 14, dt);\n  const over = hit(p, cx + S.x - bw / 2, cy + S.y - bh / 2, bw, bh);\n  spring(S, 'sc', over && p.down ? 0.94 : over ? 1.04 : 1, 300, 18, dt);\n  if (p.pressed && over) {\n    emit(env, 'click');\n    const pal = [conf, mix(conf, '#ef4444', 0.6), mix(conf, '#3b82f6', 0.8), mix(conf, '#10b981', 0.8), '#a855f7'];\n    for (let i = 0; i < 70; i++) {\n      const a = 0 - Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = (380 + Math.random() * 520) * u;\n      S.conf.push({ x: cx + S.x, y: cy + S.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6, vr: (Math.random() - 0.5) * 14, w: (6 + Math.random() * 6) * u, h: (3 + Math.random() * 4) * u, c: pal[i % pal.length], life: 1 });\n    }\n  }\n  ctx.save();\n  ctx.translate(cx + S.x, cy + S.y); ctx.scale(S.sc, S.sc);\n  ctx.shadowColor = rgba('#000000', 0.25); ctx.shadowBlur = 24 * u; ctx.shadowOffsetY = 10 * u;\n  panel(ctx, 0 - bw / 2, 0 - bh / 2, bw, bh, bh / 2, accent, null);\n  ctx.shadowColor = 'transparent';\n  text(ctx, label, clamp(S.lx - S.x, 0 - bw * 0.12, bw * 0.12), clamp(S.ly - S.y, 0 - bh * 0.15, bh * 0.15), 17 * u, 700, '#ffffff');\n  ctx.restore();\n  for (let i = S.conf.length - 1; i >= 0; i--) {\n    const q = S.conf[i];\n    q.vy += 900 * u * dt; q.vx *= 0.99; q.vy *= 0.99; q.x += q.vx * dt; q.y += q.vy * dt; q.r += q.vr * dt; q.life -= dt * 0.55;\n    if (q.life <= 0 || q.y > H + 20) { S.conf.splice(i, 1); continue; }\n    ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.r); ctx.scale(1, Math.cos(q.r * 1.7));\n    ctx.globalAlpha = clamp(q.life * 1.5, 0, 1); ctx.fillStyle = q.c; ctx.fillRect(0 - q.w / 2, 0 - q.h / 2, q.w, q.h);\n    ctx.restore();\n  }\n  hint(ctx, W, H, 'bring the cursor close · then click', '#111827');\n  ctx.restore();\n}\n"
+          }
+        ]
+      },
+      "layoutProps": {
+        "layoutSizingHorizontal": "fill",
+        "layoutSizingVertical": "fill"
+      },
+      "zIndex": 1,
+      "interactions": []
+    }
+  ]
+}

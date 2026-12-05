@@ -1,0 +1,1809 @@
+{
+  "id": "mui_radio",
+  "name": "Radio Group",
+  "width": 220,
+  "height": 128,
+  "cornerRadius": 0,
+  "fit": "Contain",
+  "backgroundColor": "#FFFFFF",
+  "opacity": 1,
+  "objects": [
+    {
+      "id": "ring_1",
+      "name": "Ring 1",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 30,
+        "y": 24,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 0.3,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 22,
+      "height": 22,
+      "geometry": {
+        "type": "Ellipse",
+        "width": 22,
+        "height": 22
+      },
+      "style": {
+        "fill": {
+          "type": "None",
+          "color": "transparent",
+          "opacity": 0
+        },
+        "stroke": {
+          "color": "#17171C",
+          "width": 2,
+          "opacity": 1,
+          "isEnabled": true
+        }
+      },
+      "zIndex": 0,
+      "logicProperties": [
+        {
+          "id": "ring_1_lp_stroke",
+          "name": "stroke",
+          "valueType": "variable",
+          "variableId": "in_ink"
+        }
+      ]
+    },
+    {
+      "id": "option_1",
+      "name": "Option 1",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 101,
+        "y": 25.35,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "geometry": {
+        "type": "Text",
+        "text": "Monthly",
+        "fontSize": 15,
+        "fontFamily": "Inter",
+        "fontWeight": 500,
+        "textAlign": "left",
+        "textVerticalAlign": "middle",
+        "letterSpacing": 0,
+        "lineHeight": 1.4,
+        "width": 94,
+        "height": 25
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#17171C",
+          "opacity": 1
+        }
+      },
+      "zIndex": 1,
+      "logicProperties": [
+        {
+          "id": "option_1_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_ink"
+        },
+        {
+          "id": "option_1_lp_text",
+          "name": "text",
+          "valueType": "variable",
+          "variableId": "in_option1"
+        }
+      ]
+    },
+    {
+      "id": "ring_2",
+      "name": "Ring 2",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 30,
+        "y": 64,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 0.3,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 22,
+      "height": 22,
+      "geometry": {
+        "type": "Ellipse",
+        "width": 22,
+        "height": 22
+      },
+      "style": {
+        "fill": {
+          "type": "None",
+          "color": "transparent",
+          "opacity": 0
+        },
+        "stroke": {
+          "color": "#17171C",
+          "width": 2,
+          "opacity": 1,
+          "isEnabled": true
+        }
+      },
+      "zIndex": 2,
+      "logicProperties": [
+        {
+          "id": "ring_2_lp_stroke",
+          "name": "stroke",
+          "valueType": "variable",
+          "variableId": "in_ink"
+        }
+      ]
+    },
+    {
+      "id": "option_2",
+      "name": "Option 2",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 94,
+        "y": 65.35,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "geometry": {
+        "type": "Text",
+        "text": "Yearly",
+        "fontSize": 15,
+        "fontFamily": "Inter",
+        "fontWeight": 500,
+        "textAlign": "left",
+        "textVerticalAlign": "middle",
+        "letterSpacing": 0,
+        "lineHeight": 1.4,
+        "width": 80,
+        "height": 25
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#17171C",
+          "opacity": 1
+        }
+      },
+      "zIndex": 3,
+      "logicProperties": [
+        {
+          "id": "option_2_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_ink"
+        },
+        {
+          "id": "option_2_lp_text",
+          "name": "text",
+          "valueType": "variable",
+          "variableId": "in_option2"
+        }
+      ]
+    },
+    {
+      "id": "ring_3",
+      "name": "Ring 3",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 30,
+        "y": 104,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 0.3,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 22,
+      "height": 22,
+      "geometry": {
+        "type": "Ellipse",
+        "width": 22,
+        "height": 22
+      },
+      "style": {
+        "fill": {
+          "type": "None",
+          "color": "transparent",
+          "opacity": 0
+        },
+        "stroke": {
+          "color": "#17171C",
+          "width": 2,
+          "opacity": 1,
+          "isEnabled": true
+        }
+      },
+      "zIndex": 4,
+      "logicProperties": [
+        {
+          "id": "ring_3_lp_stroke",
+          "name": "stroke",
+          "valueType": "variable",
+          "variableId": "in_ink"
+        }
+      ]
+    },
+    {
+      "id": "option_3",
+      "name": "Option 3",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 103,
+        "y": 105.35,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "geometry": {
+        "type": "Text",
+        "text": "Lifetime",
+        "fontSize": 15,
+        "fontFamily": "Inter",
+        "fontWeight": 500,
+        "textAlign": "left",
+        "textVerticalAlign": "middle",
+        "letterSpacing": 0,
+        "lineHeight": 1.4,
+        "width": 98,
+        "height": 25
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#17171C",
+          "opacity": 1
+        }
+      },
+      "zIndex": 5,
+      "logicProperties": [
+        {
+          "id": "option_3_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_ink"
+        },
+        {
+          "id": "option_3_lp_text",
+          "name": "text",
+          "valueType": "variable",
+          "variableId": "in_option3"
+        }
+      ]
+    },
+    {
+      "id": "ring_on",
+      "name": "Ring / on",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 30,
+        "y": 24,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 22,
+      "height": 22,
+      "geometry": {
+        "type": "Ellipse",
+        "width": 22,
+        "height": 22
+      },
+      "style": {
+        "fill": {
+          "type": "None",
+          "color": "transparent",
+          "opacity": 0
+        },
+        "stroke": {
+          "color": "#FF5A1F",
+          "width": 2,
+          "opacity": 1,
+          "isEnabled": true
+        }
+      },
+      "zIndex": 6,
+      "logicProperties": [
+        {
+          "id": "ring_on_lp_stroke",
+          "name": "stroke",
+          "valueType": "variable",
+          "variableId": "in_accent"
+        }
+      ]
+    },
+    {
+      "id": "dot",
+      "name": "Dot",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 30,
+        "y": 24,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 10,
+      "height": 10,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 10,
+        "height": 10,
+        "cornerRadius": 5
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#FF5A1F",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 7,
+      "logicProperties": [
+        {
+          "id": "dot_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_accent"
+        }
+      ]
+    },
+    {
+      "id": "option_1_hit",
+      "name": "Option 1 hit",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 110,
+        "y": 24,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [
+        {
+          "id": "option_1_hit_onClick_0",
+          "event": "onClick",
+          "trigger": "onClick",
+          "triggers": [
+            "onClick",
+            "Click"
+          ],
+          "action": "applyState",
+          "setInput": {
+            "inputId": "in_selected",
+            "value": 0
+          },
+          "properties": [],
+          "duration": 0
+        }
+      ],
+      "width": 220,
+      "height": 40,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 220,
+        "height": 40,
+        "cornerRadius": 0,
+        "corner_radius": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#000000",
+          "opacity": 0.001
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 8
+    },
+    {
+      "id": "option_2_hit",
+      "name": "Option 2 hit",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 110,
+        "y": 64,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [
+        {
+          "id": "option_2_hit_onClick_0",
+          "event": "onClick",
+          "trigger": "onClick",
+          "triggers": [
+            "onClick",
+            "Click"
+          ],
+          "action": "applyState",
+          "setInput": {
+            "inputId": "in_selected",
+            "value": 1
+          },
+          "properties": [],
+          "duration": 0
+        }
+      ],
+      "width": 220,
+      "height": 40,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 220,
+        "height": 40,
+        "cornerRadius": 0,
+        "corner_radius": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#000000",
+          "opacity": 0.001
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 9
+    },
+    {
+      "id": "option_3_hit",
+      "name": "Option 3 hit",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 110,
+        "y": 104,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [
+        {
+          "id": "option_3_hit_onClick_0",
+          "event": "onClick",
+          "trigger": "onClick",
+          "triggers": [
+            "onClick",
+            "Click"
+          ],
+          "action": "applyState",
+          "setInput": {
+            "inputId": "in_selected",
+            "value": 2
+          },
+          "properties": [],
+          "duration": 0
+        }
+      ],
+      "width": 220,
+      "height": 40,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 220,
+        "height": 40,
+        "cornerRadius": 0,
+        "corner_radius": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#000000",
+          "opacity": 0.001
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 10
+    }
+  ],
+  "animations": [
+    {
+      "id": "anim_pick_0_to_1",
+      "name": "Pick 0 to 1",
+      "duration": 0.42,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_12",
+          "object_id": "dot",
+          "property": "transform.y",
+          "keyframes": [
+            {
+              "id": "k_13",
+              "time": 0,
+              "value": 24,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_14",
+              "time": 0.14,
+              "value": 44,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_15",
+              "time": 0.42,
+              "value": 64,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_16",
+          "object_id": "dot",
+          "property": "geometry.height",
+          "keyframes": [
+            {
+              "id": "k_17",
+              "time": 0,
+              "value": 10,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_18",
+              "time": 0.14,
+              "value": 28,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_19",
+              "time": 0.42,
+              "value": 10,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_20",
+          "object_id": "ring_on",
+          "property": "transform.y",
+          "keyframes": [
+            {
+              "id": "k_21",
+              "time": 0,
+              "value": 24,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_22",
+              "time": 0.01,
+              "value": 64,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_23",
+          "object_id": "ring_on",
+          "property": "transform.scale_x",
+          "keyframes": [
+            {
+              "id": "k_24",
+              "time": 0,
+              "value": 0.6,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_25",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_26",
+          "object_id": "ring_on",
+          "property": "transform.scale_y",
+          "keyframes": [
+            {
+              "id": "k_27",
+              "time": 0,
+              "value": 0.6,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_28",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_29",
+          "object_id": "ring_on",
+          "property": "transform.opacity",
+          "keyframes": [
+            {
+              "id": "k_30",
+              "time": 0,
+              "value": 0,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_31",
+              "time": 0.12,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_pick_0_to_2",
+      "name": "Pick 0 to 2",
+      "duration": 0.42,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_32",
+          "object_id": "dot",
+          "property": "transform.y",
+          "keyframes": [
+            {
+              "id": "k_33",
+              "time": 0,
+              "value": 24,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_34",
+              "time": 0.14,
+              "value": 64,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_35",
+              "time": 0.42,
+              "value": 104,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_36",
+          "object_id": "dot",
+          "property": "geometry.height",
+          "keyframes": [
+            {
+              "id": "k_37",
+              "time": 0,
+              "value": 10,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_38",
+              "time": 0.14,
+              "value": 46,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_39",
+              "time": 0.42,
+              "value": 10,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_40",
+          "object_id": "ring_on",
+          "property": "transform.y",
+          "keyframes": [
+            {
+              "id": "k_41",
+              "time": 0,
+              "value": 24,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_42",
+              "time": 0.01,
+              "value": 104,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_43",
+          "object_id": "ring_on",
+          "property": "transform.scale_x",
+          "keyframes": [
+            {
+              "id": "k_44",
+              "time": 0,
+              "value": 0.6,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_45",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_46",
+          "object_id": "ring_on",
+          "property": "transform.scale_y",
+          "keyframes": [
+            {
+              "id": "k_47",
+              "time": 0,
+              "value": 0.6,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_48",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_49",
+          "object_id": "ring_on",
+          "property": "transform.opacity",
+          "keyframes": [
+            {
+              "id": "k_50",
+              "time": 0,
+              "value": 0,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_51",
+              "time": 0.12,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_pick_1_to_0",
+      "name": "Pick 1 to 0",
+      "duration": 0.42,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_52",
+          "object_id": "dot",
+          "property": "transform.y",
+          "keyframes": [
+            {
+              "id": "k_53",
+              "time": 0,
+              "value": 64,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_54",
+              "time": 0.14,
+              "value": 44,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_55",
+              "time": 0.42,
+              "value": 24,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_56",
+          "object_id": "dot",
+          "property": "geometry.height",
+          "keyframes": [
+            {
+              "id": "k_57",
+              "time": 0,
+              "value": 10,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_58",
+              "time": 0.14,
+              "value": 28,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_59",
+              "time": 0.42,
+              "value": 10,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_60",
+          "object_id": "ring_on",
+          "property": "transform.y",
+          "keyframes": [
+            {
+              "id": "k_61",
+              "time": 0,
+              "value": 64,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_62",
+              "time": 0.01,
+              "value": 24,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_63",
+          "object_id": "ring_on",
+          "property": "transform.scale_x",
+          "keyframes": [
+            {
+              "id": "k_64",
+              "time": 0,
+              "value": 0.6,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_65",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_66",
+          "object_id": "ring_on",
+          "property": "transform.scale_y",
+          "keyframes": [
+            {
+              "id": "k_67",
+              "time": 0,
+              "value": 0.6,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_68",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_69",
+          "object_id": "ring_on",
+          "property": "transform.opacity",
+          "keyframes": [
+            {
+              "id": "k_70",
+              "time": 0,
+              "value": 0,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_71",
+              "time": 0.12,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_pick_1_to_2",
+      "name": "Pick 1 to 2",
+      "duration": 0.42,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_72",
+          "object_id": "dot",
+          "property": "transform.y",
+          "keyframes": [
+            {
+              "id": "k_73",
+              "time": 0,
+              "value": 64,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_74",
+              "time": 0.14,
+              "value": 84,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_75",
+              "time": 0.42,
+              "value": 104,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_76",
+          "object_id": "dot",
+          "property": "geometry.height",
+          "keyframes": [
+            {
+              "id": "k_77",
+              "time": 0,
+              "value": 10,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_78",
+              "time": 0.14,
+              "value": 28,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_79",
+              "time": 0.42,
+              "value": 10,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_80",
+          "object_id": "ring_on",
+          "property": "transform.y",
+          "keyframes": [
+            {
+              "id": "k_81",
+              "time": 0,
+              "value": 64,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_82",
+              "time": 0.01,
+              "value": 104,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_83",
+          "object_id": "ring_on",
+          "property": "transform.scale_x",
+          "keyframes": [
+            {
+              "id": "k_84",
+              "time": 0,
+              "value": 0.6,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_85",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_86",
+          "object_id": "ring_on",
+          "property": "transform.scale_y",
+          "keyframes": [
+            {
+              "id": "k_87",
+              "time": 0,
+              "value": 0.6,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_88",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_89",
+          "object_id": "ring_on",
+          "property": "transform.opacity",
+          "keyframes": [
+            {
+              "id": "k_90",
+              "time": 0,
+              "value": 0,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_91",
+              "time": 0.12,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_pick_2_to_0",
+      "name": "Pick 2 to 0",
+      "duration": 0.42,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_92",
+          "object_id": "dot",
+          "property": "transform.y",
+          "keyframes": [
+            {
+              "id": "k_93",
+              "time": 0,
+              "value": 104,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_94",
+              "time": 0.14,
+              "value": 64,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_95",
+              "time": 0.42,
+              "value": 24,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_96",
+          "object_id": "dot",
+          "property": "geometry.height",
+          "keyframes": [
+            {
+              "id": "k_97",
+              "time": 0,
+              "value": 10,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_98",
+              "time": 0.14,
+              "value": 46,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_99",
+              "time": 0.42,
+              "value": 10,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_100",
+          "object_id": "ring_on",
+          "property": "transform.y",
+          "keyframes": [
+            {
+              "id": "k_101",
+              "time": 0,
+              "value": 104,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_102",
+              "time": 0.01,
+              "value": 24,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_103",
+          "object_id": "ring_on",
+          "property": "transform.scale_x",
+          "keyframes": [
+            {
+              "id": "k_104",
+              "time": 0,
+              "value": 0.6,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_105",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_106",
+          "object_id": "ring_on",
+          "property": "transform.scale_y",
+          "keyframes": [
+            {
+              "id": "k_107",
+              "time": 0,
+              "value": 0.6,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_108",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_109",
+          "object_id": "ring_on",
+          "property": "transform.opacity",
+          "keyframes": [
+            {
+              "id": "k_110",
+              "time": 0,
+              "value": 0,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_111",
+              "time": 0.12,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_pick_2_to_1",
+      "name": "Pick 2 to 1",
+      "duration": 0.42,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_112",
+          "object_id": "dot",
+          "property": "transform.y",
+          "keyframes": [
+            {
+              "id": "k_113",
+              "time": 0,
+              "value": 104,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_114",
+              "time": 0.14,
+              "value": 84,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_115",
+              "time": 0.42,
+              "value": 64,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_116",
+          "object_id": "dot",
+          "property": "geometry.height",
+          "keyframes": [
+            {
+              "id": "k_117",
+              "time": 0,
+              "value": 10,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_118",
+              "time": 0.14,
+              "value": 28,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_119",
+              "time": 0.42,
+              "value": 10,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_120",
+          "object_id": "ring_on",
+          "property": "transform.y",
+          "keyframes": [
+            {
+              "id": "k_121",
+              "time": 0,
+              "value": 104,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_122",
+              "time": 0.01,
+              "value": 64,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_123",
+          "object_id": "ring_on",
+          "property": "transform.scale_x",
+          "keyframes": [
+            {
+              "id": "k_124",
+              "time": 0,
+              "value": 0.6,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_125",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_126",
+          "object_id": "ring_on",
+          "property": "transform.scale_y",
+          "keyframes": [
+            {
+              "id": "k_127",
+              "time": 0,
+              "value": 0.6,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_128",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_129",
+          "object_id": "ring_on",
+          "property": "transform.opacity",
+          "keyframes": [
+            {
+              "id": "k_130",
+              "time": 0,
+              "value": 0,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_131",
+              "time": 0.12,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "navigation": [],
+  "animationFlow": [],
+  "stateVariables": [],
+  "stateMachine": {
+    "inputs": [
+      {
+        "id": "in_accent",
+        "name": "accent",
+        "value": {
+          "type": "Text",
+          "value": "#FF5A1F",
+          "defaultValue": "#FF5A1F"
+        }
+      },
+      {
+        "id": "in_ink",
+        "name": "ink",
+        "value": {
+          "type": "Text",
+          "value": "#17171C",
+          "defaultValue": "#17171C"
+        }
+      },
+      {
+        "id": "in_option1",
+        "name": "option1",
+        "value": {
+          "type": "Text",
+          "value": "Monthly",
+          "defaultValue": "Monthly"
+        }
+      },
+      {
+        "id": "in_option2",
+        "name": "option2",
+        "value": {
+          "type": "Text",
+          "value": "Yearly",
+          "defaultValue": "Yearly"
+        }
+      },
+      {
+        "id": "in_option3",
+        "name": "option3",
+        "value": {
+          "type": "Text",
+          "value": "Lifetime",
+          "defaultValue": "Lifetime"
+        }
+      },
+      {
+        "id": "in_selected",
+        "name": "selected",
+        "value": {
+          "type": "Number",
+          "value": 0,
+          "defaultValue": 0
+        }
+      }
+    ],
+    "layers": [
+      {
+        "id": "layer_pick",
+        "name": "Pick",
+        "entryStateId": "s_pick_at_0",
+        "states": [
+          {
+            "id": "s_pick_at_0",
+            "name": "At 0",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_pick_at_0_0",
+                "targetStateId": "s_pick_0_to_1",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "selected",
+                    "op": "Equal",
+                    "value": 1
+                  },
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "in_selected",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_pick_at_0_1",
+                "targetStateId": "s_pick_0_to_2",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "selected",
+                    "op": "Equal",
+                    "value": 2
+                  },
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "in_selected",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_pick_0_to_1",
+            "name": "0 to 1",
+            "animationId": "anim_pick_0_to_1",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_pick_0_to_1_0",
+                "targetStateId": "s_pick_1_to_0",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "selected",
+                    "op": "Equal",
+                    "value": 0
+                  },
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "in_selected",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_pick_0_to_1_1",
+                "targetStateId": "s_pick_1_to_2",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "selected",
+                    "op": "Equal",
+                    "value": 2
+                  },
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "in_selected",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_pick_0_to_2",
+            "name": "0 to 2",
+            "animationId": "anim_pick_0_to_2",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_pick_0_to_2_0",
+                "targetStateId": "s_pick_2_to_0",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "selected",
+                    "op": "Equal",
+                    "value": 0
+                  },
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "in_selected",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_pick_0_to_2_1",
+                "targetStateId": "s_pick_2_to_1",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "selected",
+                    "op": "Equal",
+                    "value": 1
+                  },
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "in_selected",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_pick_1_to_0",
+            "name": "1 to 0",
+            "animationId": "anim_pick_1_to_0",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_pick_1_to_0_0",
+                "targetStateId": "s_pick_0_to_1",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "selected",
+                    "op": "Equal",
+                    "value": 1
+                  },
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "in_selected",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_pick_1_to_0_1",
+                "targetStateId": "s_pick_0_to_2",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "selected",
+                    "op": "Equal",
+                    "value": 2
+                  },
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "in_selected",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_pick_1_to_2",
+            "name": "1 to 2",
+            "animationId": "anim_pick_1_to_2",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_pick_1_to_2_0",
+                "targetStateId": "s_pick_2_to_0",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "selected",
+                    "op": "Equal",
+                    "value": 0
+                  },
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "in_selected",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_pick_1_to_2_1",
+                "targetStateId": "s_pick_2_to_1",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "selected",
+                    "op": "Equal",
+                    "value": 1
+                  },
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "in_selected",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_pick_2_to_0",
+            "name": "2 to 0",
+            "animationId": "anim_pick_2_to_0",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_pick_2_to_0_0",
+                "targetStateId": "s_pick_0_to_1",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "selected",
+                    "op": "Equal",
+                    "value": 1
+                  },
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "in_selected",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_pick_2_to_0_1",
+                "targetStateId": "s_pick_0_to_2",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "selected",
+                    "op": "Equal",
+                    "value": 2
+                  },
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "in_selected",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_pick_2_to_1",
+            "name": "2 to 1",
+            "animationId": "anim_pick_2_to_1",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_pick_2_to_1_0",
+                "targetStateId": "s_pick_1_to_0",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "selected",
+                    "op": "Equal",
+                    "value": 0
+                  },
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "in_selected",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_pick_2_to_1_1",
+                "targetStateId": "s_pick_1_to_2",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "selected",
+                    "op": "Equal",
+                    "value": 2
+                  },
+                  {
+                    "inputId": "in_selected",
+                    "inputName": "in_selected",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "logicNodes": []
+  },
+  "physics": {
+    "enabled": false,
+    "gravity": {
+      "x": 0,
+      "y": 9.8
+    }
+  },
+  "backgroundVisible": false,
+  "seo": {
+    "title": "Radio Group — Exode Motion UI",
+    "description": "Three options sharing one dot. The dot stretches as it travels to the option you pick."
+  }
+}

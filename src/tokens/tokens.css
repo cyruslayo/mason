@@ -1,0 +1,87 @@
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --fx-surface: #fcfcfd;
+  --fx-surface-elevated: #ffffff;
+  --fx-surface-hover: #f2f3f5;
+  --fx-ink: #111214;
+  --fx-ink-muted: #6b7075;
+  --fx-border: rgba(0, 0, 0, 0.08);
+  --fx-border-strong: rgba(0, 0, 0, 0.16);
+  --fx-highlight: rgba(0, 0, 0, 0.04);
+
+  --fx-accent: #5e6ad2;
+  --fx-accent-glow: rgba(94, 106, 210, 0.28);
+  --fx-on-accent: #ffffff;
+  --fx-danger: #e5484d;
+  --fx-success: #30a46c;
+
+  --fx-ring: 0 0 0 1px var(--fx-surface-elevated), 0 0 0 4px var(--fx-accent-glow);
+
+  --fx-font-sans:
+    "Inter", "Inter Variable", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --fx-font-mono:
+    ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+  --fx-numeric: tabular-nums;
+
+  --fx-text-xs: 0.6875rem;
+  --fx-text-sm: 0.8125rem;
+  --fx-text-md: 0.9375rem;
+  --fx-text-lg: 1.125rem;
+  --fx-leading-tight: 1.25;
+  --fx-leading-normal: 1.5;
+  --fx-tracking-tight: -0.011em;
+  --fx-tracking-wide: 0.02em;
+
+  --fx-weight-regular: 400;
+  --fx-weight-medium: 500;
+  --fx-weight-semibold: 600;
+
+  --fx-radius-sm: 6px;
+  --fx-radius-md: 10px;
+  --fx-radius-pill: 999px;
+
+  --fx-sheen: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0) 42%
+  );
+  --fx-press-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  --fx-shadow-sm: 0 1px 2px rgba(17, 18, 20, 0.06),
+    0 2px 6px rgba(17, 18, 20, 0.04);
+  --fx-shadow-md: 0 2px 6px rgba(17, 18, 20, 0.08),
+    0 8px 24px rgba(17, 18, 20, 0.06);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --fx-surface: #08090a;
+  --fx-surface-elevated: #121316;
+  --fx-surface-hover: #1a1c20;
+  --fx-ink: #f7f8f8;
+  --fx-ink-muted: #8a8f98;
+  --fx-border: rgba(255, 255, 255, 0.08);
+  --fx-border-strong: rgba(255, 255, 255, 0.16);
+  --fx-highlight: rgba(255, 255, 255, 0.06);
+
+  --fx-accent: #5e6ad2;
+  --fx-accent-glow: rgba(94, 106, 210, 0.35);
+  --fx-on-accent: #ffffff;
+  --fx-danger: #e5484d;
+  --fx-success: #30a46c;
+
+  --fx-ring: 0 0 0 1px var(--fx-surface-elevated), 0 0 0 4px var(--fx-accent-glow);
+
+  --fx-sheen: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  --fx-press-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --fx-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.25);
+  --fx-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.45), 0 12px 32px rgba(0, 0, 0, 0.32);
+}
