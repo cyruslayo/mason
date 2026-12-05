@@ -88,7 +88,14 @@ export abstract class FxElement extends HTMLElement {
     this.sync();
   }
 
-  attributeChangedCallback(): void {
+  attributeChangedCallback(
+    _name: string,
+    oldValue: string | null,
+    newValue: string | null,
+  ): void {
+    // Writing the same value back from `sync()` must never re-enter `sync()`
+    // synchronously — this guard is what keeps attribute mirrors loop-free.
+    if (oldValue === newValue) return;
     if (this.rendered) this.sync();
   }
 
