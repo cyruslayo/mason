@@ -1,0 +1,123 @@
+import { FxElement } from './base';
+
+const styles = `
+  :host {
+    --_fg: var(--fx-ink-muted);
+    --_bg: color-mix(in srgb, var(--fx-ink) 8%, transparent);
+    --_bd: var(--fx-border);
+    --_h: 22px;
+    --_fs: var(--fx-text-xs, 0.6875rem);
+    --_pad: 0 9px;
+
+    display: inline-flex;
+    vertical-align: middle;
+    font-variant-numeric: var(--fx-numeric, tabular-nums);
+    font-feature-settings: "tnum" 1;
+  }
+
+  :host([hidden]) { display: none; }
+
+  :host([size="sm"]) {
+    --_h: 18px;
+    --_fs: 0.625rem;
+    --_pad: 0 7px;
+  }
+
+  :host([variant="accent"]) {
+    --_fg: var(--fx-accent);
+    --_bg: color-mix(in srgb, var(--fx-accent) 14%, transparent);
+    --_bd: color-mix(in srgb, var(--fx-accent) 32%, transparent);
+  }
+
+  :host([variant="success"]) {
+    --_fg: var(--fx-success);
+    --_bg: color-mix(in srgb, var(--fx-success) 14%, transparent);
+    --_bd: color-mix(in srgb, var(--fx-success) 32%, transparent);
+  }
+
+  :host([variant="warning"]) {
+    --_fg: color-mix(in srgb, #f5a623 72%, var(--fx-ink));
+    --_bg: color-mix(in srgb, #f5a623 16%, transparent);
+    --_bd: color-mix(in srgb, #f5a623 36%, transparent);
+  }
+
+  :host([variant="danger"]) {
+    --_fg: var(--fx-danger);
+    --_bg: color-mix(in srgb, var(--fx-danger) 14%, transparent);
+    --_bd: color-mix(in srgb, var(--fx-danger) 32%, transparent);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: var(--_h);
+    padding: var(--_pad);
+    border-radius: var(--fx-radius-pill, 999px);
+    border: 1px solid var(--_bd);
+    background: var(--_bg);
+    color: var(--_fg);
+    font-size: var(--_fs);
+    font-weight: var(--fx-weight-semibold, 600);
+    line-height: 1;
+    letter-spacing: var(--fx-tracking-wide, 0.02em);
+    white-space: nowrap;
+  }
+
+  :host([pill="false"]) .badge {
+    border-radius: var(--fx-radius-sm, 6px);
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: var(--fx-radius-pill, 999px);
+    background: currentColor;
+  }
+
+  .dot[hidden] { display: none; }
+
+  .text {
+    display: inline-flex;
+    align-items: center;
+  }
+`;
+
+const content = `
+  <span class="badge" part="badge">
+    <span class="dot" part="dot" aria-hidden="true" hidden></span>
+    <span class="text" part="text"><slot></slot></span>
+  </span>
+`;
+
+export class FxBadge extends FxElement {
+  static override readonly delegatesFocus: boolean = false;
+
+  static get observedAttributes(): string[] {
+    return ['dot'];
+  }
+
+  private dot!: HTMLSpanElement;
+
+  protected styles(): string {
+    return styles;
+  }
+
+  protected content(): string {
+    return content;
+  }
+
+  protected init(): void {
+    this.dot = this.query<HTMLSpanElement>('.dot');
+  }
+
+  protected sync(): void {
+    if (!this.dot) return;
+    this.dot.hidden = !this.flag('dot');
+  }
+}
+
+if (!customElements.get('fx-badge')) {
+  customElements.define('fx-badge', FxBadge);
+}
