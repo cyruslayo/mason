@@ -16,6 +16,8 @@
     "@storybook/addon-mcp": "^11.0.2",
     "@storybook/html-vite": "^11.0.2",
     "@types/howler": "^2.2.13",
+    "lucide-static": "^1.88.0",
+    "playwright-core": "^1.65.2",
     "storybook": "^11.0.2",
     "typescript": "~7.0.2",
     "vite": "^8.4.1"

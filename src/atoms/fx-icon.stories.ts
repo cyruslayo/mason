@@ -2,7 +2,10 @@ import type { Meta, StoryObj } from '@storybook/html-vite';
 
 import './fx-icon';
 import { ICON_NAMES } from './fx-icon';
+import '../icons/brands';
 import '../tokens/tokens.css';
+import { CORE_ICON_CATEGORIES } from '../icons/core';
+import { BRAND_ICON_NAMES } from '../icons/brands';
 import { caption, row, setFlag, stage, themeMatrix } from './story-utils';
 
 type IconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -12,6 +15,8 @@ interface IconArgs {
   size: IconSize;
   spin: boolean;
   label: string;
+  library: string;
+  strokeWidth: string;
 }
 
 const create = (args: IconArgs): HTMLElement => {
@@ -20,6 +25,8 @@ const create = (args: IconArgs): HTMLElement => {
   node.setAttribute('size', args.size);
   setFlag(node, 'spin', args.spin);
   if (args.label) node.setAttribute('label', args.label);
+  if (args.library) node.setAttribute('library', args.library);
+  if (args.strokeWidth) node.setAttribute('stroke-width', args.strokeWidth);
   return node;
 };
 
@@ -29,13 +36,19 @@ const meta = {
   render: (args) => {
     const wrapper = stage({ align: 'start', gap: '18px' });
     wrapper.append(create(args));
-    wrapper.append(caption(`size ${args.size} · ${args.label ? 'labelled (role=img)' : 'decorative (aria-hidden)'}`));
+    wrapper.append(
+      caption(
+        `size ${args.size} · ${args.library || 'default'} library · ${
+          args.strokeWidth || '1.5'
+        }px stroke · ${args.label ? 'labelled (role=img)' : 'decorative (aria-hidden)'}`,
+      ),
+    );
     return wrapper;
   },
   argTypes: {
     name: {
       control: { type: 'select' },
-      options: ICON_NAMES,
+      options: [...ICON_NAMES, ...BRAND_ICON_NAMES.map((n) => `brand:${n}`)],
     },
     size: {
       control: { type: 'inline-radio' },
@@ -43,12 +56,19 @@ const meta = {
     },
     spin: { control: 'boolean' },
     label: { control: 'text' },
+    library: {
+      control: { type: 'inline-radio' },
+      options: ['default', 'brand'],
+    },
+    strokeWidth: { control: 'text' },
   },
   args: {
     name: 'sparkles',
     size: 'md',
     spin: false,
     label: '',
+    library: '',
+    strokeWidth: '',
   },
 } satisfies Meta<IconArgs>;
 
@@ -67,7 +87,7 @@ export const Sizes: Story = {
       wrapper.append(caption(`${size} · ${px[size]}px`));
       const line = row();
       for (const name of ['sparkles', 'search', 'info', 'alert', 'check', 'close']) {
-        line.append(create({ name, size, spin: false, label: '' }));
+        line.append(create({ name, size, spin: false, label: '', library: '', strokeWidth: '' }));
       }
       wrapper.append(line);
     }
@@ -79,22 +99,82 @@ export const Sizes: Story = {
 export const Registry: Story = {
   render: () => {
     const wrapper = stage({ align: 'start' });
-    wrapper.append(caption('all 13 built-in registry glyphs · 1.5px stroke'));
-    const line = row('22px');
-    for (const name of ICON_NAMES) {
+    wrapper.append(caption('built-in core registry · 1.5px stroke · grouped by category'));
+
+    for (const [category, names] of Object.entries(CORE_ICON_CATEGORIES)) {
+      wrapper.append(caption(category));
+      const line = row('22px');
+      for (const name of names) {
+        const cell = document.createElement('div');
+        cell.style.display = 'flex';
+        cell.style.flexDirection = 'column';
+        cell.style.alignItems = 'center';
+        cell.style.gap = '8px';
+        cell.append(create({ name, size: 'lg', spin: false, label: '', library: '', strokeWidth: '' }));
+        const text = caption(name);
+        text.style.textTransform = 'none';
+        text.style.letterSpacing = '0';
+        text.style.maxWidth = '68px';
+        text.style.textAlign = 'center';
+        cell.append(text);
+        line.append(cell);
+      }
+      wrapper.append(line);
+    }
+
+    return wrapper;
+  },
+};
+
+export const StrokeWidth: Story = {
+  render: () => {
+    const wrapper = stage({ align: 'start' });
+    wrapper.append(caption('stroke-width retunes --fx-icon-stroke on the host'));
+
+    for (const width of ['1', '1.5', '2', '2.5']) {
+      const line = row();
+      const tag = caption(`${width}px`);
+      tag.style.minWidth = '48px';
+      line.append(tag);
+      for (const name of ['home', 'search', 'calendar', 'settings', 'user']) {
+        line.append(create({ name, size: 'xl', spin: false, label: '', library: '', strokeWidth: width }));
+      }
+      wrapper.append(line);
+    }
+
+    return wrapper;
+  },
+};
+
+export const BrandMarks: Story = {
+  render: () => {
+    const wrapper = stage({ align: 'start' });
+    wrapper.append(caption('brand library · prefix syntax `brand:*` and `library="brand"`'));
+
+    const prefixed = row('24px');
+    for (const name of BRAND_ICON_NAMES) {
       const cell = document.createElement('div');
       cell.style.display = 'flex';
       cell.style.flexDirection = 'column';
       cell.style.alignItems = 'center';
       cell.style.gap = '8px';
-      cell.append(create({ name, size: 'lg', spin: false, label: '' }));
+      cell.append(create({ name: `brand:${name}`, size: 'xl', spin: false, label: '', library: '', strokeWidth: '' }));
       const text = caption(name);
       text.style.textTransform = 'none';
       text.style.letterSpacing = '0';
       cell.append(text);
-      line.append(cell);
+      prefixed.append(cell);
     }
-    wrapper.append(line);
+    wrapper.append(prefixed);
+
+    wrapper.append(caption('explicit library attribute'));
+    const attributed = row('24px');
+    attributed.append(
+      create({ name: 'github', size: 'xl', spin: false, label: 'GitHub', library: 'brand', strokeWidth: '' }),
+      create({ name: 'google', size: 'xl', spin: false, label: 'Google', library: 'brand', strokeWidth: '' }),
+    );
+    wrapper.append(attributed);
+
     return wrapper;
   },
 };
@@ -135,7 +215,7 @@ export const Themes: Story = {
     themeMatrix(() => {
       const line = row('16px');
       for (const name of ['sparkles', 'external', 'check', 'alert', 'sparkles']) {
-        line.append(create({ name, size: 'lg', spin: false, label: '' }));
+        line.append(create({ name, size: 'lg', spin: false, label: '', library: '', strokeWidth: '' }));
       }
       return line;
     }),

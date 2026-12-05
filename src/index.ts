@@ -5,6 +5,24 @@ export * as audio from './tokens/audio';
 export * from './tokens/audio';
 export * from './tokens/motion';
 
+/* Icon engine — 3-tier hybrid architecture */
+export { sanitizeSvg } from './icons/sanitize';
+export {
+  registerIcons,
+  registerIconLibrary,
+  getRegisteredIconNames,
+  resolveIcon,
+  clearIconCache,
+} from './icons/registry';
+export type { IconLibrary, IconEntry } from './icons/registry';
+export { CORE_ICONS, CORE_ICON_CATEGORIES, CORE_ICON_NAMES } from './icons/core';
+export { BRAND_ICONS, BRAND_ICON_NAMES } from './icons/brands';
+export { registerLucideLibrary, normalizeLucideSvg } from './icons/lucide';
+
+/* Register the built-in libraries on module load */
+import './icons/core';
+import './icons/brands';
+
 /* Sprint 1 + Batch 2A atoms */
 export { FxButton } from './atoms/fx-button';
 export { FxToggle } from './atoms/fx-toggle';

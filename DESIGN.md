@@ -11,6 +11,10 @@ System.
 > `<fx-toast-stack>`) and the tactile `<fx-slider>` atom are implemented,
 > documented in Storybook, and verified in headless Chrome (81 assertions
 > covering motion, keyboard, top-layer stacking, timers and reduced motion).
+>
+> **Icon system (`v0.2.1-icons`)** — `<fx-icon>` upgraded to a 3-tier hybrid
+> architecture: 77 built-in core glyphs, 7 brand marks, and 2,506 self-hosted
+> lucide icons resolved lazily with fetch deduplication. See **Icon System**.
 
 ---
 
@@ -552,7 +556,7 @@ product UI), *Dashboard* (data-dense telemetry/analytics).
 | `<fx-input>` | `label`, `placeholder`, `value`, `type`, `error`, `helper`, `disabled` | `fx-input`, `fx-change` → `{ value }` | Blog, Web App, Dashboard |
 | `<fx-copy-button>` | `value`, `label`, `timeout`, `disabled` | `fx-copy` → `{ value, copied }` | Blog, Web App, Dashboard |
 | `<fx-slider>` | `label`, `min`, `max`, `step`, `value`, `unit`, `disabled`, `heat` | `fx-input` (live), `fx-change` (commit) → `{ value }` | Web App, Dashboard |
-| `<fx-icon>` | `name`, `size` (`xs`\|`sm`\|`md`\|`lg`\|`xl`), `spin`, `label`; default slot `<svg>` | none | Blog, Web App, Dashboard |
+| `<fx-icon>` | `name`, `library`, `size` (`xs`\|`sm`\|`md`\|`lg`\|`xl`), `stroke-width`, `spin`, `label`; default slot `<svg>` | `fx-icon-error` → `{ name, library }` | Blog, Web App, Dashboard |
 | `<fx-icon-button>` | `label`, `variant` (`primary`\|`secondary`\|`ghost`), `size` (`sm`\|`md`\|`lg`), `shape` (`square`\|`circle`), `magnetic`, `disabled`, `loading` | native `click` | Web App, Dashboard |
 | `<fx-close-button>` | `label` (default `Close`), `size` (`sm`\|`md`\|`lg`), `disabled` | `fx-close` (bubbles, composed) | Web App, Dashboard |
 | `<fx-link>` | `href`, `external`, `variant` (`default`\|`muted`\|`accent`), `underline` (`hover`\|`always`\|`none`) | native `click` | Blog, Web App |
@@ -562,11 +566,10 @@ product UI), *Dashboard* (data-dense telemetry/analytics).
 | `<fx-code>` | `variant` (`default`\|`accent`\|`subtle`), `copyable` | `fx-copy` → `{ value, copied }` | Blog, Dashboard |
 
 Public methods: `fx-input.triggerError(message?)`, `fx-input.focusInput()`.
-`fx-icon` ships a 13-glyph registry (`close`, `arrow-up-right`, `check`, `copy`,
-`chevron-down`, `chevron-right`, `search`, `plus`, `minus`, `info`, `alert`,
-`external`, `sparkles`) at a uniform 1.5px stroke on a 24-unit grid; when
-`name` is omitted it projects a slotted `<svg>` instead. `fx-surface` exposes
-`part="surface"` for parent styling.
+`fx-icon` ships a 77-glyph core registry plus 7 brand marks and any
+self-hosted lucide icon — see **Icon System** below. When `name` is omitted it
+projects a slotted `<svg>` instead. `fx-surface` exposes `part="surface"` for
+parent styling.
 
 ### Selection & feedback (Batch 2B)
 
@@ -614,6 +617,115 @@ Public methods: `fx-password-input.triggerError(message?)`,
 
 13 foundation/content + 8 selection/feedback + 8 progress/loaders/data +
 7 advanced-inputs/media = **36 registered Tier 1 atom tags**.
+
+## Icon System — 3-Tier Hybrid Architecture (`v0.2.1-icons`)
+
+`<fx-icon>` is backed by `src/icons/`, a framework-free engine with three
+tiers that resolve through a single lookup, so an icon is an icon regardless of
+where its markup comes from.
+
+| Tier | Source | Cost | Lookup |
+| --- | --- | --- | --- |
+| **1 · Core** | `src/icons/core.ts` — 77 built-in UI glyphs | zero network, synchronous | `name="search"` |
+| **2 · Brand** | `src/icons/brands.ts` — 7 OAuth/brand marks | zero network, synchronous | `name="brand:github"` |
+| **3 · Library** | `src/icons/lucide.ts` — self-hosted lucide (2,506) | lazy `fetch`, deduplicated | `name="lucide:rocket"` |
+
+### Resolution order
+
+1. **Static first.** `resolveStaticIcon()` looks up registered markup in memory
+   and renders synchronously in the same frame as the attribute write — no
+   microtask, no layout shift. Core and brand glyphs land here.
+2. **Lazy second.** Anything else that names a registered library resolves
+   through `resolveIcon()`, which `fetch`es the self-hosted SVG, sanitizes it,
+   and paints it.
+3. **Prefix syntax overrides the attribute.** `name="lucide:rocket"` and
+   `name="brand:github"` take precedence over `library="…"`; the two are
+   interchangeable (`<fx-icon name="brand:github">` ≡
+   `<fx-icon library="brand" name="github">`).
+
+### API
+
+```ts
+import {
+  registerIcons,        // static registration — tree-shakeable, zero network
+  registerIconLibrary,  // lazy resolver library, e.g. 'lucide'
+  registerLucideLibrary,
+  getRegisteredIconNames,
+  resolveIcon,
+  clearIconCache,
+  sanitizeSvg,
+  CORE_ICON_CATEGORIES,
+} from './index';
+
+// Tier 1 — static, bundled at build time.
+registerIcons({ rocket: '<path d="…"/>', logo: '<svg …>…</svg>' });
+
+// Tier 3 — lazy, fetched on demand.
+registerIconLibrary('lucide', {
+  resolver: (name) => `/icons/lucide/${name}.svg`,
+  mutator: (svg) => svg.style.setProperty('stroke-width', 'var(--fx-icon-stroke, 1.5)'),
+});
+
+getRegisteredIconNames('default'); // → string[] (static names only)
+await resolveIcon('lucide:rocket'); // → SVGSVGElement | null
+clearIconCache();                   // drop cached remote lookups (tests)
+```
+
+`getRegisteredIconNames()` lists only statically registered names; it never
+triggers a fetch. `src/icons/icon-manifest.json` (regenerated with
+`node scripts/generate-icon-manifest.mjs`) is the offline lookup table — `core`,
+`brand` and `lucide` name arrays — so AI agents and the Storybook MCP can
+enumerate valid icon names without guessing.
+
+### Fetch deduplication & caching
+
+Remote resolution is deduplicated at the module level. Concurrent requests for
+the same `${library}:${name}` share one in-flight `fetch()` promise; the
+sanitized markup is cached in a `Map`, and each caller receives a **fresh
+clone** of the sanitized `<svg>`. A failed load resolves to `null` (cached, so
+it is not retried in a loop) and the host emits `fx-icon-error` — it never
+throws an unhandled rejection.
+
+### Security — allowlist sanitization
+
+Every glyph, static or remote, passes through `sanitizeSvg()` before it reaches
+the DOM. It parses with `DOMParser` in `image/svg+xml` mode, rejects parse
+errors and non-`<svg>` roots, then walks the tree:
+
+- **Element allowlist:** `svg`, `g`, `path`, `circle`, `rect`, `line`,
+  `polyline`, `polygon`, `ellipse`, `defs`, `clipPath`, `linearGradient`,
+  `radialGradient`, `stop`, `title`. Everything else (`script`, `foreignObject`,
+  `iframe`, `style`, …) is removed.
+- **Event handlers:** any attribute matching `/^on/i` (`onload`, `onclick`, …)
+  is stripped.
+- **URL attributes:** `href` / `xlink:href` / `src` survive only when the value
+  is a local `#fragment`, which blocks `javascript:` and `data:` payloads.
+
+Root sizing is normalised to `width="100%" height="100%"` and the `viewBox` is
+preserved, so the host owns the pixel box and the glyph scales crisply.
+
+### Theming — `--fx-icon-stroke`
+
+Stroke weight is a custom property, not a per-icon attribute. `stroke-width`
+sets `--fx-icon-stroke` on the host; absent, icons inherit the nearest
+container value and fall back to `1.5`. One write retunes a whole grid:
+
+```css
+.icon-grid { --fx-icon-stroke: 2; }   /* every descendant icon thickens */
+```
+
+The lucide `mutator` normalises every fetched mark onto this same variable and
+forces `stroke="currentColor"`, so third-party icons never carry their own
+baked `stroke-width="2"` into the design system.
+
+### `<fx-icon>` load lifecycle
+
+`name` / `library` writes bump a monotonic `_loadToken`. An async resolve only
+paints when its token is still current, so rapid switches
+(`lucide:rocket → lucide:terminal → calendar`) always settle on the final glyph
+— out-of-order responses are dropped. A failed external load leaves an empty,
+transparent box at the icon's exact size (zero CLS) and emits
+`fx-icon-error` with `{ name, library }`.
 
 ## Tier 2 Molecules
 

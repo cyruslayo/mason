@@ -1,33 +1,21 @@
 import { FxElement } from './base';
+import { setAttr } from './form-utils';
+import { CORE_ICON_NAMES } from '../icons/core';
+import {
+  hasIconLibrary,
+  resolveIcon,
+  resolveStaticIcon,
+  splitIconName,
+} from '../icons/registry';
+
+/** Backward-compatible alias for the built-in core glyph names. */
+export const ICON_NAMES: readonly string[] = CORE_ICON_NAMES;
 
 type IconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 const SIZES: readonly IconSize[] = ['xs', 'sm', 'md', 'lg', 'xl'];
 
-/**
- * Built-in registry. Every glyph is drawn on the same 24-unit grid with a
- * 1.5px stroke so mixed icons keep identical optical weight at any size.
- */
-const ICONS: Readonly<Record<string, string>> = {
-  close: '<path d="M6 6 18 18"/><path d="M18 6 6 18"/>',
-  'arrow-up-right': '<path d="M7 17 17 7"/><path d="M8 7h9v9"/>',
-  check: '<path d="M5 12.5 9.5 17 19 7.5"/>',
-  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
-  'chevron-down': '<path d="m6 9 6 6 6-6"/>',
-  'chevron-right': '<path d="m9 6 6 6-6 6"/>',
-  search: '<circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 3.5 3.5"/>',
-  plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
-  minus: '<path d="M5 12h14"/>',
-  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
-  alert:
-    '<path d="M12 4 21.5 20h-19L12 4Z"/><path d="M12 10v4"/><path d="M12 17h.01"/>',
-  external:
-    '<path d="M15 3h6v6"/><path d="m10 14 11-11"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
-  sparkles:
-    '<path d="M12 3l1.9 5.4L19 10.3l-5.1 1.9L12 17.6l-1.9-5.4L5 10.3l5.1-1.9L12 3Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/>',
-};
-
-export const ICON_NAMES = Object.keys(ICONS);
+const DEFAULT_STROKE = '1.5';
 
 const styles = `
   :host {
@@ -69,9 +57,16 @@ const styles = `
     height: 100%;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.5;
+    stroke-width: var(--fx-icon-stroke, 1.5);
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+
+  /* Brand logotypes are solid fills, never stroked. Set per resolved library
+     so both the library attribute and prefix-name syntax fill correctly. */
+  .glyph[data-library="brand"] {
+    fill: currentColor;
+    stroke: none;
   }
 
   :host(:not([name])) .glyph {
@@ -88,13 +83,19 @@ const styles = `
     height: 100%;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.5;
+    stroke-width: var(--fx-icon-stroke, 1.5);
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
   @keyframes fx-icon-spin {
     to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :host([spin]) .wrap {
+      animation-duration: 3s;
+    }
   }
 `;
 
@@ -107,10 +108,13 @@ const content = `
 
 export class FxIcon extends FxElement {
   static get observedAttributes(): string[] {
-    return ['name', 'size', 'label', 'spin'];
+    return ['name', 'size', 'label', 'spin', 'library', 'stroke-width'];
   }
 
   private glyph!: SVGElement;
+
+  /** Monotonic guard: only the latest async load may paint the glyph. */
+  private loadToken = 0;
 
   protected styles(): string {
     return styles;
@@ -124,12 +128,36 @@ export class FxIcon extends FxElement {
     this.glyph = this.query<SVGElement>('.glyph');
   }
 
+  private applyStrokeWidth(): void {
+    const raw = this.getAttribute('stroke-width');
+
+    // Absent attribute → inherit `--fx-icon-stroke` from the host page (the
+    // CSS fallback is 1.5), so a container can retune a whole forest of icons.
+    if (raw === null) {
+      this.style.removeProperty('--fx-icon-stroke');
+      return;
+    }
+
+    const value = Number.isFinite(Number(raw)) && Number(raw) > 0 ? raw : DEFAULT_STROKE;
+    if (raw !== value) setAttr(this, 'stroke-width', value);
+    this.style.setProperty('--fx-icon-stroke', value);
+  }
+
+  private clearGlyph(): void {
+    this.glyph.innerHTML = '';
+  }
+
+  private paint(svg: SVGSVGElement): void {
+    this.glyph.innerHTML = '';
+    this.glyph.append(svg);
+  }
+
   protected sync(): void {
     if (!this.glyph) return;
 
     const rawSize = this.getAttribute('size');
     if (!SIZES.includes(rawSize as IconSize)) {
-      this.setAttribute('size', 'md');
+      setAttr(this, 'size', 'md');
     }
 
     const label = this.getAttribute('label');
@@ -143,13 +171,59 @@ export class FxIcon extends FxElement {
       this.setAttribute('aria-hidden', 'true');
     }
 
+    this.applyStrokeWidth();
+
+    // Every name / library change invalidates any in-flight load.
+    const token = ++this.loadToken;
     const name = this.getAttribute('name');
-    const markup = name ? ICONS[name] : undefined;
-    if (markup) {
-      this.glyph.innerHTML = markup;
-    } else {
-      this.glyph.innerHTML = '';
+
+    if (!name) {
+      this.glyph.removeAttribute('data-library');
+      this.clearGlyph();
+      return;
     }
+
+    const { library, name: iconName } = splitIconName(name, this.getAttribute('library') || 'default');
+    this.glyph.dataset.library = library;
+
+    // Static (core / brand / registerIcons) renders synchronously — zero lag.
+    const statik = resolveStaticIcon(name, this.getAttribute('library') || 'default');
+    if (statik) {
+      this.paint(statik);
+      return;
+    }
+
+    // Keyed static lookup so a built-in library without this glyph stays empty.
+    if (!hasIconLibrary(library)) {
+      this.clearGlyph();
+      return;
+    }
+
+    void resolveIcon(name, this.getAttribute('library') || 'default')
+      .then((svg) => {
+        if (token !== this.loadToken) return; // a newer request superseded us
+        if (svg) {
+          this.paint(svg);
+          return;
+        }
+        this.clearGlyph();
+        this.emitError(iconName, library);
+      })
+      .catch(() => {
+        if (token !== this.loadToken) return;
+        this.clearGlyph();
+        this.emitError(iconName, library);
+      });
+  }
+
+  private emitError(name: string, library: string): void {
+    this.dispatchEvent(
+      new CustomEvent('fx-icon-error', {
+        detail: { name, library },
+        bubbles: true,
+        composed: true,
+      }),
+    );
   }
 }
 

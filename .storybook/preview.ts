@@ -2,6 +2,10 @@ import type { Preview } from '@storybook/html-vite';
 
 import '../src/tokens/tokens.css';
 import '../src/index';
+import { registerLucideLibrary } from '../src/icons/lucide';
+
+// Serve self-hosted lucide marks from the staticDirs mount (see main.ts).
+registerLucideLibrary('/icons/lucide');
 
 const withTheme = (Story: () => HTMLElement, context: { globals: { theme?: string } }) => {
   const theme = context.globals.theme ?? 'dark';
