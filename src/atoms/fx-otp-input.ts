@@ -1,14 +1,14 @@
 import { gsap } from 'gsap';
 
 import { playError, playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
 import {
   OTP_DIGIT_POP,
   OTP_FOCUS_HOP,
   OTP_PASTE_STAGGER,
   otpDigitVars,
   otpFocusVars,
-} from '../tokens/motion-2d';
+  prefersReducedMotion,
+} from '../tokens/motion';
 import { FxElement } from './base';
 import { fieldStyles, nextUid, setAttr, shakeElement } from './form-utils';
 

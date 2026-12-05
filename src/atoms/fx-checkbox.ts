@@ -1,8 +1,7 @@
 import { gsap } from 'gsap';
 
 import { playToggle } from '../tokens/audio';
-import { duration, prefersReducedMotion, springVars } from '../tokens/motion';
-import { CHECKBOX_MOTION } from '../tokens/motion-2b';
+import { CHECKBOX_MOTION, duration, prefersReducedMotion, springVars } from '../tokens/motion';
 import { FxElement } from './base';
 
 let uid = 0;

@@ -2,13 +2,13 @@ import { gsap } from 'gsap';
 
 import './fx-icon';
 import { playError, playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
 import {
   PASSWORD_EYE,
   PASSWORD_MASK_WAVE,
   passwordEyeVars,
   passwordRevealVars,
-} from '../tokens/motion-2d';
+  prefersReducedMotion,
+} from '../tokens/motion';
 import { FxElement } from './base';
 import { fieldStyles, nextUid, setAttr, shakeElement } from './form-utils';
 

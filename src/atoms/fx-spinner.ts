@@ -1,8 +1,7 @@
 import { gsap } from 'gsap';
 
 import { FxBatch2CElement } from './batch-2c-base';
-import { prefersReducedMotion } from '../tokens/motion';
-import { LOADING_DOTS_MOTION } from '../tokens/motion-2c';
+import { LOADING_DOTS_MOTION, prefersReducedMotion } from '../tokens/motion';
 
 type SpinnerVariant = 'ring' | 'dots';
 type SpinnerSize = 'xs' | 'sm' | 'md' | 'lg';

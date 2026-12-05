@@ -1,8 +1,7 @@
 import { gsap } from 'gsap';
 
 import { FxBatch2CElement } from './batch-2c-base';
-import { prefersReducedMotion } from '../tokens/motion';
-import { PROGRESS_MOTION } from '../tokens/motion-2c';
+import { PROGRESS_MOTION, prefersReducedMotion } from '../tokens/motion';
 
 type ProgressVariant = 'accent' | 'success' | 'warning' | 'danger';
 type ProgressSize = 'xs' | 'sm' | 'md';

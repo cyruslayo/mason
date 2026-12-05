@@ -111,9 +111,39 @@ Conventions enforced in Sprint 1:
 - **Events bubble and compose.** Public events (`fx-change`, `fx-input`,
   `fx-copy`) are `bubbles: true, composed: true` so they escape the shadow root.
 - **Registration is idempotent.** Every module guards with
-  `if (!customElements.get(tag))` so HMR reloads never throw.
+  `if (!customElements.get(tag))` so HMR reloads never throw. The single
+  registry lives in `src/index.ts` (`ELEMENTS` + `registerCustomElements()`),
+  which every atom module and story imports.
 - **Stories mirror structure.** Storybook titles follow `Atoms/<Name>`,
   `Tokens/Overview`, and later `Molecules/<Name>`.
+
+### The `src/atoms/base.ts` house rule
+
+`FxElement.attributeChangedCallback(name, oldValue, newValue)` **short-circuits
+when `oldValue === newValue`** before calling `sync()`. This is what keeps
+reflective, attribute-mirroring components loop-free: a component's `sync()`
+writes normalised state back onto its own observed attributes, and without the
+guard that write would synchronously re-enter `sync()` and recurse.
+
+Two complementary guards enforce the rule:
+
+1. **`oldValue === newValue` early-return** in `attributeChangedCallback` (see
+   `src/atoms/base.ts`). Even a no-op `setAttribute(name, sameValue)` re-fires
+   the callback in the platform, so the identity check is the safety net.
+2. **`setAttr(element, name, value)`** in `src/atoms/form-utils.ts` — a guarded
+   writer that only calls `setAttribute` when the value actually differs:
+
+   ```ts
+   export const setAttr = (element: Element, name: string, value: string): void => {
+     if (element.getAttribute(name) !== value) element.setAttribute(name, value);
+   };
+   ```
+
+Components should prefer `setAttr(this, …)` over a raw `setAttribute` whenever
+they mirror state back onto an observed attribute. `FxBatch2CElement`
+(`src/atoms/batch-2c-base.ts`) re-states the same `oldValue === newValue` check
+and forwards the arguments to `super`, so the Batch 2C atoms inherit the guard
+explicitly.
 
 ---
 
@@ -335,6 +365,74 @@ toast; `playError()` on a danger toast. All peaks stay under `0.05` gain.
 
 ---
 
+## Extracted Motion DNA — Batches 2B / 2C / 2D
+
+Folded in from the per-batch extraction notes under `references/atoms-2b`,
+`references/atoms-2c`, and `references/atoms-2d` during the post-merge
+integration pass. All constants now live in `src/tokens/motion.ts` (the
+temporary `motion-2b/2c/2d` sidecars were deleted).
+
+### Selection & feedback (2B) — `checkbox.exode`, `radio.exode`
+
+`CHECKBOX_MOTION` and `RADIO_MOTION`. Springs reuse the shared presets:
+`SPRINGS.snappy` for the checkbox box pop, `SPRINGS.elastic` for the radio dot.
+
+| Property | Value | Source |
+| --- | --- | --- |
+| Check-on duration | 0.38 s | `anim_check_on.duration` |
+| Box fill pop | scale `0.4 → 1` over 0.32 s, opacity `0 → 1` by 0.12 s | `box_on` |
+| Tick stroke draw | `trimEnd 0.002 → 1` over 0.28 s, starting at 0.10 s | `tick.style.stroke.trimEnd` |
+| Check-off duration | 0.20 s; box `1 → 0.4` | `anim_check_off` |
+| Hover in / out | box opacity `0.32 → 0.6` / `0.6 → 0.32` over 0.18 s / 0.20 s | `anim_checkbox_hover_*` |
+| Box geometry | 26 px, radius 8 px (on: 28 px / 9 px), tick stroke 2.6 px | `objects[]` |
+| Radio pick | 0.42 s; dot overshoots at 0.14 s | every `anim_pick_*` |
+| Radio dot stretch | `10 → 28 → 10` px (adjacent) / `10 → 46 → 10` px (two-step) | `dot.geometry.height` |
+| Ring pop / fade | scale `0.6 → 1` over 0.4 s; opacity `0 → 1` by 0.12 s | `ring_on` |
+| Dot / ring geometry | dot 10 px (r 5), ring 22 px stroke 2 | `objects[]` |
+
+The tick is an SVG path driven by `stroke-dashoffset`; the fill springs
+`scale 0.4 → 1` with `SPRINGS.snappy`. The adjacent/span stretch ratios
+(2.8× / 4.6×) are exported for a future shared-dot "liquid glide" variant.
+
+### Progress & loaders (2C) — `progress.exode`, `loader.exode`
+
+`PROGRESS_MOTION` and `LOADING_DOTS_MOTION`.
+
+- **Progress fill** follows the bound value (`Math.max(10, value/100 × 248)` px
+  on a 248×10 track), with a designed **0.45 s** `power4.out` travel (the
+  reference ships no width tween).
+- **Leading-edge pulse:** 1.4 s loop, `scale 1 → 2.6`, opacity `0.5 → 0`, full
+  expansion at 1.1 s then holds.
+- **Loading dots:** 12 px dots on 22 px centres, three-dot "Hop" loop of 1.1 s.
+  Each dot runs an identical **0.704 s** hop, phase-shifted by **0.154 s**.
+  Apex stretch `14/12` tall × `11/12` wide; landing dip **1.462 px** below
+  baseline with a `1.163` wide × `0.838` tall squash, then back to round.
+
+Under reduced motion the progress pulse/sheen holds static and the dots rest at
+baseline (the ring keeps a slow ~2.4 s sweep).
+
+### Advanced inputs (2D) — `otp-cubes.exode`, `password-wave.exode`
+
+Both references are widget exports with **zero animation layers** — only the
+shared state-machine spring (`stiffness 320`, `damping 26`, ranges 40–900 /
+4–80). Resolved with the same ζ·ω settle (0.308 s), exported as `OTP_SPRING`
+and `PASSWORD_SPRING`.
+
+| Token | Value | Derivation |
+| --- | --- | --- |
+| `OTP_DIGIT_POP` | scale 0.62 → 1, opacity 0 → 1, 0.308 s, `elastic.out(1, 0.5)` | cube spring, tightened ease |
+| `OTP_FOCUS_HOP` | lift −2 px, scale 1.04, 0.308 s | flying-caret focus hop |
+| `OTP_PASTE_STAGGER` | 0.018 s | per-cube paste cascade |
+| `PASSWORD_MASK_WAVE` | sweep 0.42 s / 42 % band, stagger 0.016 s, travel 4 px, blur 2 px | "fluid wave" |
+| `PASSWORD_EYE` | press scale 0.88, rotate 10°, 0.308 s | eye-icon micro-transition |
+| `PASSWORD_REVEAL_DURATION` | 0.24 s `power3.out` | input fade + `type` swap |
+
+All 2D vars helpers (`otpDigitVars`, `otpFocusVars`, `passwordEyeVars`,
+`passwordRevealVars`) flatten to `0.001 s / none` under reduced motion, so state
+still changes with no travel.
+
+---
+
 ### Audio shape (derived, not from `.exode`)
 
 The references ship no audio, so the synthesised palette is calibrated to the
@@ -347,41 +445,82 @@ low-passed dual-sine thud at 190/146 Hz.
 
 ## Tier 1 Atoms
 
-| Element | File | Attributes | Events |
+Every atom below is exported from and registered by `src/index.ts` (idempotent
+`customElements.define`). **Surfaces** marks where each atom is primarily
+expected to appear: *Blog* (marketing/reading), *Web App* (authenticated
+product UI), *Dashboard* (data-dense telemetry/analytics).
+
+### Foundation & content (Sprint 1 + Batch 2A)
+
+| Element | Attributes | Events | Surfaces |
 | --- | --- | --- | --- |
-| `<fx-button>` | `src/atoms/fx-button.ts` | `variant`, `size`, `magnetic`, `disabled`, `loading` | native `click` |
-| `<fx-toggle>` | `src/atoms/fx-toggle.ts` | `checked`, `disabled`, `label` | `fx-change` → `{ checked }` |
-| `<fx-input>` | `src/atoms/fx-input.ts` | `label`, `placeholder`, `value`, `type`, `error`, `helper`, `disabled` | `fx-input`, `fx-change` → `{ value }` |
-| `<fx-copy-button>` | `src/atoms/fx-copy-button.ts` | `value`, `label`, `timeout`, `disabled` | `fx-copy` → `{ value, copied }` |
+| `<fx-button>` | `variant`, `size`, `magnetic`, `disabled`, `loading` | native `click` | Blog, Web App, Dashboard |
+| `<fx-toggle>` | `checked`, `disabled`, `label` | `fx-change` → `{ checked }` | Web App, Dashboard |
+| `<fx-input>` | `label`, `placeholder`, `value`, `type`, `error`, `helper`, `disabled` | `fx-input`, `fx-change` → `{ value }` | Blog, Web App, Dashboard |
+| `<fx-copy-button>` | `value`, `label`, `timeout`, `disabled` | `fx-copy` → `{ value, copied }` | Blog, Web App, Dashboard |
+| `<fx-slider>` | `label`, `min`, `max`, `step`, `value`, `unit`, `disabled`, `heat` | `fx-input` (live), `fx-change` (commit) → `{ value }` | Web App, Dashboard |
+| `<fx-icon>` | `name`, `size` (`xs`\|`sm`\|`md`\|`lg`\|`xl`), `spin`, `label`; default slot `<svg>` | none | Blog, Web App, Dashboard |
+| `<fx-icon-button>` | `label`, `variant` (`primary`\|`secondary`\|`ghost`), `size` (`sm`\|`md`\|`lg`), `shape` (`square`\|`circle`), `magnetic`, `disabled`, `loading` | native `click` | Web App, Dashboard |
+| `<fx-close-button>` | `label` (default `Close`), `size` (`sm`\|`md`\|`lg`), `disabled` | `fx-close` (bubbles, composed) | Web App, Dashboard |
+| `<fx-link>` | `href`, `external`, `variant` (`default`\|`muted`\|`accent`), `underline` (`hover`\|`always`\|`none`) | native `click` | Blog, Web App |
+| `<fx-surface>` | `elevation` (`0`\|`1`\|`2`), `padding` (`none`\|`sm`\|`md`\|`lg`), `radius` (`sm`\|`md`\|`lg`), `interactive`, `bordered` (default on; `bordered="false"` opts out) | none | Blog, Web App, Dashboard |
+| `<fx-divider>` | `orientation` (`horizontal`\|`vertical`), `inset`, `label`; default slot label | none | Blog, Web App, Dashboard |
+| `<fx-kbd>` | `size` (`sm`\|`md`), `pressed` | none | Blog, Web App, Dashboard |
+| `<fx-code>` | `variant` (`default`\|`accent`\|`subtle`), `copyable` | `fx-copy` → `{ value, copied }` | Blog, Dashboard |
 
 Public methods: `fx-input.triggerError(message?)`, `fx-input.focusInput()`.
-
----
-
-## Tier 1 Atoms — Sprint 2 addition
-
-| Element | File | Attributes | Events |
-| --- | --- | --- | --- |
-| `<fx-slider>` | `src/atoms/fx-slider.ts` | `label`, `min`, `max`, `step`, `value`, `unit`, `disabled`, `heat` | `fx-input` (live), `fx-change` (commit) → `{ value }` |
-
-## Tier 1 Atoms — Batch 2A addition (structural & utility)
-
-| Element | File | Attributes | Events |
-| --- | --- | --- | --- |
-| `<fx-icon>` | `src/atoms/fx-icon.ts` | `name`, `size` (`xs`\|`sm`\|`md`\|`lg`\|`xl`), `spin`, `label`; default slot for custom `<svg>` | none |
-| `<fx-icon-button>` | `src/atoms/fx-icon-button.ts` | `label`, `variant` (`primary`\|`secondary`\|`ghost`), `size` (`sm`\|`md`\|`lg`), `shape` (`square`\|`circle`), `magnetic`, `disabled`, `loading` | native `click` |
-| `<fx-close-button>` | `src/atoms/fx-close-button.ts` | `label` (default `Close`), `size` (`sm`\|`md`\|`lg`), `disabled` | `fx-close` (bubbles, composed) |
-| `<fx-link>` | `src/atoms/fx-link.ts` | `href`, `external`, `variant` (`default`\|`muted`\|`accent`), `underline` (`hover`\|`always`\|`none`) | native `click` |
-| `<fx-surface>` | `src/atoms/fx-surface.ts` | `elevation` (`0`\|`1`\|`2`), `padding` (`none`\|`sm`\|`md`\|`lg`), `radius` (`sm`\|`md`\|`lg`), `interactive`, `bordered` (default on; `bordered="false"` opts out) | none |
-| `<fx-divider>` | `src/atoms/fx-divider.ts` | `orientation` (`horizontal`\|`vertical`), `inset`, `label`; default slot label | none |
-| `<fx-kbd>` | `src/atoms/fx-kbd.ts` | `size` (`sm`\|`md`), `pressed` | none |
-| `<fx-code>` | `src/atoms/fx-code.ts` | `variant` (`default`\|`accent`\|`subtle`), `copyable` | `fx-copy` → `{ value, copied }` |
-
 `fx-icon` ships a 13-glyph registry (`close`, `arrow-up-right`, `check`, `copy`,
 `chevron-down`, `chevron-right`, `search`, `plus`, `minus`, `info`, `alert`,
 `external`, `sparkles`) at a uniform 1.5px stroke on a 24-unit grid; when
 `name` is omitted it projects a slotted `<svg>` instead. `fx-surface` exposes
 `part="surface"` for parent styling.
+
+### Selection & feedback (Batch 2B)
+
+| Element | Attributes | Events | Surfaces |
+| --- | --- | --- | --- |
+| `<fx-checkbox>` | `checked`, `indeterminate`, `disabled`, `label`, `value` | `fx-change` → `{ checked, indeterminate, value }` | Web App, Dashboard |
+| `<fx-radio>` | `checked`, `disabled`, `group-disabled`, `label`, `value` | `fx-radio-request` → `{ value }`, `fx-change` → `{ value }` | Web App |
+| `<fx-radio-group>` | `value`, `orientation`, `disabled`; slotted `<fx-radio>` | `fx-change` → `{ value }` | Web App |
+| `<fx-chip>` | `variant` (`default`\|`accent`\|`outline`), `selectable`, `selected`, `removable`, `disabled`, `value` | `fx-change` → `{ selected, value }`, `fx-remove` → `{ value }` | Blog, Web App, Dashboard |
+| `<fx-color-swatch>` | `color`, `label`, `size`, `selected`, `disabled` | `fx-select` → `{ color }` | Web App |
+| `<fx-badge>` | `variant` (`default`\|`accent`\|`success`\|`warning`\|`danger`), `size` (`sm`\|`md`), `pill`, `dot` | none | Blog, Web App, Dashboard |
+| `<fx-status-dot>` | `status` (`online`\|`busy`\|`warning`\|`alert`\|`offline`), `pulse`, `size` (`sm`\|`md`\|`lg`), `label` | none | Web App, Dashboard |
+| `<fx-tooltip>` | `text`, `placement` (`top`\|`bottom`\|`left`\|`right`), `delay`; single slotted trigger | none | Web App, Dashboard |
+
+### Progress, loaders & data (Batch 2C)
+
+| Element | Attributes | Events | Surfaces |
+| --- | --- | --- | --- |
+| `<fx-progress>` | `value`, `max`, `indeterminate`, `size` (`xs`\|`sm`\|`md`), `variant` (`accent`\|`success`\|`warning`\|`danger`), `label`, `show-value` | none | Web App, Dashboard |
+| `<fx-progress-ring>` | `value`, `size`, `stroke`, `variant`, `show-value`, `label` | none | Dashboard |
+| `<fx-spinner>` | `variant` (`ring`\|`dots`), `size` (`xs`\|`sm`\|`md`\|`lg`), `label` | none | Blog, Web App, Dashboard |
+| `<fx-skeleton>` | `variant`, `width`, `height`, `lines`, `animated` | none | Blog, Web App, Dashboard |
+| `<fx-meter>` | `value`, `min`, `max`, `segments`, `low`, `high`, `label` | none | Web App, Dashboard |
+| `<fx-number-flow>` | `value`, `prefix`, `suffix`, `decimals`, `duration` | none | Dashboard |
+| `<fx-time>` | `datetime`, `format`, `live` | none | Blog, Web App, Dashboard |
+| `<fx-avatar>` | `src`, `alt`, `name`, `size` (`xs`\|`sm`\|`md`\|`lg`\|`xl`), `shape` (`circle`\|`squircle`); `slot="status"` | none | Blog, Web App, Dashboard |
+
+### Advanced form inputs & media (Batch 2D)
+
+| Element | Attributes | Events | Surfaces |
+| --- | --- | --- | --- |
+| `<fx-label>` | `for`, `required`, `disabled`, `error`, `helper` | none | Web App |
+| `<fx-textarea>` | `label`, `placeholder`, `value`, `rows`, `maxlength`, `autogrow`, `error`, `helper`, `disabled` | `fx-input`, `fx-change` → `{ value }` | Blog, Web App |
+| `<fx-password-input>` | `label`, `placeholder`, `value`, `error`, `helper`, `disabled`, `revealable`; `slot="strength"` | `fx-input`, `fx-change` → `{ value }` | Web App |
+| `<fx-number-input>` | `label`, `value`, `min`, `max`, `step`, `unit`, `disabled`, `error` | `fx-input` (live), `fx-change` → `{ value }` | Web App, Dashboard |
+| `<fx-otp-input>` | `length`, `value`, `type` (`numeric`\|`alphanumeric`), `disabled`, `error`, `label` | `fx-input` → `{ value }`, `fx-complete` → `{ value }` | Web App |
+| `<fx-file-input>` | `label`, `accept`, `multiple`, `max-size`, `disabled`, `error` | `fx-change` → `{ files }` | Web App |
+| `<fx-image>` | `src`, `alt`, `aspect`, `fit`, `radius`, `lazy` | none | Blog, Web App, Dashboard |
+
+Public methods: `fx-password-input.triggerError(message?)`,
+`fx-password-input.focusInput()`, `fx-meter.value` (get/set),
+`fx-progress-ring.value` (get/set), `fx-number-flow.value` (get/set).
+
+### Atom count
+
+13 foundation/content + 8 selection/feedback + 8 progress/loaders/data +
+7 advanced-inputs/media = **36 registered Tier 1 atom tags**.
 
 ## Tier 2 Molecules
 
