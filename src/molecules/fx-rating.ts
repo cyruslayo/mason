@@ -3,14 +3,14 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import { playSuccess, playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
 import {
   RATING_MOTION,
+  prefersReducedMotion,
   ratingOffVars,
   ratingOnOpacityVars,
   ratingOnRotationVars,
   ratingOnScaleVars,
-} from '../tokens/motion-3a';
+} from '../tokens/motion';
 
 type RatingSize = 'sm' | 'md' | 'lg';
 

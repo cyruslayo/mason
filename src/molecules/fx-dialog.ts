@@ -3,12 +3,12 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { nextUid } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
 import {
   DIALOG_MOTION,
   overlayExitVars,
+  prefersReducedMotion,
   spatialVars,
-} from '../tokens/motion-3b';
+} from '../tokens/motion';
 import '../atoms/fx-close-button';
 
 type DialogSize = 'sm' | 'md' | 'lg';

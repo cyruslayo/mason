@@ -452,3 +452,301 @@ export const passwordRevealVars = (): { duration: number; ease: string } =>
   prefersReducedMotion()
     ? { duration: 0.001, ease: 'none' }
     : { duration: PASSWORD_REVEAL_DURATION, ease: 'power3.out' };
+
+/* ------------------------------------------------------------------ *
+ * Tier 2 Molecule tokens — Batch 3A (Forms & Input Controls)
+ *
+ * Folded in from the temporary `motion-3a.ts` sidecar during the Tier 2
+ * post-merge integration pass. Only `RATING_MOTION` is newly extracted
+ * (`references/molecules-3a/rating.exode`); combobox, tag-input, search-input
+ * and form-field reuse the Tier 0 springs above.
+ * ------------------------------------------------------------------ */
+
+export interface RatingMotion {
+  /** Full star-on envelope (s): `anim_star_n_on`. */
+  readonly starOnDuration: number;
+  /** Opacity reaches 1 by this point (s) — `k_5` at 0.08. */
+  readonly starOpacityInDuration: number;
+  /** Scale starts compressed at 0.2 (`k_7`). */
+  readonly scaleFrom: number;
+  /** Scale settles to 1 at 0.4s (`k_8`). */
+  readonly scaleTo: number;
+  /** Scale keyframes use the reference overshoot bezier. */
+  readonly onScaleEase: string;
+  /** Opacity keyframes use easeOutQuart. */
+  readonly opacityInEase: string;
+  /** Rotation starts at -50° (`k_13`). */
+  readonly rotationFrom: number;
+  /** Rotation settles to 0° at 0.4s (`k_14`). */
+  readonly rotationTo: number;
+  /** Rotation keyframes use easeOutQuart. */
+  readonly rotationEase: string;
+  /** Full star-off envelope (s): `anim_star_n_off`. */
+  readonly starOffDuration: number;
+  /** Unlit stars tuck away to 0.5 scale (`k_20`). */
+  readonly offScaleTo: number;
+  /** Off keyframes use easeInOutCubic. */
+  readonly offEase: string;
+  /** Hover-preview cascade step between neighbouring stars (s). */
+  readonly hoverStagger: number;
+  /** Subtle scale lift on the hovered star's preview. */
+  readonly hoverScale: number;
+  /** Source artboard. */
+  readonly source: string;
+}
+
+export const RATING_MOTION: RatingMotion = {
+  starOnDuration: 0.4,
+  starOpacityInDuration: 0.08,
+  scaleFrom: 0.2,
+  scaleTo: 1,
+  onScaleEase: EASES.spring,
+  opacityInEase: EASES.outQuart,
+  rotationFrom: -50,
+  rotationTo: 0,
+  rotationEase: EASES.outQuart,
+  starOffDuration: 0.16,
+  offScaleTo: 0.5,
+  offEase: EASES.inOut,
+  hoverStagger: 0.02,
+  hoverScale: 1.16,
+  source: 'rating.exode',
+};
+
+/** GSAP vars for the star-on opacity beat (0 → 1 by 0.08s). */
+export const ratingOnOpacityVars = (): { duration: number; ease: string } =>
+  reduced(RATING_MOTION.starOpacityInDuration, RATING_MOTION.opacityInEase);
+
+/** GSAP vars for the star-on scale pop (0.2 → 1 over 0.4s). */
+export const ratingOnScaleVars = (): { duration: number; ease: string } =>
+  reduced(RATING_MOTION.starOnDuration, RATING_MOTION.onScaleEase);
+
+/** GSAP vars for the star-on rotation sweep (-50° → 0° over 0.4s). */
+export const ratingOnRotationVars = (): { duration: number; ease: string } =>
+  reduced(RATING_MOTION.starOnDuration, RATING_MOTION.rotationEase);
+
+/** GSAP vars for the star-off tuck (1 → 0.5 over 0.16s). */
+export const ratingOffVars = (): { duration: number; ease: string } =>
+  reduced(RATING_MOTION.starOffDuration, RATING_MOTION.offEase);
+
+/* ------------------------------------------------------------------ *
+ * Tier 2 Molecule tokens — Batch 3B (Navigation & Overlays)
+ *
+ * Folded in from the temporary `motion-3b.ts` sidecar. Spatial spring is
+ * read from `accordion.exode`; pagination from `pagination.exode`; menu
+ * extrapolated from `SPRINGS.drop`.
+ * ------------------------------------------------------------------ */
+
+export interface SpatialSpring {
+  /** Spring constant (k) — `accordion.exode` ships 170. */
+  readonly stiffness: number;
+  /** Damping coefficient (c) — `accordion.exode` ships 22. */
+  readonly damping: number;
+  /** Moving mass — reference default 1. */
+  readonly mass: number;
+  /** Calm layout settle used for expand / dialog / drawer entry (s). */
+  readonly duration: number;
+  /** GSAP-safe ease matching the reference's easeOutQuart settle. */
+  readonly ease: string;
+  /** Softer spring feel for spring-backs (drag release). */
+  readonly springEase: string;
+  /** Crisp collapse — the accordion closes faster than it opens (s). */
+  readonly collapseDuration: number;
+  readonly collapseEase: string;
+  readonly source: string;
+}
+
+/**
+ * Calm spatial spring shared by `<fx-accordion>`, `<fx-dialog>` and
+ * `<fx-drawer>`. `accordion.exode` exposes stiffness 170 / damping 22 — the
+ * large-surface tier, deliberately calmer than the 320–340 control springs.
+ */
+export const SPATIAL_SPRING: SpatialSpring = {
+  stiffness: 170,
+  damping: 22,
+  mass: 1,
+  duration: 0.46,
+  ease: EASES.outQuart,
+  springEase: 'elastic.out(1, 0.72)',
+  collapseDuration: 0.24,
+  collapseEase: 'power2.inOut',
+  source: 'references/molecules-3b/accordion.exode',
+};
+
+export interface PaginationMotion {
+  /** Whole move envelope (s) — `pagination.exode` runs 0.44s. */
+  readonly duration: number;
+  /** Mid-flight overshoot keyframe (s) — reference pins it at 0.16s. */
+  readonly overshootTime: number;
+  /** Resting active-pill width (px). */
+  readonly baseWidth: number;
+  /** Dot pitch (px) — reference dots sit at 44, 68, 92, 116. */
+  readonly step: number;
+  readonly pillHeight: number;
+  readonly pillRadius: number;
+  /** Reference overshoot bezier, kept for CSS consumers. */
+  readonly travelEaseCss: string;
+  /** GSAP-safe approximation of the overshoot bezier. */
+  readonly travelEase: string;
+  /** easeOutQuart settle used on the second half of the move. */
+  readonly settleEase: string;
+  readonly source: string;
+}
+
+/**
+ * `<fx-pagination variant="dots">` — the active pill dash-stretch.
+ *
+ * Reference tracks (0→1, 0→2, 0→3) all run 0.44s: at t=0.16 the pill width is
+ * `20 + 24 * distance` and its centre sits at the travel midpoint; at t=0.44
+ * it snaps back to 20px centred on the destination dot.
+ */
+export const PAGINATION_MOTION: PaginationMotion = {
+  duration: 0.44,
+  overshootTime: 0.16,
+  baseWidth: 20,
+  step: 24,
+  pillHeight: 8,
+  pillRadius: 4,
+  travelEaseCss: EASES.spring,
+  travelEase: 'back.out(1.35)',
+  settleEase: EASES.outQuart,
+  source: 'references/molecules-3b/pagination.exode',
+};
+
+/** Mid-flight width for a move spanning `distance` dots: `20 + 24 * distance`. */
+export const paginationMidWidth = (distance: number): number =>
+  PAGINATION_MOTION.baseWidth + PAGINATION_MOTION.step * Math.max(0, distance);
+
+/**
+ * `<fx-menu>` — extrapolated from `SPRINGS.drop` (320/26), matching the
+ * `dd-accordion.exode` / `dd-spring.exode` parity used by the dropdown.
+ */
+export const MENU_MOTION = {
+  spring: SPRINGS.drop,
+  travel: MOTION.dropTravel,
+  scaleFrom: MOTION.dropScaleFrom,
+  stagger: MOTION.dropStagger,
+  closeDuration: DURATIONS.dropClose,
+  closeEase: 'power2.in',
+  source: 'references/molecules-3b/dd-accordion.exode',
+} as const;
+
+/**
+ * `<fx-dialog>` — enters on the shared spatial spring, exits fast (0.20s)
+ * following the system's toastExit 0.22s cadence.
+ */
+export const DIALOG_MOTION = {
+  scaleFrom: 0.96,
+  yFrom: 10,
+  enterDuration: SPATIAL_SPRING.duration,
+  enterEase: SPATIAL_SPRING.ease,
+  exitDuration: 0.2,
+  exitEase: 'power2.in',
+  /** Backdrop blur target (px). */
+  backdropBlur: 6,
+  source: 'derived from SPATIAL_SPRING + DURATIONS.toastExit',
+} as const;
+
+/**
+ * `<fx-drawer>` — slides in on the spatial spring, exits in 0.22s
+ * (`DURATIONS.toastExit`). Bottom sheets add pointer drag-to-dismiss.
+ */
+export const DRAWER_MOTION = {
+  enterDuration: SPATIAL_SPRING.duration,
+  enterEase: SPATIAL_SPRING.ease,
+  exitDuration: DURATIONS.toastExit,
+  exitEase: 'power2.in',
+  /** Dismiss once dragged past 35% of the sheet height. */
+  dragDismissRatio: 0.35,
+  /** Or on a fast downward flick (px per ms). */
+  flickVelocity: 0.6,
+  source: 'derived from SPATIAL_SPRING + DURATIONS.toastExit',
+} as const;
+
+/** GSAP vars for a spatial expand / dialog / drawer entry. */
+export const spatialVars = (
+  overrides: { duration?: number; ease?: string } = {},
+): { duration: number; ease: string } =>
+  prefersReducedMotion()
+    ? { duration: 0.001, ease: 'none' }
+    : {
+        duration: overrides.duration ?? SPATIAL_SPRING.duration,
+        ease: overrides.ease ?? SPATIAL_SPRING.ease,
+      };
+
+/** GSAP vars for a fast overlay exit. */
+export const overlayExitVars = (
+  duration: number = DIALOG_MOTION.exitDuration,
+): { duration: number; ease: string } =>
+  prefersReducedMotion()
+    ? { duration: 0.001, ease: 'none' }
+    : { duration, ease: DIALOG_MOTION.exitEase };
+
+/* ------------------------------------------------------------------ *
+ * Tier 2 Molecule tokens — Batch 3C (Content, Cards & Data)
+ *
+ * Folded in from the temporary `motion-3c.ts` sidecar. No `.exode` ships for
+ * this batch, so every value is extrapolated from the codified Motion DNA
+ * above (`SPRINGS.snappy`, `SPRINGS.tactile`, `DURATIONS.toastExit`).
+ * ------------------------------------------------------------------ */
+
+/** `<fx-card>` — hover micro-lift + pointer-tracked top hairline sheen. */
+export const CARD_MOTION = {
+  /** Micro-lift on hover, in px. Small enough to read as physical mass. */
+  lift: -2,
+  /** SPRINGS.snappy (stiffness 340 / damping 22) — the press spring. */
+  spring: SPRINGS.snappy,
+  /** Radius of the radial highlight that tracks the pointer, in px. */
+  sheenRadius: 180,
+  /** Peak opacity of the highlight. Deliberately subtle. */
+  sheenOpacity: 0.55,
+  /** Fade in / out of the highlight (button hover-out duration). */
+  sheenFade: DURATIONS.fast,
+  source: 'motion.ts · SPRINGS.snappy',
+} as const;
+
+/** `<fx-alert>` — dismiss collapses height + opacity before `fx-dismiss`. */
+export const ALERT_MOTION = {
+  /** Matches DURATIONS.toastExit so dismissal reads with the toast grammar. */
+  exitDuration: DURATIONS.toastExit,
+  exitEase: 'power2.in',
+  source: 'motion.ts · DURATIONS.toastExit',
+} as const;
+
+export interface EqualizerBarMotion {
+  /** Per-bar pulse length (s), inside the calm 0.6–0.9 band. */
+  readonly duration: number;
+  /** Stagger before the bar starts (s). */
+  readonly delay: number;
+  /** Normalised peak height for this bar (0–1). */
+  readonly peak: number;
+}
+
+/** `<fx-media-pill>` — tactile compact ↔ expanded morph + 4-bar equalizer. */
+export const MEDIA_PILL_MOTION = {
+  /** SPRINGS.tactile (stiffness 320 / damping 26) — the thumb-travel spring. */
+  spring: SPRINGS.tactile,
+  barCount: 4,
+  /** Calm 0.6s–0.9s staggered pulse while `playing`. */
+  bars: [
+    { duration: 0.9, delay: 0, peak: 1 },
+    { duration: 0.72, delay: 0.08, peak: 0.78 },
+    { duration: 0.84, delay: 0.16, peak: 0.92 },
+    { duration: 0.6, delay: 0.24, peak: 0.7 },
+  ] as readonly EqualizerBarMotion[],
+  /** Static bar height as a fraction of the equalizer box, paused / reduced. */
+  restHeight: 0.22,
+  source: 'motion.ts · SPRINGS.tactile + calm equalizer',
+} as const;
+
+/** GSAP vars for the card lift, flattened under reduced motion. */
+export const cardLiftVars = (): { duration: number; ease: string } =>
+  springVars('snappy');
+
+/** GSAP vars for the media-pill compact ↔ expanded morph. */
+export const mediaPillMorphVars = (): { duration: number; ease: string } =>
+  springVars('tactile');
+
+/** Dismiss collapse duration; `0` under reduced motion so state changes instantly. */
+export const alertExitSeconds = (): number =>
+  prefersReducedMotion() ? 0 : ALERT_MOTION.exitDuration;

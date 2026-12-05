@@ -443,6 +443,99 @@ low-passed dual-sine thud at 190/146 Hz.
 
 ---
 
+## Extracted Motion DNA — Tier 2 Molecules (Batches 3A / 3B / 3C)
+
+Folded in from `references/molecules-3a|3b|3c/MOTION-NOTES.md` during the
+Tier 2 post-merge integration pass. All constants now live in
+`src/tokens/motion.ts` (the temporary `motion-3a/3b/3c` sidecars were deleted).
+No Tier 0 preset was renamed or re-valued; every batch constant is an additive,
+read-only derivation.
+
+### `SPATIAL_SPRING` — the large-layout tier (170 / 22)
+
+The headline physical finding of Batch 3B: large layout surfaces settle on a
+**noticeably calmer spring than controls**. `accordion.exode` ships
+**stiffness 170 / damping 22 / mass 1**, which resolves to ζ ≈ 0.844
+(well-damped), ω_d ≈ 6.998 rad/s, and a first-peak half-period of
+**π / ω_d ≈ 0.449 s → rounded to 0.46 s**. That `SPATIAL_SPRING` (170/22,
+`0.46 s` settle, `power4.out`) is shared by `<fx-accordion-item>`,
+`<fx-dialog>` and `<fx-drawer>`.
+
+> **Tier split.** Controls keep the `320–340` control springs — `SPRINGS.snappy`
+> **340/22** (card lift, checkbox, form-field reveal) and `SPRINGS.tactile`
+> **320/26** (media-pill morph, toggles, thumb travel). Only **large layout
+> surfaces** drop to `SPATIAL_SPRING` **170/22**. The softer constants plus the
+> longer `0.46 s` settle make a full-panel expand feel weighty rather than
+> twitchy.
+
+Paired with the calm expand is a deliberately **crisper collapse**: accordion
+items close in `0.24 s` on `power2.inOut`, and overlays exit fast — dialog
+`0.20 s`, drawer `0.22 s` (`DURATIONS.toastExit`), both `power2.in`.
+
+### Batch 3A — `rating.exode` (forms & inputs)
+
+`RATING_MOTION` is the only newly extracted 3A motion; combobox, tag-input,
+search-input and form-field reuse Tier 0 tokens.
+
+| Track | Keyframes | Encoded as |
+| --- | --- | --- |
+| Star on — opacity | `0 → 1` by `0.08 s`, easeOutQuart | `starOpacityInDuration: 0.08`, `opacityInEase` |
+| Star on — scale | `0.2 → 1` over `0.4 s`, overshoot bezier | `scaleFrom/To`, `onScaleEase: EASES.spring` |
+| Star on — rotation | `-50° → 0°` over `0.4 s`, easeOutQuart | `rotationFrom/To`, `rotationEase` |
+| Star off — envelope | `0.16 s`, scale `1 → 0.5` | `starOffDuration`, `offScaleTo`, `offEase: EASES.inOut` |
+| Hover preview (extrapolated) | `0.02 s` cascade, `1.16×` lift | `hoverStagger`, `hoverScale` |
+
+Reused unchanged: `<fx-combobox>` → `SPRINGS.drop` + `dropOpen/dropClose` +
+`dropTravel/dropStagger/dropScaleFrom`; `<fx-tag-input>` → `SPRINGS.snappy` +
+`SPRINGS.shake` (through `shakeElement`); `<fx-search-input>` → `SPRINGS.snappy`;
+`<fx-form-field>` → `SPRINGS.snappy` error-height reveal.
+
+### Batch 3B — `pagination.exode`, `MENU_MOTION` (navigation & overlays)
+
+The three 3B references ship **no baked animation layers** — only widget
+presets and spring inputs.
+
+- **`PAGINATION_MOTION`** (`pagination.exode`, 160×40 artboard): inactive dots
+  8 px at x = 44/68/92/116 (**24 px pitch**); active pill 20×8, radius 4. Every
+  `Move a → b` runs **0.44 s** in three keyframes — `t=0` width 20, `t=0.16`
+  width `20 + 24·distance` (the overshoot stretch), `t=0.44` back to 20 centred
+  on the destination. GSAP realises it as two segments: first `0.16 s`
+  `back.out(1.35)`, remaining `0.28 s` `power4.out`. `paginationMidWidth()`
+  exposes `20 + 24·distance`.
+- **`MENU_MOTION`** — `dd-accordion.exode` ships 320/26, identical to
+  `SPRINGS.drop`, so the menu reuses it: `scaleY 0.94 → 1`, `y 8 → 0`,
+  `0.028 s` per-item stagger, `0.18 s` `power2.in` close.
+- **`DIALOG_MOTION` / `DRAWER_MOTION`** — enter on `SPATIAL_SPRING`
+  (0.46 s), exit `0.20 s` / `0.22 s`; dialog backdrop blur `0 → 6 px`,
+  drawer `0 → 4 px`. Bottom-sheet drag dismisses past **35 %** height or a
+  **0.6 px/ms** downward flick, otherwise springs back on
+  `elastic.out(1, 0.72)`.
+
+### Batch 3C — cards / alerts / media (no `.exode`)
+
+Batch 3C ships **no references**; every value is extrapolated from the codified
+DNA above and reuses existing presets.
+
+| Token | Value | Derivation |
+| --- | --- | --- |
+| `CARD_MOTION.lift` | `-2 px` | house interactive micro-lift |
+| `CARD_MOTION.spring` | `SPRINGS.snappy` (340/22) | button press spring |
+| `CARD_MOTION.sheenRadius` | `180 px`, peak `0.55`, fade `0.20 s` | pointer-tracked hairline sheen |
+| `ALERT_MOTION` | `0.22 s` (`DURATIONS.toastExit`), `power2.in` | collapse height/opacity before `fx-dismiss` |
+| `MEDIA_PILL_MOTION.spring` | `SPRINGS.tactile` (320/26) | compact ↔ expanded morph |
+| `MEDIA_PILL_MOTION.bars` | 4 bars, `0.6–0.9 s`, stagger `0/0.08/0.16/0.24 s` | calm equalizer |
+
+`<fx-empty-state>`, `<fx-code-block>` and `<fx-stat-card>` intentionally add no
+motion beyond the shared `<fx-copy-button>` confirm, the sparkline's on-mount
+`0.9 s` stroke trim, and the number-flow roll — all motion-gated for reduced
+motion.
+
+Every `3A/3B/3C` GSAP path checks `prefersReducedMotion()` and collapses to
+`0.001 s / none` (or `0` for the alert collapse) while still applying the final
+state.
+
+---
+
 ## Tier 1 Atoms
 
 Every atom below is exported from and registered by `src/index.ts` (idempotent
@@ -524,15 +617,74 @@ Public methods: `fx-password-input.triggerError(message?)`,
 
 ## Tier 2 Molecules
 
-| Element | File | Attributes | Events |
+Every molecule below is exported from and registered by `src/index.ts`
+(idempotent `customElements.define`), alongside the 36 Tier 1 atoms. **Surfaces**
+marks where each is primarily expected to appear: *Blog* (marketing/reading),
+*Web App* (authenticated product UI), *Dashboard* (data-dense telemetry).
+
+### Sprint 2 — foundation molecules
+
+| Element | Key attributes | Events | Surfaces |
 | --- | --- | --- | --- |
-| `<fx-tabs>` | `src/molecules/fx-tabs.ts` | `items` (JSON), `value`, `variant` (`segmented`\|`underline`), `disabled`; or slotted `<button role="tab" data-value>` | `fx-change` → `{ value, index }` |
-| `<fx-dropdown>` | `src/molecules/fx-dropdown.ts` | `label`, `placeholder`, `value`, `options` (JSON), `disabled` | `fx-change` → `{ value, index }` |
-| `<fx-toast-stack>` | `src/molecules/fx-toast-stack.ts` | `position` (`bottom-right`\|`top-right`\|`bottom-center`) | none (imperative API) |
+| `<fx-tabs>` | `items` (JSON), `value`, `variant` (`segmented`\|`underline`), `disabled`; or slotted `<button role="tab" data-value>` | `fx-change` → `{ value, index }` | Web App, Dashboard |
+| `<fx-dropdown>` | `label`, `placeholder`, `value`, `options` (JSON), `disabled` | `fx-change` → `{ value, index }` | Web App, Dashboard |
+| `<fx-toast-stack>` | `position` (`bottom-right`\|`top-right`\|`bottom-center`) | none (imperative API) | Web App, Dashboard |
 
 Public methods: `fx-toast-stack.show(options) → ToastHandle`,
 `fx-toast-stack.dismissAll()`, and the module-level `toast.show(...)` helper
 that lazily mounts a single stack on `<body>`.
+
+### Batch 3A — forms & input controls
+
+| Element | Key attributes | Events | Surfaces |
+| --- | --- | --- | --- |
+| `<fx-form-field>` | `label`, `for`, `required`, `helper`, `error`, `orientation`, `disabled`; `slot="action"` | none (wrapper) | Web App |
+| `<fx-search-input>` | `value`, `placeholder`, `shortcut`, `loading`, `clearable`, `disabled`, `aria-label` | `fx-input` / `fx-submit` / `fx-clear` → `{ value }` | Blog, Web App, Dashboard |
+| `<fx-combobox>` | `label`, `placeholder`, `value`, `options` (JSON), `clearable`, `empty-text`, `disabled` | `fx-change` → `{ value, option }` | Web App |
+| `<fx-tag-input>` | `label`, `placeholder`, `values` (JSON), `max`, `allow-duplicates`, `delimiters`, `error`, `disabled` | `fx-change` → `{ values }` | Web App |
+| `<fx-rating>` | `value`, `max`, `size` (`sm`\|`md`\|`lg`), `readonly`, `disabled`, `label` | `fx-change` → `{ value }` | Blog, Web App |
+
+Public methods: `fx-rating.value` (get/set), `fx-search-input.value` (get/set),
+`fx-search-input.focusInput()`, `fx-tag-input.values` (get/set),
+`fx-combobox.value` (get/set), `fx-combobox.isOpen`.
+
+### Batch 3B — navigation & overlays
+
+| Element | Key attributes | Events | Surfaces |
+| --- | --- | --- | --- |
+| `<fx-accordion>` | `multiple`, `variant`; slotted `<fx-accordion-item>` | `fx-toggle` → `{ open, heading }` | Blog, Web App |
+| `<fx-accordion-item>` | `heading`, `open`, `disabled`; `slot="meta"` | `fx-toggle` → `{ open, heading }` | Blog, Web App |
+| `<fx-breadcrumb>` | `items` (JSON), `separator` (`chevron`\|`slash`\|`dot`), `max-items` | `fx-navigate` → `{ index, label, href }` | Blog, Web App, Dashboard |
+| `<fx-pagination>` | `total`, `page`, `variant` (`numbered`\|`dots`), `siblings`, `disabled` | `fx-change` → `{ page }` | Blog, Dashboard |
+| `<fx-menu>` | `items` (JSON), `placement`; `slot="trigger"` | `fx-select` → `{ id, item }` | Web App, Dashboard |
+| `<fx-dialog>` | `open`, `title`, `description`, `size` (`sm`\|`md`\|`lg`), `dismissible`; `slot="footer"` | `fx-open`, `fx-close` → `{ reason }` | Web App, Dashboard |
+| `<fx-drawer>` | `open`, `side` (`right`\|`left`\|`bottom`), `title`, `size`, `dismissible`; `slot="footer"` | `fx-open`, `fx-close` → `{ reason }` | Web App |
+
+Public methods: `fx-dialog.show()`, `fx-dialog.hide(reason?)`,
+`fx-dialog.isOpen`; `fx-drawer.show()`, `fx-drawer.hide(reason?)`;
+`fx-accordion-item.open` / `.heading` (get/set); `fx-menu.isOpen`.
+
+### Batch 3C — content, cards & data
+
+| Element | Key attributes | Events | Surfaces |
+| --- | --- | --- | --- |
+| `<fx-alert>` | `variant` (`info`\|`success`\|`warning`\|`danger`), `title`, `dismissible`; `slot="action"` | `fx-dismiss` → `{ variant }` | Blog, Web App, Dashboard |
+| `<fx-empty-state>` | `icon`, `title`, `description`, `compact`; `slot="visual"`, `slot="actions"` | none | Blog, Web App, Dashboard |
+| `<fx-card>` | `elevation` (`0`\|`1`\|`2`), `padding` (`none`\|`sm`\|`md`\|`lg`), `interactive`; `slot="media"`, `slot="header"`, `slot="footer"` | none | Blog, Web App, Dashboard |
+| `<fx-stat-card>` | `label`, `value`, `prefix`, `suffix`, `decimals`, `delta`, `trend` (`up`\|`down`\|`neutral`), `sparkline` (CSV) | none | Dashboard |
+| `<fx-code-block>` | `code` (or default slot), `language`, `filename`, `line-numbers`, `highlight` (line CSV) | `fx-copy` → `{ value, copied }` | Blog, Dashboard |
+| `<fx-media-pill>` | `title`, `artist`, `src`, `playing`, `duration`, `current-time`, `expandable` | `fx-play`, `fx-pause`, `fx-seek` → `{ time }` | Blog, Web App |
+
+Public methods: `fx-alert.dismiss()`, `fx-media-pill.expand()`,
+`fx-media-pill.collapse()`.
+
+### Molecule count
+
+3 Sprint 2 + 5 Batch 3A + 7 Batch 3B (six elements, seven tags — the
+`<fx-accordion>` / `<fx-accordion-item>` pair) + 6 Batch 3C =
+**21 registered Tier 2 molecule tags**, for a library total of
+**36 atoms + 21 molecules = 57 registered custom elements**.
+
 
 ### Why these use `delegatesFocus: false`
 
@@ -572,6 +724,8 @@ node scratch-tools/verify.mjs
 
 ## References
 
-Reference `.exode` JSON files live in `references/sprint-1/` and
-`references/sprint-2/`. Do not edit them; they are the canonical motion source.
-`Toast.exode` is a ZIP archive — expand it to read `document.json`.
+Reference `.exode` JSON files live in `references/sprint-1/`,
+`references/sprint-2/`, and the Tier 2 molecule folders
+`references/molecules-3a|3b|3c/` (each with a `MOTION-NOTES.md`). Do not edit
+them; they are the canonical motion source. `Toast.exode` is a ZIP archive —
+expand it to read `document.json`.

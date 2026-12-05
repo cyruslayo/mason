@@ -49,10 +49,35 @@ export { FxOtpInput } from './atoms/fx-otp-input';
 export { FxPasswordInput } from './atoms/fx-password-input';
 export { FxTextarea } from './atoms/fx-textarea';
 
+/* Sprint 2 molecules */
 export { FxTabs } from './molecules/fx-tabs';
 export { FxDropdown } from './molecules/fx-dropdown';
 export { FxToastStack, toast } from './molecules/fx-toast-stack';
 export type { ToastOptions, ToastHandle } from './molecules/fx-toast-stack';
+
+/* Batch 3A — forms & input controls */
+export { FxCombobox } from './molecules/fx-combobox';
+export { FxFormField } from './molecules/fx-form-field';
+export { FxRating } from './molecules/fx-rating';
+export { FxSearchInput } from './molecules/fx-search-input';
+export { FxTagInput } from './molecules/fx-tag-input';
+
+/* Batch 3B — navigation & overlays */
+export { FxAccordion } from './molecules/fx-accordion';
+export { FxAccordionItem } from './molecules/fx-accordion-item';
+export { FxBreadcrumb } from './molecules/fx-breadcrumb';
+export { FxPagination } from './molecules/fx-pagination';
+export { FxMenu } from './molecules/fx-menu';
+export { FxDialog } from './molecules/fx-dialog';
+export { FxDrawer } from './molecules/fx-drawer';
+
+/* Batch 3C — content, cards & data */
+export { FxAlert } from './molecules/fx-alert';
+export { FxEmptyState } from './molecules/fx-empty-state';
+export { FxCard } from './molecules/fx-card';
+export { FxStatCard } from './molecules/fx-stat-card';
+export { FxCodeBlock } from './molecules/fx-code-block';
+export { FxMediaPill } from './molecules/fx-media-pill';
 
 import { FxButton } from './atoms/fx-button';
 import { FxToggle } from './atoms/fx-toggle';
@@ -98,6 +123,27 @@ import { FxTabs } from './molecules/fx-tabs';
 import { FxDropdown } from './molecules/fx-dropdown';
 import { FxToastStack } from './molecules/fx-toast-stack';
 
+import { FxCombobox } from './molecules/fx-combobox';
+import { FxFormField } from './molecules/fx-form-field';
+import { FxRating } from './molecules/fx-rating';
+import { FxSearchInput } from './molecules/fx-search-input';
+import { FxTagInput } from './molecules/fx-tag-input';
+
+import { FxAccordion } from './molecules/fx-accordion';
+import { FxAccordionItem } from './molecules/fx-accordion-item';
+import { FxBreadcrumb } from './molecules/fx-breadcrumb';
+import { FxPagination } from './molecules/fx-pagination';
+import { FxMenu } from './molecules/fx-menu';
+import { FxDialog } from './molecules/fx-dialog';
+import { FxDrawer } from './molecules/fx-drawer';
+
+import { FxAlert } from './molecules/fx-alert';
+import { FxEmptyState } from './molecules/fx-empty-state';
+import { FxCard } from './molecules/fx-card';
+import { FxStatCard } from './molecules/fx-stat-card';
+import { FxCodeBlock } from './molecules/fx-code-block';
+import { FxMediaPill } from './molecules/fx-media-pill';
+
 const ELEMENTS: ReadonlyArray<readonly [string, CustomElementConstructor]> = [
   ['fx-button', FxButton],
   ['fx-toggle', FxToggle],
@@ -138,6 +184,24 @@ const ELEMENTS: ReadonlyArray<readonly [string, CustomElementConstructor]> = [
   ['fx-tabs', FxTabs],
   ['fx-dropdown', FxDropdown],
   ['fx-toast-stack', FxToastStack],
+  ['fx-form-field', FxFormField],
+  ['fx-search-input', FxSearchInput],
+  ['fx-combobox', FxCombobox],
+  ['fx-tag-input', FxTagInput],
+  ['fx-rating', FxRating],
+  ['fx-accordion-item', FxAccordionItem],
+  ['fx-accordion', FxAccordion],
+  ['fx-breadcrumb', FxBreadcrumb],
+  ['fx-pagination', FxPagination],
+  ['fx-menu', FxMenu],
+  ['fx-dialog', FxDialog],
+  ['fx-drawer', FxDrawer],
+  ['fx-alert', FxAlert],
+  ['fx-empty-state', FxEmptyState],
+  ['fx-card', FxCard],
+  ['fx-stat-card', FxStatCard],
+  ['fx-code-block', FxCodeBlock],
+  ['fx-media-pill', FxMediaPill],
 ];
 
 /**

@@ -4,7 +4,7 @@ import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import '../atoms/fx-icon';
 import '../atoms/fx-close-button';
-import { ALERT_MOTION, alertExitSeconds } from '../tokens/motion-3c';
+import { ALERT_MOTION, alertExitSeconds } from '../tokens/motion';
 
 type AlertVariant = 'info' | 'success' | 'warning' | 'danger';
 

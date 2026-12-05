@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-import './batch-3c';
-import type { FxMediaPill } from './batch-3c';
+import '../index';
+import type { FxMediaPill } from '../index';
 import '../tokens/tokens.css';
 import { caption, row, setFlag, stage, themeMatrix } from '../atoms/story-utils';
 

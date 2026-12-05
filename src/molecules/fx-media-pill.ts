@@ -5,8 +5,7 @@ import { setAttr } from '../atoms/form-utils';
 import '../atoms/fx-icon-button';
 import '../atoms/fx-icon';
 import '../atoms/fx-slider';
-import { MEDIA_PILL_MOTION, mediaPillMorphVars } from '../tokens/motion-3c';
-import { prefersReducedMotion } from '../tokens/motion';
+import { MEDIA_PILL_MOTION, mediaPillMorphVars, prefersReducedMotion } from '../tokens/motion';
 
 const PLAY_D = 'M8 5.5v13l11-6.5z';
 const PAUSE_D = 'M7 5h3.4v14H7zM13.6 5H17v14h-3.4z';

@@ -3,8 +3,7 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { nextUid, setAttr } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
-import { SPATIAL_SPRING, spatialVars } from '../tokens/motion-3b';
+import { SPATIAL_SPRING, prefersReducedMotion, spatialVars } from '../tokens/motion';
 
 const styles = `
   :host {

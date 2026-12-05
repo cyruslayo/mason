@@ -3,8 +3,7 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import '../atoms/fx-surface';
-import { CARD_MOTION, cardLiftVars } from '../tokens/motion-3c';
-import { prefersReducedMotion } from '../tokens/motion';
+import { CARD_MOTION, cardLiftVars, prefersReducedMotion } from '../tokens/motion';
 
 type CardElevation = '0' | '1' | '2';
 type CardPadding = 'none' | 'sm' | 'md' | 'lg';

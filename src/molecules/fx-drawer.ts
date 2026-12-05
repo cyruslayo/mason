@@ -3,8 +3,7 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { nextUid } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
-import { DRAWER_MOTION, spatialVars } from '../tokens/motion-3b';
+import { DRAWER_MOTION, prefersReducedMotion, spatialVars } from '../tokens/motion';
 import '../atoms/fx-close-button';
 
 type DrawerSide = 'right' | 'left' | 'bottom';

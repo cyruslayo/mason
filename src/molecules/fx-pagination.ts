@@ -2,8 +2,7 @@ import { gsap } from 'gsap';
 
 import { FxElement } from '../atoms/base';
 import { playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
-import { PAGINATION_MOTION, paginationMidWidth } from '../tokens/motion-3b';
+import { PAGINATION_MOTION, paginationMidWidth, prefersReducedMotion } from '../tokens/motion';
 import '../atoms/fx-icon';
 
 type PaginationVariant = 'dots' | 'numbered';
