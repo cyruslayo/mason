@@ -3,8 +3,7 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import '../atoms/fx-icon';
-import { prefersReducedMotion } from '../tokens/motion';
-import { FEATURED_ICON_MOTION, featuredIconHoverVars } from '../tokens/motion-3x';
+import { FEATURED_ICON_MOTION, featuredIconHoverVars, prefersReducedMotion } from '../tokens/motion';
 
 type Size = 'sm' | 'md' | 'lg' | 'xl';
 type Variant = 'darkroom' | 'outline' | 'glass' | 'modern';

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-import '../molecules/batch-3z';
+import '../index';
 import type { FxContextMenu } from '../molecules/fx-context-menu';
 import '../tokens/tokens.css';
 import { caption, stage, themeMatrix } from '../atoms/story-utils';

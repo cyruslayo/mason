@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-import '../molecules/batch-3x';
+import '../index';
 import type { FxButtonGroup } from '../molecules/fx-button-group';
 import '../tokens/tokens.css';
 import { caption, row, setFlag, stage, themeMatrix } from '../atoms/story-utils';

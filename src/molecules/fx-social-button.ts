@@ -4,8 +4,7 @@ import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import '../atoms/fx-icon';
 import { playTick } from '../tokens/audio';
-import { duration, prefersReducedMotion } from '../tokens/motion';
-import { SOCIAL_BUTTON_MOTION, socialButtonPressVars } from '../tokens/motion-3x';
+import { SOCIAL_BUTTON_MOTION, duration, prefersReducedMotion, socialButtonPressVars } from '../tokens/motion';
 
 type Provider = 'google' | 'github' | 'apple' | 'x' | 'discord' | 'linkedin';
 type Theme = 'darkroom' | 'brand';

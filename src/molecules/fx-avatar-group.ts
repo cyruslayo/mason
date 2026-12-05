@@ -3,8 +3,7 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import '../atoms/fx-avatar';
-import { prefersReducedMotion } from '../tokens/motion';
-import { AVATAR_GROUP_MOTION, avatarGroupMoveVars } from '../tokens/motion-3x';
+import { AVATAR_GROUP_MOTION, avatarGroupMoveVars, prefersReducedMotion } from '../tokens/motion';
 
 type Size = 'xs' | 'sm' | 'md' | 'lg';
 

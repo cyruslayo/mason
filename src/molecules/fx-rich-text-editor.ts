@@ -1,8 +1,7 @@
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
-import { rtePressVars } from '../tokens/motion-3z';
+import { prefersReducedMotion, rtePressVars } from '../tokens/motion';
 import { gsap } from 'gsap';
 import '../atoms/fx-icon';
 import '../atoms/fx-kbd';

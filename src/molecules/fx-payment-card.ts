@@ -1,13 +1,13 @@
 import { gsap } from 'gsap';
 
 import { FxElement } from '../atoms/base';
-import { prefersReducedMotion } from '../tokens/motion';
 import {
   PAYMENT_CARD_MOTION,
   paymentFlipVars,
   paymentLiftVars,
   paymentTiltVars,
-} from '../tokens/motion-3z';
+  prefersReducedMotion,
+} from '../tokens/motion';
 
 type Brand = 'auto' | 'visa' | 'mastercard' | 'amex' | 'generic';
 type Variant = 'obsidian' | 'obsidian-accent' | 'glass';

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-import '../molecules/batch-3z';
+import '../index';
 import type { FxQrCode } from '../molecules/fx-qr-code';
 import '../tokens/tokens.css';
 import { caption, row, stage, themeMatrix } from '../atoms/story-utils';

@@ -3,12 +3,12 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { nextUid, setAttr } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
 import {
   DATE_PICKER_MOTION,
   datePickerExitVars,
   datePickerRevealVars,
-} from '../tokens/motion-3y';
+  prefersReducedMotion,
+} from '../tokens/motion';
 import '../atoms/fx-icon';
 import '../atoms/fx-icon-button';
 import './fx-calendar';

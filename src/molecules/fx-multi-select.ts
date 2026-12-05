@@ -3,12 +3,12 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { nextUid, setAttr } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
 import {
   MULTI_SELECT_MOTION,
   multiSelectExitVars,
   multiSelectRevealVars,
-} from '../tokens/motion-3y';
+  prefersReducedMotion,
+} from '../tokens/motion';
 import '../atoms/fx-badge';
 import '../atoms/fx-chip';
 import '../atoms/fx-icon';

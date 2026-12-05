@@ -4,12 +4,13 @@ import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import '../atoms/fx-icon';
 import { playTick } from '../tokens/audio';
-import { duration, prefersReducedMotion } from '../tokens/motion';
 import {
   BUTTON_GROUP_MOTION,
   BUTTON_GROUP_RAISE_Z,
   buttonGroupPressVars,
-} from '../tokens/motion-3x';
+  duration,
+  prefersReducedMotion,
+} from '../tokens/motion';
 
 type Orientation = 'horizontal' | 'vertical';
 type Size = 'sm' | 'md' | 'lg';

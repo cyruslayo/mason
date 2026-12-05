@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-import '../molecules/batch-3z';
+import '../index';
 import type { FxRichTextEditor } from '../molecules/fx-rich-text-editor';
 import '../tokens/tokens.css';
 import { caption, row, setFlag, stage, themeMatrix } from '../atoms/story-utils';

@@ -750,3 +750,333 @@ export const mediaPillMorphVars = (): { duration: number; ease: string } =>
 /** Dismiss collapse duration; `0` under reduced motion so state changes instantly. */
 export const alertExitSeconds = (): number =>
   prefersReducedMotion() ? 0 : ALERT_MOTION.exitDuration;
+
+/* ================================================================== *
+ * Phase 3 — Batch 3X (Groups & Identity Controls)
+ *
+ * Folded in from the temporary `motion-3x.ts` sidecar during the Phase 3
+ * post-merge integration pass. Batch 3X ships no new `.exode` references, so
+ * every value is an additive, read-only derivation from the codified Motion
+ * DNA above (`SPRINGS.snappy`, `SPRINGS.tactile`, `EASES`, `DURATIONS`).
+ * ================================================================== */
+
+const reducedVars = (seconds: number, ease: string): { duration: number; ease: string } =>
+  prefersReducedMotion() ? { duration: 0.001, ease: 'none' } : { duration: seconds, ease };
+
+/** `<fx-button-group>` — attached action / segmented cluster. */
+export const BUTTON_GROUP_MOTION = {
+  /** Press dip, lifted from `button.exode` (MOTION.pressScale 0.95). */
+  pressScale: MOTION.pressScale,
+  /** Dip lands at 0.08 s (`DURATIONS.instant`). */
+  pressDip: DURATIONS.instant,
+  /** Rebound settles on the shared button press spring (340/22). */
+  spring: SPRINGS.snappy,
+  /** Active-fill highlight crossfade (button hover-out duration). */
+  fillDuration: DURATIONS.fast,
+  /** Peak accent fill that reads as "selected" without a solid block. */
+  activeFill: 0.16,
+  source: 'motion.ts · SPRINGS.snappy + button.exode dip',
+} as const;
+
+/** Hovered/focused item, raised above neighbours so the ring never clips. */
+export const BUTTON_GROUP_RAISE_Z = 2;
+
+/** `<fx-button-group>` rebound vars (self-rebounding press). */
+export const buttonGroupPressVars = (): { duration: number; ease: string } => {
+  const spring = SPRINGS.snappy;
+  return reducedVars(spring.duration, spring.ease);
+};
+
+/** `<fx-badge-group>` — pill-inside-pill announcement. */
+export const BADGE_GROUP_MOTION = {
+  /** Trailing arrow horizontal nudge (+3 px). */
+  arrowTravel: 3,
+  /** Border brighten crossfade (button hover-out duration). */
+  borderDuration: DURATIONS.fast,
+  /** Shared press spring, used for the arrow nudge. */
+  spring: SPRINGS.snappy,
+  source: 'motion.ts · SPRINGS.snappy',
+} as const;
+
+/** `<fx-badge-group>` trailing-arrow nudge vars. */
+export const badgeGroupNudgeVars = (): { duration: number; ease: string } => {
+  const spring = SPRINGS.snappy;
+  return reducedVars(spring.duration, spring.ease);
+};
+
+/** `<fx-avatar-group>` — overlapping stack with kinetic hover fan-out. */
+export const AVATAR_GROUP_MOTION = {
+  /** Vertical lift of the hovered avatar, in px. */
+  lift: -3,
+  /** Outward fan distance for neighbours, in px. */
+  fan: 4,
+  /** Elevated z-index for the hovered avatar. */
+  raiseZ: 6,
+  /** Shared press spring for both the lift and the fan. */
+  spring: SPRINGS.snappy,
+  source: 'motion.ts · SPRINGS.snappy',
+} as const;
+
+/** `<fx-avatar-group>` lift / fan vars (snap back at the same spring). */
+export const avatarGroupMoveVars = (): { duration: number; ease: string } => {
+  const spring = SPRINGS.snappy;
+  return reducedVars(spring.duration, spring.ease);
+};
+
+/** `<fx-featured-icon>` — signature darkroom header icon container. */
+export const FEATURED_ICON_MOTION = {
+  /** Resting hover lift (MOTION.hoverScale 1.03). */
+  hoverScale: MOTION.hoverScale,
+  /** Thumb-travel spring feels right for a soft container lift (320/26). */
+  spring: SPRINGS.tactile,
+  /** Intensity of the accent glow at rest / hover. */
+  glowRest: 0.28,
+  glowHover: 0.42,
+  glowDuration: DURATIONS.fast,
+  source: 'motion.ts · SPRINGS.tactile + MOTION.hoverScale',
+} as const;
+
+/** `<fx-featured-icon>` container lift vars. */
+export const featuredIconHoverVars = (): { duration: number; ease: string } => {
+  const spring = SPRINGS.tactile;
+  return reducedVars(spring.duration, spring.ease);
+};
+
+/** `<fx-social-button>` — OAuth / social login & link button. */
+export const SOCIAL_BUTTON_MOTION = {
+  /** Sprint 1 self-rebounding press dip (button.exode 0.95). */
+  pressScale: MOTION.pressScale,
+  /** Dip lands at 0.08 s (`DURATIONS.instant`). */
+  pressDip: DURATIONS.instant,
+  /** Rebound settles at 0.34 s — the button.exode press cadence. */
+  pressDuration: DURATIONS.normal,
+  /** Overshoot bezier repeated across every exode reference. */
+  pressEase: EASES.spring,
+  /** Shared press spring for the GSAP rebound. */
+  spring: SPRINGS.snappy,
+  source: 'motion.ts · SPRINGS.snappy + DURATIONS.normal (0.34 s)',
+} as const;
+
+/** `<fx-social-button>` self-rebounding press vars (0.34 s, dip 0.95). */
+export const socialButtonPressVars = (): { duration: number; ease: string } =>
+  reducedVars(SOCIAL_BUTTON_MOTION.pressDuration, SOCIAL_BUTTON_MOTION.spring.ease);
+
+/* ================================================================== *
+ * Phase 3 — Batch 3Y (Pickers & Multi-Select)
+ *
+ * Folded in from the temporary `motion-3y.ts` sidecar. Batch 3Y ships no
+ * `.exode` references either, so these are additive derivations from
+ * `SPRINGS.drop`, `SPRINGS.tactile`, `SPRINGS.elastic`, `SPATIAL_SPRING`,
+ * `DURATIONS.dropClose` and `DURATIONS.fast`. Reuses the shared `reduced()`
+ * helper above.
+ * ================================================================== */
+
+/** `<fx-multi-select>` — searchable multi-select popover. */
+export const MULTI_SELECT_MOTION = {
+  /** 320/26 — the `SPRINGS.drop` menu spring. */
+  openSpring: SPRINGS.drop,
+  /** Menu starts compressed at 0.94 then overshoots to 1. */
+  scaleFrom: MOTION.dropScaleFrom,
+  /** y travel of the reveal (px). */
+  travel: MOTION.dropTravel,
+  /** Per-option entry stagger (s). */
+  stagger: MOTION.dropStagger,
+  /** Dismissal is faster than entry (`dd-spring.exode`). */
+  closeDuration: DURATIONS.dropClose,
+  closeEase: 'power2.in',
+  /** `+N` badge / chip pop, borrowed from the button press spring. */
+  chipSpring: SPRINGS.snappy,
+  source: 'derived from SPRINGS.drop + DURATIONS.dropClose',
+} as const;
+
+/** `<fx-radio-card-group>` / `<fx-radio-card>` plan & tier selector cards. */
+export const RADIO_CARD_MOTION = {
+  /** 300/14 — the magnetic-button spring, reused for the indicator dot. */
+  indicatorSpring: SPRINGS.elastic,
+  /** Dot rests at 0.2 scale while unselected. */
+  dotFromScale: 0.2,
+  /** Border/glow colour cross-fade. */
+  borderDuration: DURATIONS.fast,
+  /** Shallow press dip — cards are large, so 0.99 not the 0.95 button dip. */
+  pressScale: 0.99,
+  /** Press-in is instant; release rebounds on the snappy spring. */
+  pressDuration: DURATIONS.instant,
+  releaseSpring: SPRINGS.snappy,
+  source: 'derived from SPRINGS.elastic + SPRINGS.snappy',
+} as const;
+
+/** `<fx-color-picker>` — precision colour / gradient picker. */
+export const COLOR_PICKER_MOTION = {
+  /** 320/26 — dragging the reticle tracks like the slider thumb. */
+  trackSpring: SPRINGS.tactile,
+  /** Reticle / bar thumb pop when a discrete jump lands (preset, keyboard). */
+  jumpSpring: SPRINGS.snappy,
+  /** Live drag has no tween — the pointer owns the position. */
+  dragDuration: 0,
+  /** Reticle squash while dragging (heat-fill thumb grammar). */
+  dragScale: MOTION.sliderDragScale,
+  source: 'derived from SPRINGS.tactile + MOTION.sliderDragScale',
+} as const;
+
+/** `<fx-calendar>` — month grid. */
+export const CALENDAR_MOTION = {
+  /** 320/26 — the tactile control spring. */
+  glideSpring: SPRINGS.tactile,
+  /** Directional offset of the incoming month grid (px). */
+  glideDistance: 18,
+  /** A re-render fades the old grid just enough to hide the swap. */
+  glideOpacityFrom: 0,
+  source: 'derived from SPRINGS.tactile',
+} as const;
+
+/** `<fx-date-picker>` — popover date / range picker. */
+export const DATE_PICKER_MOTION = {
+  /** 170/22 — `SPATIAL_SPRING`. */
+  revealSpring: SPATIAL_SPRING,
+  /** Panel lifts from 8 px below its anchor while expanding. */
+  revealTravel: MOTION.dropTravel,
+  /** Scale starts at 0.98 — a whisper of growth, not a pop. */
+  scaleFrom: 0.98,
+  /** Exit is faster than entry. */
+  exitDuration: DURATIONS.dropClose,
+  exitEase: 'power2.in',
+  source: 'derived from SPATIAL_SPRING + DURATIONS.dropClose',
+} as const;
+
+/** GSAP vars for the multi-select popover reveal. */
+export const multiSelectRevealVars = (): { duration: number; ease: string } =>
+  reduced(MULTI_SELECT_MOTION.openSpring.duration, MULTI_SELECT_MOTION.openSpring.ease);
+
+/** GSAP vars for the multi-select popover dismissal. */
+export const multiSelectExitVars = (): { duration: number; ease: string } =>
+  reduced(MULTI_SELECT_MOTION.closeDuration, MULTI_SELECT_MOTION.closeEase);
+
+/** GSAP vars for the radio-card indicator dot pop. */
+export const radioCardIndicatorVars = (): { duration: number; ease: string } =>
+  reduced(
+    RADIO_CARD_MOTION.indicatorSpring.duration,
+    RADIO_CARD_MOTION.indicatorSpring.ease,
+  );
+
+/** GSAP vars for the radio-card press rebound. */
+export const radioCardReleaseVars = (): { duration: number; ease: string } =>
+  reduced(
+    RADIO_CARD_MOTION.releaseSpring.duration,
+    RADIO_CARD_MOTION.releaseSpring.ease,
+  );
+
+/** GSAP vars for a discrete colour reticle / bar jump. */
+export const colorPickerJumpVars = (): { duration: number; ease: string } =>
+  reduced(
+    COLOR_PICKER_MOTION.jumpSpring.duration,
+    COLOR_PICKER_MOTION.jumpSpring.ease,
+  );
+
+/** GSAP vars for a directional calendar month glide. */
+export const calendarGlideVars = (): { duration: number; ease: string } =>
+  reduced(
+    CALENDAR_MOTION.glideSpring.duration,
+    CALENDAR_MOTION.glideSpring.ease,
+  );
+
+/** GSAP vars for the date-picker panel reveal. */
+export const datePickerRevealVars = (): { duration: number; ease: string } =>
+  reduced(
+    DATE_PICKER_MOTION.revealSpring.duration,
+    DATE_PICKER_MOTION.revealSpring.ease,
+  );
+
+/** GSAP vars for the date-picker panel dismissal. */
+export const datePickerExitVars = (): { duration: number; ease: string } =>
+  reduced(DATE_PICKER_MOTION.exitDuration, DATE_PICKER_MOTION.exitEase);
+
+/* ================================================================== *
+ * Phase 3 — Batch 3Z (Rich Media & Utility Controls)
+ *
+ * Folded in from the temporary `motion-3z.ts` sidecar. No `.exode` ships for
+ * this batch; every preset is extrapolated from `SPRINGS.snappy`,
+ * `SPRINGS.tactile`, `SPRINGS.drop`, `SPATIAL_SPRING` and `DURATIONS.dropClose`.
+ * ================================================================== */
+
+export interface MotionVars {
+  duration: number;
+  ease: string;
+}
+
+const flat = (seconds: number, ease: string): MotionVars =>
+  prefersReducedMotion() ? { duration: 0.001, ease: 'none' } : { duration: seconds, ease };
+
+const fromSpring = (
+  preset: { duration: number; ease: string },
+  seconds?: number,
+  ease?: string,
+): MotionVars => flat(seconds ?? preset.duration, ease ?? preset.ease);
+
+/** `<fx-rich-text-editor>` — toolbar press feedback. */
+export const RTE_MOTION = {
+  press: SPRINGS.snappy,
+  activeScale: 0.96,
+  source: 'motion.ts · SPRINGS.snappy',
+} as const;
+
+export const rtePressVars = (): MotionVars => fromSpring(RTE_MOTION.press);
+
+/** `<fx-video-player>` — dock auto-hide + transport button feedback. */
+export const VIDEO_MOTION = {
+  play: SPRINGS.tactile,
+  ratePulse: SPRINGS.snappy,
+  controlsFade: DURATIONS.fast,
+  idleDelay: 2500,
+  source: 'motion.ts · SPRINGS.tactile + DURATIONS.fast',
+} as const;
+
+export const videoControlsVars = (visible: boolean): MotionVars =>
+  flat(visible ? DURATIONS.fast : DURATIONS.normal, 'power2.out');
+
+export const videoPlayVars = (): MotionVars => fromSpring(VIDEO_MOTION.play);
+
+export const videoRateVars = (): MotionVars => fromSpring(VIDEO_MOTION.ratePulse);
+
+/** `<fx-qr-code>` — quiet morph when the encoded matrix changes. */
+export const QR_MOTION = {
+  morph: SPRINGS.tactile,
+  scaleFrom: 0.97,
+  source: 'motion.ts · SPRINGS.tactile',
+} as const;
+
+export const qrMorphVars = (): MotionVars => fromSpring(QR_MOTION.morph);
+
+/** `<fx-payment-card>` — pointer tilt + 3D face flip. */
+export const PAYMENT_CARD_MOTION = {
+  tilt: SPRINGS.tactile,
+  tiltMax: 8,
+  lift: -2,
+  flipDuration: 0.55,
+  flipEase: SPATIAL_SPRING.ease,
+  sheenOpacity: 0.5,
+  sheenRadius: 170,
+  source: 'motion.ts · SPRINGS.tactile + SPATIAL_SPRING',
+} as const;
+
+export const paymentTiltVars = (): MotionVars => fromSpring(PAYMENT_CARD_MOTION.tilt);
+
+export const paymentLiftVars = (): MotionVars => fromSpring(SPRINGS.snappy);
+
+export const paymentFlipVars = (): MotionVars =>
+  flat(PAYMENT_CARD_MOTION.flipDuration, PAYMENT_CARD_MOTION.flipEase);
+
+/** `<fx-context-menu>` — cursor-anchored drop reveal. */
+export const CONTEXT_MENU_MOTION = {
+  spring: SPRINGS.drop,
+  travel: 6,
+  scaleFrom: 0.94,
+  closeDuration: DURATIONS.dropClose,
+  closeEase: 'power2.in',
+  source: 'motion.ts · SPRINGS.drop + DURATIONS.dropClose',
+} as const;
+
+export const contextMenuOpenVars = (): MotionVars =>
+  fromSpring(CONTEXT_MENU_MOTION.spring);
+
+export const contextMenuCloseVars = (): MotionVars =>
+  flat(CONTEXT_MENU_MOTION.closeDuration, CONTEXT_MENU_MOTION.closeEase);

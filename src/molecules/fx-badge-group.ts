@@ -3,8 +3,7 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import '../atoms/fx-icon';
-import { prefersReducedMotion } from '../tokens/motion';
-import { BADGE_GROUP_MOTION, badgeGroupNudgeVars } from '../tokens/motion-3x';
+import { BADGE_GROUP_MOTION, badgeGroupNudgeVars, prefersReducedMotion } from '../tokens/motion';
 
 type Variant = 'accent' | 'neutral' | 'success' | 'warning' | 'danger';
 type Align = 'leading' | 'trailing';

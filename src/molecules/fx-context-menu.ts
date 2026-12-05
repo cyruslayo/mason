@@ -2,8 +2,7 @@ import { gsap } from 'gsap';
 
 import { FxElement } from '../atoms/base';
 import { playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
-import { CONTEXT_MENU_MOTION, contextMenuCloseVars, contextMenuOpenVars } from '../tokens/motion-3z';
+import { CONTEXT_MENU_MOTION, contextMenuCloseVars, contextMenuOpenVars, prefersReducedMotion } from '../tokens/motion';
 import '../atoms/fx-icon';
 import '../atoms/fx-kbd';
 

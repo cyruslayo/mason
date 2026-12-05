@@ -2,8 +2,7 @@ import { gsap } from 'gsap';
 
 import { FxElement } from '../atoms/base';
 import { playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
-import { RADIO_CARD_MOTION, radioCardIndicatorVars, radioCardReleaseVars } from '../tokens/motion-3y';
+import { RADIO_CARD_MOTION, prefersReducedMotion, radioCardIndicatorVars, radioCardReleaseVars } from '../tokens/motion';
 import '../atoms/fx-badge';
 import '../atoms/fx-icon';
 

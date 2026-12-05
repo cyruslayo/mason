@@ -97,6 +97,28 @@ export { FxStatCard } from './molecules/fx-stat-card';
 export { FxCodeBlock } from './molecules/fx-code-block';
 export { FxMediaPill } from './molecules/fx-media-pill';
 
+/* Phase 3 Batch 3X — groups & identity controls */
+export { FxButtonGroup } from './molecules/fx-button-group';
+export { FxBadgeGroup } from './molecules/fx-badge-group';
+export { FxAvatarGroup } from './molecules/fx-avatar-group';
+export { FxFeaturedIcon } from './molecules/fx-featured-icon';
+export { FxSocialButton } from './molecules/fx-social-button';
+
+/* Phase 3 Batch 3Y — pickers & multi-select controls */
+export { FxMultiSelect } from './molecules/fx-multi-select';
+export { FxRadioCard } from './molecules/fx-radio-card';
+export { FxRadioCardGroup } from './molecules/fx-radio-card-group';
+export { FxColorPicker } from './molecules/fx-color-picker';
+export { FxCalendar } from './molecules/fx-calendar';
+export { FxDatePicker } from './molecules/fx-date-picker';
+
+/* Phase 3 Batch 3Z — rich media & utility controls */
+export { FxRichTextEditor } from './molecules/fx-rich-text-editor';
+export { FxVideoPlayer } from './molecules/fx-video-player';
+export { FxQrCode } from './molecules/fx-qr-code';
+export { FxPaymentCard } from './molecules/fx-payment-card';
+export { FxContextMenu } from './molecules/fx-context-menu';
+
 import { FxButton } from './atoms/fx-button';
 import { FxToggle } from './atoms/fx-toggle';
 import { FxInput } from './atoms/fx-input';
@@ -162,6 +184,25 @@ import { FxStatCard } from './molecules/fx-stat-card';
 import { FxCodeBlock } from './molecules/fx-code-block';
 import { FxMediaPill } from './molecules/fx-media-pill';
 
+import { FxButtonGroup } from './molecules/fx-button-group';
+import { FxBadgeGroup } from './molecules/fx-badge-group';
+import { FxAvatarGroup } from './molecules/fx-avatar-group';
+import { FxFeaturedIcon } from './molecules/fx-featured-icon';
+import { FxSocialButton } from './molecules/fx-social-button';
+
+import { FxMultiSelect } from './molecules/fx-multi-select';
+import { FxRadioCard } from './molecules/fx-radio-card';
+import { FxRadioCardGroup } from './molecules/fx-radio-card-group';
+import { FxColorPicker } from './molecules/fx-color-picker';
+import { FxCalendar } from './molecules/fx-calendar';
+import { FxDatePicker } from './molecules/fx-date-picker';
+
+import { FxRichTextEditor } from './molecules/fx-rich-text-editor';
+import { FxVideoPlayer } from './molecules/fx-video-player';
+import { FxQrCode } from './molecules/fx-qr-code';
+import { FxPaymentCard } from './molecules/fx-payment-card';
+import { FxContextMenu } from './molecules/fx-context-menu';
+
 const ELEMENTS: ReadonlyArray<readonly [string, CustomElementConstructor]> = [
   ['fx-button', FxButton],
   ['fx-toggle', FxToggle],
@@ -220,6 +261,22 @@ const ELEMENTS: ReadonlyArray<readonly [string, CustomElementConstructor]> = [
   ['fx-stat-card', FxStatCard],
   ['fx-code-block', FxCodeBlock],
   ['fx-media-pill', FxMediaPill],
+  ['fx-button-group', FxButtonGroup],
+  ['fx-badge-group', FxBadgeGroup],
+  ['fx-avatar-group', FxAvatarGroup],
+  ['fx-featured-icon', FxFeaturedIcon],
+  ['fx-social-button', FxSocialButton],
+  ['fx-multi-select', FxMultiSelect],
+  ['fx-radio-card', FxRadioCard],
+  ['fx-radio-card-group', FxRadioCardGroup],
+  ['fx-color-picker', FxColorPicker],
+  ['fx-calendar', FxCalendar],
+  ['fx-date-picker', FxDatePicker],
+  ['fx-rich-text-editor', FxRichTextEditor],
+  ['fx-video-player', FxVideoPlayer],
+  ['fx-qr-code', FxQrCode],
+  ['fx-payment-card', FxPaymentCard],
+  ['fx-context-menu', FxContextMenu],
 ];
 
 /**

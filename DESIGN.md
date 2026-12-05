@@ -15,6 +15,12 @@ System.
 > **Icon system (`v0.2.1-icons`)** — `<fx-icon>` upgraded to a 3-tier hybrid
 > architecture: 77 built-in core glyphs, 7 brand marks, and 2,506 self-hosted
 > lucide icons resolved lazily with fetch deduplication. See **Icon System**.
+>
+> **Phase 3 (`v0.3.0-controls`)** — 16 specialized controls from three parallel
+> worktrees (3X groups & identity, 3Y pickers & multi-select, 3Z rich media &
+> utilities) integrated into one library. **73 registered custom elements**
+> (36 Tier 1 atoms + 37 Tier 2 molecules & specialized controls); all motion
+> sidecars folded into `src/tokens/motion.ts`. See **Phase 3** sections below.
 
 ---
 
@@ -148,6 +154,37 @@ they mirror state back onto an observed attribute. `FxBatch2CElement`
 (`src/atoms/batch-2c-base.ts`) re-states the same `oldValue === newValue` check
 and forwards the arguments to `super`, so the Batch 2C atoms inherit the guard
 explicitly.
+
+### Engineering house rules (proven across Phase 3)
+
+These four rules were each discovered by a real defect in the Phase 3 controls
+and are now non-negotiable conventions for every component:
+
+1. **Scope Popover `display` to `:popover-open`.** Never put a bare `display`
+   rule on a `popover` element. The UA stylesheet applies `display: none` while
+   the popover is closed, and any author `display: block` would override it and
+   leave the closed popover visible. Always write the rule as
+   `:host(:popover-open) .panel { display: block; }` (or the equivalent
+   `[popover]:popover-open`), so author CSS only wins while the popover is open.
+
+2. **Declare `[hidden] { display: none !important; }` when mixing author
+   `display` rules with `[hidden]`.** The HTML `hidden` attribute is defined as
+   `display: none` at UA level, which any author `display: flex/grid/…` rule
+   silently beats. Any component that sets `el.hidden = true` on a node it also
+   styles with `display` must ship an explicit
+   `[hidden] { display: none !important; }` reset so the attribute keeps working.
+
+3. **Repaint interactive grids/calendars/tables in place.** Never rebuild the
+   DOM on selection. Replacing nodes detaches focus, so the next keystroke is
+   lost and screen-reader position resets. Update classes/`aria-*`/text on the
+   existing nodes instead, keeping the focused element mounted (the calendar and
+   the multi-select list do this).
+
+4. **Guard `composedPath()` entries with `node instanceof Node` before calling
+   `contains()`.** In a shadow-root event, `composedPath()` can include the
+   `Window` and `Document` pseudo-nodes, and calling `el.contains(window)` throws
+   `TypeError`. Filter the path first:
+   `event.composedPath().filter((n): n is Node => n instanceof Node)`.
 
 ---
 
@@ -540,6 +577,36 @@ state.
 
 ---
 
+## Extracted Motion DNA — Tier 2 Molecules (Phase 3: Batches 3X / 3Y / 3Z)
+
+Folded in from the temporary `motion-3x/3y/3z` sidecars during the Phase 3
+post-merge integration pass; every constant now lives in
+`src/tokens/motion.ts`. **None** of the sixteen Phase 3 controls ship an
+`.exode` reference, so each preset is an additive, read-only derivation from
+the codified DNA above — no Tier 0/1/2 preset is renamed or re-valued.
+
+| Preset | Derived from | Carries |
+| --- | --- | --- |
+| `BUTTON_GROUP_MOTION` / `BADGE_GROUP_MOTION` / `AVATAR_GROUP_MOTION` | `SPRINGS.snappy` (340/22) + `button.exode` dip | press `0.95`, dip `0.08 s`, arrow nudge `+3 px`, avatar lift `-3 px` / fan `4 px` |
+| `FEATURED_ICON_MOTION` | `SPRINGS.tactile` (320/26) + `MOTION.hoverScale` | hover `1.03`, glow `0.28 → 0.42` |
+| `SOCIAL_BUTTON_MOTION` | `SPRINGS.snappy` + `DURATIONS.normal` | press `0.95` @ `0.08 s`, rebound `0.34 s` |
+| `MULTI_SELECT_MOTION` | `SPRINGS.drop` (320/26) + `DURATIONS.dropClose` | `scale 0.94 → 1`, `y 8 → 0`, `0.028 s` stagger, `0.18 s` close |
+| `RADIO_CARD_MOTION` | `SPRINGS.elastic` (300/14) + `SPRINGS.snappy` | indicator dot `0.2 → 1` on elastic, shallow press `0.99` |
+| `COLOR_PICKER_MOTION` | `SPRINGS.tactile` + `MOTION.sliderDragScale` | reticle tracks like the slider thumb (`scaleX 1.12`), discrete jumps on `snappy` |
+| `CALENDAR_MOTION` | `SPRINGS.tactile` | directional month glide `±18 px` |
+| `DATE_PICKER_MOTION` | `SPATIAL_SPRING` (170/22) + `DURATIONS.dropClose` | calm sheet reveal `scale 0.98 → 1`, fast `0.18 s` exit |
+| `RTE_MOTION` / `VIDEO_MOTION` | `SPRINGS.snappy` / `SPRINGS.tactile` + `DURATIONS.fast` | toolbar press `0.96`, transport fade `0.20 s`, `2500 ms` dock idle |
+| `QR_MOTION` | `SPRINGS.tactile` | quiet matrix morph `scale 0.97 → 1` |
+| `PAYMENT_CARD_MOTION` | `SPRINGS.tactile` + `SPATIAL_SPRING` | pointer tilt `8°`, lift `-2 px`, `0.55 s` 3D flip |
+| `CONTEXT_MENU_MOTION` | `SPRINGS.drop` + `DURATIONS.dropClose` | `scale 0.94 → 1`, `y 6 → 0`, `0.18 s` close |
+
+Each helper (`buttonGroupPressVars`, `multiSelectRevealVars`,
+`paymentFlipVars`, `contextMenuOpenVars`, …) flattens to `{ duration, ease }`
+and collapses to `0.001 s / none` under `prefersReducedMotion()`, so state
+still changes while the travel is removed.
+
+---
+
 ## Tier 1 Atoms
 
 Every atom below is exported from and registered by `src/index.ts` (idempotent
@@ -790,12 +857,59 @@ Public methods: `fx-dialog.show()`, `fx-dialog.hide(reason?)`,
 Public methods: `fx-alert.dismiss()`, `fx-media-pill.expand()`,
 `fx-media-pill.collapse()`.
 
+### Phase 3 Batch 3X — groups & identity controls
+
+Boolean-default-**true** attributes (`attached`, `interactive`) accept
+`"false"` to opt out.
+
+| Element | Key attributes | Events | Surfaces |
+| --- | --- | --- | --- |
+| `<fx-button-group>` | `items` (JSON), `orientation` (`horizontal`\|`vertical`), `size` (`sm`\|`md`\|`lg`), `selection` (`none`\|`single`\|`multiple`), `value` (CSV), `attached` (default on; `attached="false"` opts out), `disabled`; or slotted `<button>` | `fx-change` → `{ value, values }` | Web App, Dashboard |
+| `<fx-badge-group>` | `badge`, `message`, `href`, `external`, `variant` (`accent`\|`neutral`\|`success`\|`warning`\|`danger`), `align` (`leading`\|`trailing`), `dot`; default slot message | none | Blog, Web App, Dashboard |
+| `<fx-avatar-group>` | `items` (JSON), `max` (default `4`), `size` (`xs`\|`sm`\|`md`\|`lg`), `interactive` (default on; `interactive="false"` opts out) | `fx-overflow-click` → `{ count }` | Blog, Web App, Dashboard |
+| `<fx-featured-icon>` | `name`, `size` (`sm`\|`md`\|`lg`\|`xl`), `variant` (`darkroom`\|`outline`\|`glass`\|`modern`), `color` (`accent`\|`neutral`\|`success`\|`warning`\|`danger`) | none | Blog, Web App, Dashboard |
+| `<fx-social-button>` | `provider` (`google`\|`github`\|`apple`\|`x`\|`discord`\|`linkedin`), `theme` (`darkroom`\|`brand`), `label`, `icon-only`, `full-width`, `loading`, `disabled` | native `click` | Blog, Web App |
+
+### Phase 3 Batch 3Y — pickers & multi-select controls
+
+Boolean-default-**true** attributes accept `"false"` to disable:
+`<fx-multi-select searchable>` (`searchable="false"`), `<fx-date-picker clearable>`
+(`clearable="false"`), `<fx-color-picker alpha>` (`alpha="false"`).
+
+| Element | Key attributes | Events | Surfaces |
+| --- | --- | --- | --- |
+| `<fx-multi-select>` | `label`, `placeholder`, `options` (JSON), `values` (JSON), `max-chips`, `searchable` (default on; `searchable="false"` opts out), `disabled` | `fx-change` → `{ values }` | Web App, Dashboard |
+| `<fx-radio-card-group>` | `name`, `value`, `columns` (`1`\|`2`\|`3`), `label`, `disabled`; slotted `<fx-radio-card>` | `fx-change` → `{ value }` | Web App |
+| `<fx-radio-card>` | `value`, `title`, `description`, `price`, `badge`, `icon`, `checked`, `disabled` | `fx-radio-card-request` → `{ value }`, `fx-change` → `{ value }` | Web App |
+| `<fx-color-picker>` | `value`, `mode` (`solid`\|`gradient`), `alpha` (default on; `alpha="false"` opts out), `format` (`hex`\|`rgb`\|`hsl`), `presets`, `disabled` | `fx-change` → `{ value, hex }` | Web App, Dashboard |
+| `<fx-calendar>` | `mode` (`single`\|`range`), `value`, `start-date`, `end-date`, `min`, `max`, `month`, `week-starts-on` | `fx-change` → `{ value }` / `{ startDate, endDate }` | Web App, Dashboard |
+| `<fx-date-picker>` | `label`, `mode` (`single`\|`range`), `value`, `start-date`, `end-date`, `min`, `max`, `placeholder`, `presets`, `show-time`, `clearable` (default on; `clearable="false"` opts out), `disabled` | `fx-change` → `{ value }` / `{ startDate, endDate }` | Web App, Dashboard |
+
+### Phase 3 Batch 3Z — rich media & utility controls
+
+Boolean-default-**true** attribute: `<fx-payment-card interactive>`
+(`interactive="false"` disables the pointer tilt).
+
+| Element | Key attributes | Events | Surfaces |
+| --- | --- | --- | --- |
+| `<fx-rich-text-editor>` | `label`, `placeholder`, `value`, `min-height`, `maxlength`, `readonly`, `disabled` | none (`fx-input` on the inner surface) | Web App |
+| `<fx-video-player>` | `src`, `poster`, `title`, `autoplay`, `loop`, `muted`, `aspect`, `duration` | none (native media + custom dock) | Blog, Web App |
+| `<fx-qr-code>` | `value`, `size`, `level` (`L`\|`M`\|`Q`\|`H`), `variant` (`square`\|`rounded`\|`dots`), `quiet-zone`, `label`; `slot="logo"` | none | Blog, Web App, Dashboard |
+| `<fx-payment-card>` | `number`, `holder`, `expiry`, `cvc`, `brand` (`auto`\|`visa`\|`mastercard`\|`amex`\|`generic`), `flipped`, `variant` (`obsidian`\|`obsidian-accent`\|`glass`), `masked`, `interactive` (default on; `interactive="false"` opts out) | none | Web App |
+| `<fx-context-menu>` | `items` (JSON), `disabled`; default slot target area | `fx-select` → `{ id, item }` | Web App, Dashboard |
+
+Public methods: `fx-multi-select.valuesList` (get/set), `fx-multi-select.isOpen`,
+`fx-radio-card-group.value` (get/set), `fx-date-picker.value` (get/set),
+`fx-calendar.value` (get/set), `fx-context-menu` (open on `contextmenu` /
+`Shift+F10`).
+
 ### Molecule count
 
 3 Sprint 2 + 5 Batch 3A + 7 Batch 3B (six elements, seven tags — the
-`<fx-accordion>` / `<fx-accordion-item>` pair) + 6 Batch 3C =
-**21 registered Tier 2 molecule tags**, for a library total of
-**36 atoms + 21 molecules = 57 registered custom elements**.
+`<fx-accordion>` / `<fx-accordion-item>` pair) + 6 Batch 3C + **16 Phase 3**
+(5 Batch 3X + 6 Batch 3Y + 5 Batch 3Z) = **37 registered Tier 2 molecule &
+specialized-control tags**, for a library total of
+**36 atoms + 37 molecules = 73 registered custom elements**.
 
 
 ### Why these use `delegatesFocus: false`

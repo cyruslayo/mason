@@ -1,7 +1,6 @@
 import { FxElement } from '../atoms/base';
 import { gsap } from 'gsap';
-import { qrMorphVars } from '../tokens/motion-3z';
-import { prefersReducedMotion } from '../tokens/motion';
+import { prefersReducedMotion, qrMorphVars } from '../tokens/motion';
 
 /* ------------------------------------------------------------------ *
  * Pure-TypeScript ISO/IEC 18004 QR encoder (byte mode, versions 1–10)

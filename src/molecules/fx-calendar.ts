@@ -3,8 +3,7 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
-import { CALENDAR_MOTION, calendarGlideVars } from '../tokens/motion-3y';
+import { CALENDAR_MOTION, calendarGlideVars, prefersReducedMotion } from '../tokens/motion';
 import '../atoms/fx-icon';
 import '../atoms/fx-icon-button';
 
