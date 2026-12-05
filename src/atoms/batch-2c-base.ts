@@ -11,11 +11,11 @@ import { FxElement } from './base';
  */
 export abstract class FxBatch2CElement extends FxElement {
   attributeChangedCallback(
-    _name?: string,
-    oldValue?: string | null,
-    newValue?: string | null,
+    name: string,
+    oldValue: string | null,
+    newValue: string | null,
   ): void {
     if (oldValue === newValue) return;
-    super.attributeChangedCallback();
+    super.attributeChangedCallback(name, oldValue, newValue);
   }
 }
