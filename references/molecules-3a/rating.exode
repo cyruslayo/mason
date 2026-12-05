@@ -1,0 +1,2043 @@
+{
+  "id": "mui_rating",
+  "name": "Star Rating",
+  "width": 220,
+  "height": 56,
+  "cornerRadius": 0,
+  "fit": "Contain",
+  "backgroundColor": "#FFFFFF",
+  "opacity": 1,
+  "objects": [
+    {
+      "id": "star_1",
+      "name": "Star 1",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 30,
+        "y": 28,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 0.14,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 30,
+      "height": 30,
+      "geometry": {
+        "type": "Path",
+        "data": "M0 -12.5 L3.75 -4.38 L12.5 -3.75 L5.75 2 L7.75 10.75 L0 6.13 L-7.75 10.75 L-5.75 2 L-12.5 -3.75 L-3.75 -4.38 Z",
+        "width": 30,
+        "height": 30,
+        "baseWidth": 30,
+        "baseHeight": 30
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#17171C",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 0,
+      "logicProperties": [
+        {
+          "id": "star_1_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_ink"
+        }
+      ]
+    },
+    {
+      "id": "star_1_on",
+      "name": "Star 1 / on",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 30,
+        "y": 28,
+        "rotation": 0,
+        "scale_x": 0.01,
+        "scale_y": 0.01,
+        "opacity": 0,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 30,
+      "height": 30,
+      "geometry": {
+        "type": "Path",
+        "data": "M0 -12.5 L3.75 -4.38 L12.5 -3.75 L5.75 2 L7.75 10.75 L0 6.13 L-7.75 10.75 L-5.75 2 L-12.5 -3.75 L-3.75 -4.38 Z",
+        "width": 30,
+        "height": 30,
+        "baseWidth": 30,
+        "baseHeight": 30
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#FF5A1F",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 1,
+      "logicProperties": [
+        {
+          "id": "star_1_on_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_accent"
+        }
+      ]
+    },
+    {
+      "id": "star_2",
+      "name": "Star 2",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 70,
+        "y": 28,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 0.14,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 30,
+      "height": 30,
+      "geometry": {
+        "type": "Path",
+        "data": "M0 -12.5 L3.75 -4.38 L12.5 -3.75 L5.75 2 L7.75 10.75 L0 6.13 L-7.75 10.75 L-5.75 2 L-12.5 -3.75 L-3.75 -4.38 Z",
+        "width": 30,
+        "height": 30,
+        "baseWidth": 30,
+        "baseHeight": 30
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#17171C",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 2,
+      "logicProperties": [
+        {
+          "id": "star_2_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_ink"
+        }
+      ]
+    },
+    {
+      "id": "star_2_on",
+      "name": "Star 2 / on",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 70,
+        "y": 28,
+        "rotation": 0,
+        "scale_x": 0.01,
+        "scale_y": 0.01,
+        "opacity": 0,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 30,
+      "height": 30,
+      "geometry": {
+        "type": "Path",
+        "data": "M0 -12.5 L3.75 -4.38 L12.5 -3.75 L5.75 2 L7.75 10.75 L0 6.13 L-7.75 10.75 L-5.75 2 L-12.5 -3.75 L-3.75 -4.38 Z",
+        "width": 30,
+        "height": 30,
+        "baseWidth": 30,
+        "baseHeight": 30
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#FF5A1F",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 3,
+      "logicProperties": [
+        {
+          "id": "star_2_on_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_accent"
+        }
+      ]
+    },
+    {
+      "id": "star_3",
+      "name": "Star 3",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 110,
+        "y": 28,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 0.14,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 30,
+      "height": 30,
+      "geometry": {
+        "type": "Path",
+        "data": "M0 -12.5 L3.75 -4.38 L12.5 -3.75 L5.75 2 L7.75 10.75 L0 6.13 L-7.75 10.75 L-5.75 2 L-12.5 -3.75 L-3.75 -4.38 Z",
+        "width": 30,
+        "height": 30,
+        "baseWidth": 30,
+        "baseHeight": 30
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#17171C",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 4,
+      "logicProperties": [
+        {
+          "id": "star_3_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_ink"
+        }
+      ]
+    },
+    {
+      "id": "star_3_on",
+      "name": "Star 3 / on",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 110,
+        "y": 28,
+        "rotation": 0,
+        "scale_x": 0.01,
+        "scale_y": 0.01,
+        "opacity": 0,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 30,
+      "height": 30,
+      "geometry": {
+        "type": "Path",
+        "data": "M0 -12.5 L3.75 -4.38 L12.5 -3.75 L5.75 2 L7.75 10.75 L0 6.13 L-7.75 10.75 L-5.75 2 L-12.5 -3.75 L-3.75 -4.38 Z",
+        "width": 30,
+        "height": 30,
+        "baseWidth": 30,
+        "baseHeight": 30
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#FF5A1F",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 5,
+      "logicProperties": [
+        {
+          "id": "star_3_on_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_accent"
+        }
+      ]
+    },
+    {
+      "id": "star_4",
+      "name": "Star 4",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 150,
+        "y": 28,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 0.14,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 30,
+      "height": 30,
+      "geometry": {
+        "type": "Path",
+        "data": "M0 -12.5 L3.75 -4.38 L12.5 -3.75 L5.75 2 L7.75 10.75 L0 6.13 L-7.75 10.75 L-5.75 2 L-12.5 -3.75 L-3.75 -4.38 Z",
+        "width": 30,
+        "height": 30,
+        "baseWidth": 30,
+        "baseHeight": 30
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#17171C",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 6,
+      "logicProperties": [
+        {
+          "id": "star_4_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_ink"
+        }
+      ]
+    },
+    {
+      "id": "star_4_on",
+      "name": "Star 4 / on",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 150,
+        "y": 28,
+        "rotation": 0,
+        "scale_x": 0.01,
+        "scale_y": 0.01,
+        "opacity": 0,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 30,
+      "height": 30,
+      "geometry": {
+        "type": "Path",
+        "data": "M0 -12.5 L3.75 -4.38 L12.5 -3.75 L5.75 2 L7.75 10.75 L0 6.13 L-7.75 10.75 L-5.75 2 L-12.5 -3.75 L-3.75 -4.38 Z",
+        "width": 30,
+        "height": 30,
+        "baseWidth": 30,
+        "baseHeight": 30
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#FF5A1F",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 7,
+      "logicProperties": [
+        {
+          "id": "star_4_on_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_accent"
+        }
+      ]
+    },
+    {
+      "id": "star_5",
+      "name": "Star 5",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 190,
+        "y": 28,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 0.14,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 30,
+      "height": 30,
+      "geometry": {
+        "type": "Path",
+        "data": "M0 -12.5 L3.75 -4.38 L12.5 -3.75 L5.75 2 L7.75 10.75 L0 6.13 L-7.75 10.75 L-5.75 2 L-12.5 -3.75 L-3.75 -4.38 Z",
+        "width": 30,
+        "height": 30,
+        "baseWidth": 30,
+        "baseHeight": 30
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#17171C",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 8,
+      "logicProperties": [
+        {
+          "id": "star_5_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_ink"
+        }
+      ]
+    },
+    {
+      "id": "star_5_on",
+      "name": "Star 5 / on",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 190,
+        "y": 28,
+        "rotation": 0,
+        "scale_x": 0.01,
+        "scale_y": 0.01,
+        "opacity": 0,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 30,
+      "height": 30,
+      "geometry": {
+        "type": "Path",
+        "data": "M0 -12.5 L3.75 -4.38 L12.5 -3.75 L5.75 2 L7.75 10.75 L0 6.13 L-7.75 10.75 L-5.75 2 L-12.5 -3.75 L-3.75 -4.38 Z",
+        "width": 30,
+        "height": 30,
+        "baseWidth": 30,
+        "baseHeight": 30
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#FF5A1F",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 9,
+      "logicProperties": [
+        {
+          "id": "star_5_on_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_accent"
+        }
+      ]
+    },
+    {
+      "id": "star_1_hit",
+      "name": "Star 1 hit",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 30,
+        "y": 28,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [
+        {
+          "id": "star_1_hit_onClick_0",
+          "event": "onClick",
+          "trigger": "onClick",
+          "triggers": [
+            "onClick",
+            "Click"
+          ],
+          "action": "applyState",
+          "setInput": {
+            "inputId": "in_value",
+            "value": 1
+          },
+          "properties": [],
+          "duration": 0
+        }
+      ],
+      "width": 40,
+      "height": 56,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 40,
+        "height": 56,
+        "cornerRadius": 0,
+        "corner_radius": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#000000",
+          "opacity": 0.001
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 10
+    },
+    {
+      "id": "star_2_hit",
+      "name": "Star 2 hit",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 70,
+        "y": 28,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [
+        {
+          "id": "star_2_hit_onClick_0",
+          "event": "onClick",
+          "trigger": "onClick",
+          "triggers": [
+            "onClick",
+            "Click"
+          ],
+          "action": "applyState",
+          "setInput": {
+            "inputId": "in_value",
+            "value": 2
+          },
+          "properties": [],
+          "duration": 0
+        }
+      ],
+      "width": 40,
+      "height": 56,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 40,
+        "height": 56,
+        "cornerRadius": 0,
+        "corner_radius": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#000000",
+          "opacity": 0.001
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 11
+    },
+    {
+      "id": "star_3_hit",
+      "name": "Star 3 hit",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 110,
+        "y": 28,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [
+        {
+          "id": "star_3_hit_onClick_0",
+          "event": "onClick",
+          "trigger": "onClick",
+          "triggers": [
+            "onClick",
+            "Click"
+          ],
+          "action": "applyState",
+          "setInput": {
+            "inputId": "in_value",
+            "value": 3
+          },
+          "properties": [],
+          "duration": 0
+        }
+      ],
+      "width": 40,
+      "height": 56,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 40,
+        "height": 56,
+        "cornerRadius": 0,
+        "corner_radius": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#000000",
+          "opacity": 0.001
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 12
+    },
+    {
+      "id": "star_4_hit",
+      "name": "Star 4 hit",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 150,
+        "y": 28,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [
+        {
+          "id": "star_4_hit_onClick_0",
+          "event": "onClick",
+          "trigger": "onClick",
+          "triggers": [
+            "onClick",
+            "Click"
+          ],
+          "action": "applyState",
+          "setInput": {
+            "inputId": "in_value",
+            "value": 4
+          },
+          "properties": [],
+          "duration": 0
+        }
+      ],
+      "width": 40,
+      "height": 56,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 40,
+        "height": 56,
+        "cornerRadius": 0,
+        "corner_radius": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#000000",
+          "opacity": 0.001
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 13
+    },
+    {
+      "id": "star_5_hit",
+      "name": "Star 5 hit",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 190,
+        "y": 28,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [
+        {
+          "id": "star_5_hit_onClick_0",
+          "event": "onClick",
+          "trigger": "onClick",
+          "triggers": [
+            "onClick",
+            "Click"
+          ],
+          "action": "applyState",
+          "setInput": {
+            "inputId": "in_value",
+            "value": 5
+          },
+          "properties": [],
+          "duration": 0
+        }
+      ],
+      "width": 40,
+      "height": 56,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 40,
+        "height": 56,
+        "cornerRadius": 0,
+        "corner_radius": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#000000",
+          "opacity": 0.001
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 14
+    }
+  ],
+  "animations": [
+    {
+      "id": "anim_star_1_on",
+      "name": "Star 1 on",
+      "duration": 0.4,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_3",
+          "object_id": "star_1_on",
+          "property": "transform.opacity",
+          "keyframes": [
+            {
+              "id": "k_4",
+              "time": 0,
+              "value": 0,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_5",
+              "time": 0.08,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_6",
+          "object_id": "star_1_on",
+          "property": "transform.scale_x",
+          "keyframes": [
+            {
+              "id": "k_7",
+              "time": 0,
+              "value": 0.2,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_8",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_9",
+          "object_id": "star_1_on",
+          "property": "transform.scale_y",
+          "keyframes": [
+            {
+              "id": "k_10",
+              "time": 0,
+              "value": 0.2,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_11",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_12",
+          "object_id": "star_1_on",
+          "property": "transform.rotation",
+          "keyframes": [
+            {
+              "id": "k_13",
+              "time": 0,
+              "value": -50,
+              "easing": "easeOutQuart"
+            },
+            {
+              "id": "k_14",
+              "time": 0.4,
+              "value": 0,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_star_1_off",
+      "name": "Star 1 off",
+      "duration": 0.16,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_15",
+          "object_id": "star_1_on",
+          "property": "transform.opacity",
+          "keyframes": [
+            {
+              "id": "k_16",
+              "time": 0,
+              "value": 1,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_17",
+              "time": 0.16,
+              "value": 0,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_18",
+          "object_id": "star_1_on",
+          "property": "transform.scale_x",
+          "keyframes": [
+            {
+              "id": "k_19",
+              "time": 0,
+              "value": 1,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_20",
+              "time": 0.16,
+              "value": 0.5,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_21",
+          "object_id": "star_1_on",
+          "property": "transform.scale_y",
+          "keyframes": [
+            {
+              "id": "k_22",
+              "time": 0,
+              "value": 1,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_23",
+              "time": 0.16,
+              "value": 0.5,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_star_2_on",
+      "name": "Star 2 on",
+      "duration": 0.4,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_26",
+          "object_id": "star_2_on",
+          "property": "transform.opacity",
+          "keyframes": [
+            {
+              "id": "k_27",
+              "time": 0,
+              "value": 0,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_28",
+              "time": 0.08,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_29",
+          "object_id": "star_2_on",
+          "property": "transform.scale_x",
+          "keyframes": [
+            {
+              "id": "k_30",
+              "time": 0,
+              "value": 0.2,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_31",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_32",
+          "object_id": "star_2_on",
+          "property": "transform.scale_y",
+          "keyframes": [
+            {
+              "id": "k_33",
+              "time": 0,
+              "value": 0.2,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_34",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_35",
+          "object_id": "star_2_on",
+          "property": "transform.rotation",
+          "keyframes": [
+            {
+              "id": "k_36",
+              "time": 0,
+              "value": -50,
+              "easing": "easeOutQuart"
+            },
+            {
+              "id": "k_37",
+              "time": 0.4,
+              "value": 0,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_star_2_off",
+      "name": "Star 2 off",
+      "duration": 0.16,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_38",
+          "object_id": "star_2_on",
+          "property": "transform.opacity",
+          "keyframes": [
+            {
+              "id": "k_39",
+              "time": 0,
+              "value": 1,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_40",
+              "time": 0.16,
+              "value": 0,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_41",
+          "object_id": "star_2_on",
+          "property": "transform.scale_x",
+          "keyframes": [
+            {
+              "id": "k_42",
+              "time": 0,
+              "value": 1,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_43",
+              "time": 0.16,
+              "value": 0.5,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_44",
+          "object_id": "star_2_on",
+          "property": "transform.scale_y",
+          "keyframes": [
+            {
+              "id": "k_45",
+              "time": 0,
+              "value": 1,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_46",
+              "time": 0.16,
+              "value": 0.5,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_star_3_on",
+      "name": "Star 3 on",
+      "duration": 0.4,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_49",
+          "object_id": "star_3_on",
+          "property": "transform.opacity",
+          "keyframes": [
+            {
+              "id": "k_50",
+              "time": 0,
+              "value": 0,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_51",
+              "time": 0.08,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_52",
+          "object_id": "star_3_on",
+          "property": "transform.scale_x",
+          "keyframes": [
+            {
+              "id": "k_53",
+              "time": 0,
+              "value": 0.2,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_54",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_55",
+          "object_id": "star_3_on",
+          "property": "transform.scale_y",
+          "keyframes": [
+            {
+              "id": "k_56",
+              "time": 0,
+              "value": 0.2,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_57",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_58",
+          "object_id": "star_3_on",
+          "property": "transform.rotation",
+          "keyframes": [
+            {
+              "id": "k_59",
+              "time": 0,
+              "value": -50,
+              "easing": "easeOutQuart"
+            },
+            {
+              "id": "k_60",
+              "time": 0.4,
+              "value": 0,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_star_3_off",
+      "name": "Star 3 off",
+      "duration": 0.16,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_61",
+          "object_id": "star_3_on",
+          "property": "transform.opacity",
+          "keyframes": [
+            {
+              "id": "k_62",
+              "time": 0,
+              "value": 1,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_63",
+              "time": 0.16,
+              "value": 0,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_64",
+          "object_id": "star_3_on",
+          "property": "transform.scale_x",
+          "keyframes": [
+            {
+              "id": "k_65",
+              "time": 0,
+              "value": 1,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_66",
+              "time": 0.16,
+              "value": 0.5,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_67",
+          "object_id": "star_3_on",
+          "property": "transform.scale_y",
+          "keyframes": [
+            {
+              "id": "k_68",
+              "time": 0,
+              "value": 1,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_69",
+              "time": 0.16,
+              "value": 0.5,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_star_4_on",
+      "name": "Star 4 on",
+      "duration": 0.4,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_72",
+          "object_id": "star_4_on",
+          "property": "transform.opacity",
+          "keyframes": [
+            {
+              "id": "k_73",
+              "time": 0,
+              "value": 0,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_74",
+              "time": 0.08,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_75",
+          "object_id": "star_4_on",
+          "property": "transform.scale_x",
+          "keyframes": [
+            {
+              "id": "k_76",
+              "time": 0,
+              "value": 0.2,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_77",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_78",
+          "object_id": "star_4_on",
+          "property": "transform.scale_y",
+          "keyframes": [
+            {
+              "id": "k_79",
+              "time": 0,
+              "value": 0.2,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_80",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_81",
+          "object_id": "star_4_on",
+          "property": "transform.rotation",
+          "keyframes": [
+            {
+              "id": "k_82",
+              "time": 0,
+              "value": -50,
+              "easing": "easeOutQuart"
+            },
+            {
+              "id": "k_83",
+              "time": 0.4,
+              "value": 0,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_star_4_off",
+      "name": "Star 4 off",
+      "duration": 0.16,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_84",
+          "object_id": "star_4_on",
+          "property": "transform.opacity",
+          "keyframes": [
+            {
+              "id": "k_85",
+              "time": 0,
+              "value": 1,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_86",
+              "time": 0.16,
+              "value": 0,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_87",
+          "object_id": "star_4_on",
+          "property": "transform.scale_x",
+          "keyframes": [
+            {
+              "id": "k_88",
+              "time": 0,
+              "value": 1,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_89",
+              "time": 0.16,
+              "value": 0.5,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_90",
+          "object_id": "star_4_on",
+          "property": "transform.scale_y",
+          "keyframes": [
+            {
+              "id": "k_91",
+              "time": 0,
+              "value": 1,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_92",
+              "time": 0.16,
+              "value": 0.5,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_star_5_on",
+      "name": "Star 5 on",
+      "duration": 0.4,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_95",
+          "object_id": "star_5_on",
+          "property": "transform.opacity",
+          "keyframes": [
+            {
+              "id": "k_96",
+              "time": 0,
+              "value": 0,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_97",
+              "time": 0.08,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_98",
+          "object_id": "star_5_on",
+          "property": "transform.scale_x",
+          "keyframes": [
+            {
+              "id": "k_99",
+              "time": 0,
+              "value": 0.2,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_100",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_101",
+          "object_id": "star_5_on",
+          "property": "transform.scale_y",
+          "keyframes": [
+            {
+              "id": "k_102",
+              "time": 0,
+              "value": 0.2,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_103",
+              "time": 0.4,
+              "value": 1,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_104",
+          "object_id": "star_5_on",
+          "property": "transform.rotation",
+          "keyframes": [
+            {
+              "id": "k_105",
+              "time": 0,
+              "value": -50,
+              "easing": "easeOutQuart"
+            },
+            {
+              "id": "k_106",
+              "time": 0.4,
+              "value": 0,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_star_5_off",
+      "name": "Star 5 off",
+      "duration": 0.16,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_107",
+          "object_id": "star_5_on",
+          "property": "transform.opacity",
+          "keyframes": [
+            {
+              "id": "k_108",
+              "time": 0,
+              "value": 1,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_109",
+              "time": 0.16,
+              "value": 0,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_110",
+          "object_id": "star_5_on",
+          "property": "transform.scale_x",
+          "keyframes": [
+            {
+              "id": "k_111",
+              "time": 0,
+              "value": 1,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_112",
+              "time": 0.16,
+              "value": 0.5,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_113",
+          "object_id": "star_5_on",
+          "property": "transform.scale_y",
+          "keyframes": [
+            {
+              "id": "k_114",
+              "time": 0,
+              "value": 1,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_115",
+              "time": 0.16,
+              "value": 0.5,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "navigation": [],
+  "animationFlow": [],
+  "stateVariables": [],
+  "stateMachine": {
+    "inputs": [
+      {
+        "id": "in_accent",
+        "name": "accent",
+        "value": {
+          "type": "Text",
+          "value": "#FF5A1F",
+          "defaultValue": "#FF5A1F"
+        }
+      },
+      {
+        "id": "in_ink",
+        "name": "ink",
+        "value": {
+          "type": "Text",
+          "value": "#17171C",
+          "defaultValue": "#17171C"
+        }
+      },
+      {
+        "id": "in_value",
+        "name": "value",
+        "value": {
+          "type": "Number",
+          "value": 3,
+          "defaultValue": 3
+        }
+      }
+    ],
+    "layers": [
+      {
+        "id": "layer_star_1",
+        "name": "Star 1",
+        "entryStateId": "s_star_1_off",
+        "states": [
+          {
+            "id": "s_star_1_off",
+            "name": "Off",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_star_1_off_0",
+                "targetStateId": "s_star_1_on",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_value",
+                    "inputName": "value",
+                    "op": "GreaterEqual",
+                    "value": 1
+                  },
+                  {
+                    "inputId": "in_value",
+                    "inputName": "in_value",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_star_1_on",
+            "name": "On",
+            "animationId": "anim_star_1_on",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_star_1_on_0",
+                "targetStateId": "s_star_1_back_off",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_value",
+                    "inputName": "value",
+                    "op": "LessThan",
+                    "value": 1
+                  },
+                  {
+                    "inputId": "in_value",
+                    "inputName": "in_value",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_star_1_back_off",
+            "name": "Back off",
+            "animationId": "anim_star_1_off",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_star_1_back_off_0",
+                "targetStateId": "s_star_1_on",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_value",
+                    "inputName": "value",
+                    "op": "GreaterEqual",
+                    "value": 1
+                  },
+                  {
+                    "inputId": "in_value",
+                    "inputName": "in_value",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "layer_star_2",
+        "name": "Star 2",
+        "entryStateId": "s_star_2_off",
+        "states": [
+          {
+            "id": "s_star_2_off",
+            "name": "Off",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_star_2_off_0",
+                "targetStateId": "s_star_2_on",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_value",
+                    "inputName": "value",
+                    "op": "GreaterEqual",
+                    "value": 2
+                  },
+                  {
+                    "inputId": "in_value",
+                    "inputName": "in_value",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_star_2_on",
+            "name": "On",
+            "animationId": "anim_star_2_on",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_star_2_on_0",
+                "targetStateId": "s_star_2_back_off",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_value",
+                    "inputName": "value",
+                    "op": "LessThan",
+                    "value": 2
+                  },
+                  {
+                    "inputId": "in_value",
+                    "inputName": "in_value",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_star_2_back_off",
+            "name": "Back off",
+            "animationId": "anim_star_2_off",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_star_2_back_off_0",
+                "targetStateId": "s_star_2_on",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_value",
+                    "inputName": "value",
+                    "op": "GreaterEqual",
+                    "value": 2
+                  },
+                  {
+                    "inputId": "in_value",
+                    "inputName": "in_value",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "layer_star_3",
+        "name": "Star 3",
+        "entryStateId": "s_star_3_off",
+        "states": [
+          {
+            "id": "s_star_3_off",
+            "name": "Off",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_star_3_off_0",
+                "targetStateId": "s_star_3_on",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_value",
+                    "inputName": "value",
+                    "op": "GreaterEqual",
+                    "value": 3
+                  },
+                  {
+                    "inputId": "in_value",
+                    "inputName": "in_value",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_star_3_on",
+            "name": "On",
+            "animationId": "anim_star_3_on",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_star_3_on_0",
+                "targetStateId": "s_star_3_back_off",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_value",
+                    "inputName": "value",
+                    "op": "LessThan",
+                    "value": 3
+                  },
+                  {
+                    "inputId": "in_value",
+                    "inputName": "in_value",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_star_3_back_off",
+            "name": "Back off",
+            "animationId": "anim_star_3_off",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_star_3_back_off_0",
+                "targetStateId": "s_star_3_on",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_value",
+                    "inputName": "value",
+                    "op": "GreaterEqual",
+                    "value": 3
+                  },
+                  {
+                    "inputId": "in_value",
+                    "inputName": "in_value",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "layer_star_4",
+        "name": "Star 4",
+        "entryStateId": "s_star_4_off",
+        "states": [
+          {
+            "id": "s_star_4_off",
+            "name": "Off",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_star_4_off_0",
+                "targetStateId": "s_star_4_on",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_value",
+                    "inputName": "value",
+                    "op": "GreaterEqual",
+                    "value": 4
+                  },
+                  {
+                    "inputId": "in_value",
+                    "inputName": "in_value",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_star_4_on",
+            "name": "On",
+            "animationId": "anim_star_4_on",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_star_4_on_0",
+                "targetStateId": "s_star_4_back_off",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_value",
+                    "inputName": "value",
+                    "op": "LessThan",
+                    "value": 4
+                  },
+                  {
+                    "inputId": "in_value",
+                    "inputName": "in_value",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_star_4_back_off",
+            "name": "Back off",
+            "animationId": "anim_star_4_off",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_star_4_back_off_0",
+                "targetStateId": "s_star_4_on",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_value",
+                    "inputName": "value",
+                    "op": "GreaterEqual",
+                    "value": 4
+                  },
+                  {
+                    "inputId": "in_value",
+                    "inputName": "in_value",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "layer_star_5",
+        "name": "Star 5",
+        "entryStateId": "s_star_5_off",
+        "states": [
+          {
+            "id": "s_star_5_off",
+            "name": "Off",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_star_5_off_0",
+                "targetStateId": "s_star_5_on",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_value",
+                    "inputName": "value",
+                    "op": "GreaterEqual",
+                    "value": 5
+                  },
+                  {
+                    "inputId": "in_value",
+                    "inputName": "in_value",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_star_5_on",
+            "name": "On",
+            "animationId": "anim_star_5_on",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_star_5_on_0",
+                "targetStateId": "s_star_5_back_off",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_value",
+                    "inputName": "value",
+                    "op": "LessThan",
+                    "value": 5
+                  },
+                  {
+                    "inputId": "in_value",
+                    "inputName": "in_value",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_star_5_back_off",
+            "name": "Back off",
+            "animationId": "anim_star_5_off",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_star_5_back_off_0",
+                "targetStateId": "s_star_5_on",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_value",
+                    "inputName": "value",
+                    "op": "GreaterEqual",
+                    "value": 5
+                  },
+                  {
+                    "inputId": "in_value",
+                    "inputName": "in_value",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "logicNodes": []
+  },
+  "physics": {
+    "enabled": false,
+    "gravity": {
+      "x": 0,
+      "y": 9.8
+    }
+  },
+  "backgroundVisible": false,
+  "seo": {
+    "title": "Star Rating — Exode Motion UI",
+    "description": "Five stars. Each one spins in with a pop as the value reaches it, and tucks away when it drops."
+  }
+}

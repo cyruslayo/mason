@@ -1,0 +1,2089 @@
+{
+  "id": "mui_pagination",
+  "name": "Pagination Dots",
+  "width": 160,
+  "height": 40,
+  "cornerRadius": 0,
+  "fit": "Contain",
+  "backgroundColor": "#FFFFFF",
+  "opacity": 1,
+  "objects": [
+    {
+      "id": "dot_1",
+      "name": "Dot 1",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 44,
+        "y": 20,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 0.2,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 8,
+      "height": 8,
+      "geometry": {
+        "type": "Ellipse",
+        "width": 8,
+        "height": 8
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#17171C",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 0,
+      "logicProperties": [
+        {
+          "id": "dot_1_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_ink"
+        }
+      ]
+    },
+    {
+      "id": "dot_2",
+      "name": "Dot 2",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 68,
+        "y": 20,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 0.2,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 8,
+      "height": 8,
+      "geometry": {
+        "type": "Ellipse",
+        "width": 8,
+        "height": 8
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#17171C",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 1,
+      "logicProperties": [
+        {
+          "id": "dot_2_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_ink"
+        }
+      ]
+    },
+    {
+      "id": "dot_3",
+      "name": "Dot 3",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 92,
+        "y": 20,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 0.2,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 8,
+      "height": 8,
+      "geometry": {
+        "type": "Ellipse",
+        "width": 8,
+        "height": 8
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#17171C",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 2,
+      "logicProperties": [
+        {
+          "id": "dot_3_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_ink"
+        }
+      ]
+    },
+    {
+      "id": "dot_4",
+      "name": "Dot 4",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 116,
+        "y": 20,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 0.2,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 8,
+      "height": 8,
+      "geometry": {
+        "type": "Ellipse",
+        "width": 8,
+        "height": 8
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#17171C",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 3,
+      "logicProperties": [
+        {
+          "id": "dot_4_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_ink"
+        }
+      ]
+    },
+    {
+      "id": "active",
+      "name": "Active",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 44,
+        "y": 20,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [],
+      "width": 20,
+      "height": 8,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 20,
+        "height": 8,
+        "cornerRadius": 4
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#FF5A1F",
+          "opacity": 1
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 4,
+      "logicProperties": [
+        {
+          "id": "active_lp_fill",
+          "name": "fill",
+          "valueType": "variable",
+          "variableId": "in_accent"
+        }
+      ]
+    },
+    {
+      "id": "dot_1_hit",
+      "name": "Dot 1 hit",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 44,
+        "y": 20,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [
+        {
+          "id": "dot_1_hit_onClick_0",
+          "event": "onClick",
+          "trigger": "onClick",
+          "triggers": [
+            "onClick",
+            "Click"
+          ],
+          "action": "applyState",
+          "setInput": {
+            "inputId": "in_page",
+            "value": 0
+          },
+          "properties": [],
+          "duration": 0
+        }
+      ],
+      "width": 24,
+      "height": 40,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 24,
+        "height": 40,
+        "cornerRadius": 0,
+        "corner_radius": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#000000",
+          "opacity": 0.001
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 5
+    },
+    {
+      "id": "dot_2_hit",
+      "name": "Dot 2 hit",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 68,
+        "y": 20,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [
+        {
+          "id": "dot_2_hit_onClick_0",
+          "event": "onClick",
+          "trigger": "onClick",
+          "triggers": [
+            "onClick",
+            "Click"
+          ],
+          "action": "applyState",
+          "setInput": {
+            "inputId": "in_page",
+            "value": 1
+          },
+          "properties": [],
+          "duration": 0
+        }
+      ],
+      "width": 24,
+      "height": 40,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 24,
+        "height": 40,
+        "cornerRadius": 0,
+        "corner_radius": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#000000",
+          "opacity": 0.001
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 6
+    },
+    {
+      "id": "dot_3_hit",
+      "name": "Dot 3 hit",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 92,
+        "y": 20,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [
+        {
+          "id": "dot_3_hit_onClick_0",
+          "event": "onClick",
+          "trigger": "onClick",
+          "triggers": [
+            "onClick",
+            "Click"
+          ],
+          "action": "applyState",
+          "setInput": {
+            "inputId": "in_page",
+            "value": 2
+          },
+          "properties": [],
+          "duration": 0
+        }
+      ],
+      "width": 24,
+      "height": 40,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 24,
+        "height": 40,
+        "cornerRadius": 0,
+        "corner_radius": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#000000",
+          "opacity": 0.001
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 7
+    },
+    {
+      "id": "dot_4_hit",
+      "name": "Dot 4 hit",
+      "type": "Shape",
+      "isVisible": true,
+      "isLocked": false,
+      "transform": {
+        "x": 116,
+        "y": 20,
+        "rotation": 0,
+        "scale_x": 1,
+        "scale_y": 1,
+        "opacity": 1,
+        "skew_x": 0,
+        "skew_y": 0
+      },
+      "children": [],
+      "interactions": [
+        {
+          "id": "dot_4_hit_onClick_0",
+          "event": "onClick",
+          "trigger": "onClick",
+          "triggers": [
+            "onClick",
+            "Click"
+          ],
+          "action": "applyState",
+          "setInput": {
+            "inputId": "in_page",
+            "value": 3
+          },
+          "properties": [],
+          "duration": 0
+        }
+      ],
+      "width": 24,
+      "height": 40,
+      "geometry": {
+        "type": "Rectangle",
+        "width": 24,
+        "height": 40,
+        "cornerRadius": 0,
+        "corner_radius": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "style": {
+        "fill": {
+          "type": "Solid",
+          "color": "#000000",
+          "opacity": 0.001
+        },
+        "stroke": {
+          "color": "transparent",
+          "width": 0
+        }
+      },
+      "zIndex": 8
+    }
+  ],
+  "animations": [
+    {
+      "id": "anim_move_0_to_1",
+      "name": "Move 0 to 1",
+      "duration": 0.44,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_10",
+          "object_id": "active",
+          "property": "transform.x",
+          "keyframes": [
+            {
+              "id": "k_11",
+              "time": 0,
+              "value": 44,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_12",
+              "time": 0.16,
+              "value": 56,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_13",
+              "time": 0.44,
+              "value": 68,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_14",
+          "object_id": "active",
+          "property": "geometry.width",
+          "keyframes": [
+            {
+              "id": "k_15",
+              "time": 0,
+              "value": 20,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_16",
+              "time": 0.16,
+              "value": 44,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_17",
+              "time": 0.44,
+              "value": 20,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_move_0_to_2",
+      "name": "Move 0 to 2",
+      "duration": 0.44,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_18",
+          "object_id": "active",
+          "property": "transform.x",
+          "keyframes": [
+            {
+              "id": "k_19",
+              "time": 0,
+              "value": 44,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_20",
+              "time": 0.16,
+              "value": 68,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_21",
+              "time": 0.44,
+              "value": 92,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_22",
+          "object_id": "active",
+          "property": "geometry.width",
+          "keyframes": [
+            {
+              "id": "k_23",
+              "time": 0,
+              "value": 20,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_24",
+              "time": 0.16,
+              "value": 68,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_25",
+              "time": 0.44,
+              "value": 20,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_move_0_to_3",
+      "name": "Move 0 to 3",
+      "duration": 0.44,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_26",
+          "object_id": "active",
+          "property": "transform.x",
+          "keyframes": [
+            {
+              "id": "k_27",
+              "time": 0,
+              "value": 44,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_28",
+              "time": 0.16,
+              "value": 80,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_29",
+              "time": 0.44,
+              "value": 116,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_30",
+          "object_id": "active",
+          "property": "geometry.width",
+          "keyframes": [
+            {
+              "id": "k_31",
+              "time": 0,
+              "value": 20,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_32",
+              "time": 0.16,
+              "value": 92,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_33",
+              "time": 0.44,
+              "value": 20,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_move_1_to_0",
+      "name": "Move 1 to 0",
+      "duration": 0.44,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_34",
+          "object_id": "active",
+          "property": "transform.x",
+          "keyframes": [
+            {
+              "id": "k_35",
+              "time": 0,
+              "value": 68,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_36",
+              "time": 0.16,
+              "value": 56,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_37",
+              "time": 0.44,
+              "value": 44,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_38",
+          "object_id": "active",
+          "property": "geometry.width",
+          "keyframes": [
+            {
+              "id": "k_39",
+              "time": 0,
+              "value": 20,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_40",
+              "time": 0.16,
+              "value": 44,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_41",
+              "time": 0.44,
+              "value": 20,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_move_1_to_2",
+      "name": "Move 1 to 2",
+      "duration": 0.44,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_42",
+          "object_id": "active",
+          "property": "transform.x",
+          "keyframes": [
+            {
+              "id": "k_43",
+              "time": 0,
+              "value": 68,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_44",
+              "time": 0.16,
+              "value": 80,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_45",
+              "time": 0.44,
+              "value": 92,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_46",
+          "object_id": "active",
+          "property": "geometry.width",
+          "keyframes": [
+            {
+              "id": "k_47",
+              "time": 0,
+              "value": 20,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_48",
+              "time": 0.16,
+              "value": 44,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_49",
+              "time": 0.44,
+              "value": 20,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_move_1_to_3",
+      "name": "Move 1 to 3",
+      "duration": 0.44,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_50",
+          "object_id": "active",
+          "property": "transform.x",
+          "keyframes": [
+            {
+              "id": "k_51",
+              "time": 0,
+              "value": 68,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_52",
+              "time": 0.16,
+              "value": 92,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_53",
+              "time": 0.44,
+              "value": 116,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_54",
+          "object_id": "active",
+          "property": "geometry.width",
+          "keyframes": [
+            {
+              "id": "k_55",
+              "time": 0,
+              "value": 20,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_56",
+              "time": 0.16,
+              "value": 68,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_57",
+              "time": 0.44,
+              "value": 20,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_move_2_to_0",
+      "name": "Move 2 to 0",
+      "duration": 0.44,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_58",
+          "object_id": "active",
+          "property": "transform.x",
+          "keyframes": [
+            {
+              "id": "k_59",
+              "time": 0,
+              "value": 92,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_60",
+              "time": 0.16,
+              "value": 68,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_61",
+              "time": 0.44,
+              "value": 44,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_62",
+          "object_id": "active",
+          "property": "geometry.width",
+          "keyframes": [
+            {
+              "id": "k_63",
+              "time": 0,
+              "value": 20,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_64",
+              "time": 0.16,
+              "value": 68,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_65",
+              "time": 0.44,
+              "value": 20,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_move_2_to_1",
+      "name": "Move 2 to 1",
+      "duration": 0.44,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_66",
+          "object_id": "active",
+          "property": "transform.x",
+          "keyframes": [
+            {
+              "id": "k_67",
+              "time": 0,
+              "value": 92,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_68",
+              "time": 0.16,
+              "value": 80,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_69",
+              "time": 0.44,
+              "value": 68,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_70",
+          "object_id": "active",
+          "property": "geometry.width",
+          "keyframes": [
+            {
+              "id": "k_71",
+              "time": 0,
+              "value": 20,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_72",
+              "time": 0.16,
+              "value": 44,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_73",
+              "time": 0.44,
+              "value": 20,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_move_2_to_3",
+      "name": "Move 2 to 3",
+      "duration": 0.44,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_74",
+          "object_id": "active",
+          "property": "transform.x",
+          "keyframes": [
+            {
+              "id": "k_75",
+              "time": 0,
+              "value": 92,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_76",
+              "time": 0.16,
+              "value": 104,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_77",
+              "time": 0.44,
+              "value": 116,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_78",
+          "object_id": "active",
+          "property": "geometry.width",
+          "keyframes": [
+            {
+              "id": "k_79",
+              "time": 0,
+              "value": 20,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_80",
+              "time": 0.16,
+              "value": 44,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_81",
+              "time": 0.44,
+              "value": 20,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_move_3_to_0",
+      "name": "Move 3 to 0",
+      "duration": 0.44,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_82",
+          "object_id": "active",
+          "property": "transform.x",
+          "keyframes": [
+            {
+              "id": "k_83",
+              "time": 0,
+              "value": 116,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_84",
+              "time": 0.16,
+              "value": 80,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_85",
+              "time": 0.44,
+              "value": 44,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_86",
+          "object_id": "active",
+          "property": "geometry.width",
+          "keyframes": [
+            {
+              "id": "k_87",
+              "time": 0,
+              "value": 20,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_88",
+              "time": 0.16,
+              "value": 92,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_89",
+              "time": 0.44,
+              "value": 20,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_move_3_to_1",
+      "name": "Move 3 to 1",
+      "duration": 0.44,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_90",
+          "object_id": "active",
+          "property": "transform.x",
+          "keyframes": [
+            {
+              "id": "k_91",
+              "time": 0,
+              "value": 116,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_92",
+              "time": 0.16,
+              "value": 92,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_93",
+              "time": 0.44,
+              "value": 68,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_94",
+          "object_id": "active",
+          "property": "geometry.width",
+          "keyframes": [
+            {
+              "id": "k_95",
+              "time": 0,
+              "value": 20,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_96",
+              "time": 0.16,
+              "value": 68,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_97",
+              "time": 0.44,
+              "value": 20,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anim_move_3_to_2",
+      "name": "Move 3 to 2",
+      "duration": 0.44,
+      "loop": false,
+      "tracks": [
+        {
+          "id": "t_98",
+          "object_id": "active",
+          "property": "transform.x",
+          "keyframes": [
+            {
+              "id": "k_99",
+              "time": 0,
+              "value": 116,
+              "easing": "easeInOutCubic"
+            },
+            {
+              "id": "k_100",
+              "time": 0.16,
+              "value": 104,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_101",
+              "time": 0.44,
+              "value": 92,
+              "easing": "easeOutQuart"
+            }
+          ]
+        },
+        {
+          "id": "t_102",
+          "object_id": "active",
+          "property": "geometry.width",
+          "keyframes": [
+            {
+              "id": "k_103",
+              "time": 0,
+              "value": 20,
+              "easing": "easeOutCubic"
+            },
+            {
+              "id": "k_104",
+              "time": 0.16,
+              "value": 44,
+              "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.35)"
+            },
+            {
+              "id": "k_105",
+              "time": 0.44,
+              "value": 20,
+              "easing": "easeOutQuart"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "navigation": [],
+  "animationFlow": [],
+  "stateVariables": [],
+  "stateMachine": {
+    "inputs": [
+      {
+        "id": "in_accent",
+        "name": "accent",
+        "value": {
+          "type": "Text",
+          "value": "#FF5A1F",
+          "defaultValue": "#FF5A1F"
+        }
+      },
+      {
+        "id": "in_ink",
+        "name": "ink",
+        "value": {
+          "type": "Text",
+          "value": "#17171C",
+          "defaultValue": "#17171C"
+        }
+      },
+      {
+        "id": "in_page",
+        "name": "page",
+        "value": {
+          "type": "Number",
+          "value": 0,
+          "defaultValue": 0
+        }
+      }
+    ],
+    "layers": [
+      {
+        "id": "layer_move",
+        "name": "Move",
+        "entryStateId": "s_move_at_0",
+        "states": [
+          {
+            "id": "s_move_at_0",
+            "name": "At 0",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_move_at_0_0",
+                "targetStateId": "s_move_0_to_1",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 1
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_at_0_1",
+                "targetStateId": "s_move_0_to_2",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 2
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_at_0_2",
+                "targetStateId": "s_move_0_to_3",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 3
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_move_0_to_1",
+            "name": "0 to 1",
+            "animationId": "anim_move_0_to_1",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_move_0_to_1_0",
+                "targetStateId": "s_move_1_to_0",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 0
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_0_to_1_1",
+                "targetStateId": "s_move_1_to_2",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 2
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_0_to_1_2",
+                "targetStateId": "s_move_1_to_3",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 3
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_move_0_to_2",
+            "name": "0 to 2",
+            "animationId": "anim_move_0_to_2",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_move_0_to_2_0",
+                "targetStateId": "s_move_2_to_0",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 0
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_0_to_2_1",
+                "targetStateId": "s_move_2_to_1",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 1
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_0_to_2_2",
+                "targetStateId": "s_move_2_to_3",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 3
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_move_0_to_3",
+            "name": "0 to 3",
+            "animationId": "anim_move_0_to_3",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_move_0_to_3_0",
+                "targetStateId": "s_move_3_to_0",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 0
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_0_to_3_1",
+                "targetStateId": "s_move_3_to_1",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 1
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_0_to_3_2",
+                "targetStateId": "s_move_3_to_2",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 2
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_move_1_to_0",
+            "name": "1 to 0",
+            "animationId": "anim_move_1_to_0",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_move_1_to_0_0",
+                "targetStateId": "s_move_0_to_1",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 1
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_1_to_0_1",
+                "targetStateId": "s_move_0_to_2",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 2
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_1_to_0_2",
+                "targetStateId": "s_move_0_to_3",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 3
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_move_1_to_2",
+            "name": "1 to 2",
+            "animationId": "anim_move_1_to_2",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_move_1_to_2_0",
+                "targetStateId": "s_move_2_to_0",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 0
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_1_to_2_1",
+                "targetStateId": "s_move_2_to_1",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 1
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_1_to_2_2",
+                "targetStateId": "s_move_2_to_3",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 3
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_move_1_to_3",
+            "name": "1 to 3",
+            "animationId": "anim_move_1_to_3",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_move_1_to_3_0",
+                "targetStateId": "s_move_3_to_0",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 0
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_1_to_3_1",
+                "targetStateId": "s_move_3_to_1",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 1
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_1_to_3_2",
+                "targetStateId": "s_move_3_to_2",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 2
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_move_2_to_0",
+            "name": "2 to 0",
+            "animationId": "anim_move_2_to_0",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_move_2_to_0_0",
+                "targetStateId": "s_move_0_to_1",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 1
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_2_to_0_1",
+                "targetStateId": "s_move_0_to_2",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 2
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_2_to_0_2",
+                "targetStateId": "s_move_0_to_3",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 3
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_move_2_to_1",
+            "name": "2 to 1",
+            "animationId": "anim_move_2_to_1",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_move_2_to_1_0",
+                "targetStateId": "s_move_1_to_0",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 0
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_2_to_1_1",
+                "targetStateId": "s_move_1_to_2",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 2
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_2_to_1_2",
+                "targetStateId": "s_move_1_to_3",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 3
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_move_2_to_3",
+            "name": "2 to 3",
+            "animationId": "anim_move_2_to_3",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_move_2_to_3_0",
+                "targetStateId": "s_move_3_to_0",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 0
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_2_to_3_1",
+                "targetStateId": "s_move_3_to_1",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 1
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_2_to_3_2",
+                "targetStateId": "s_move_3_to_2",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 2
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_move_3_to_0",
+            "name": "3 to 0",
+            "animationId": "anim_move_3_to_0",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_move_3_to_0_0",
+                "targetStateId": "s_move_0_to_1",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 1
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_3_to_0_1",
+                "targetStateId": "s_move_0_to_2",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 2
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_3_to_0_2",
+                "targetStateId": "s_move_0_to_3",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 3
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_move_3_to_1",
+            "name": "3 to 1",
+            "animationId": "anim_move_3_to_1",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_move_3_to_1_0",
+                "targetStateId": "s_move_1_to_0",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 0
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_3_to_1_1",
+                "targetStateId": "s_move_1_to_2",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 2
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_3_to_1_2",
+                "targetStateId": "s_move_1_to_3",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 3
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "s_move_3_to_2",
+            "name": "3 to 2",
+            "animationId": "anim_move_3_to_2",
+            "loop": false,
+            "transitions": [
+              {
+                "id": "tr_move_3_to_2_0",
+                "targetStateId": "s_move_2_to_0",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 0
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_3_to_2_1",
+                "targetStateId": "s_move_2_to_1",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 1
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              },
+              {
+                "id": "tr_move_3_to_2_2",
+                "targetStateId": "s_move_2_to_3",
+                "duration": 0,
+                "conditions": [
+                  {
+                    "inputId": "in_page",
+                    "inputName": "page",
+                    "op": "Equal",
+                    "value": 3
+                  },
+                  {
+                    "inputId": "in_page",
+                    "inputName": "in_page",
+                    "op": "NotEqual",
+                    "value": "__never__"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "logicNodes": []
+  },
+  "physics": {
+    "enabled": false,
+    "gravity": {
+      "x": 0,
+      "y": 9.8
+    }
+  },
+  "backgroundVisible": false,
+  "seo": {
+    "title": "Pagination Dots — Exode Motion UI",
+    "description": "Four dots for carousels and onboarding. The active one stretches into a dash as it moves to the next page."
+  }
+}
