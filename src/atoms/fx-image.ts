@@ -29,6 +29,7 @@ const styles = `
     position: relative;
     display: block;
     width: 100%;
+    margin: 0;
     overflow: hidden;
     background: var(--fx-surface-hover);
     isolation: isolate;
