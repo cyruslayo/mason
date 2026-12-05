@@ -88,15 +88,13 @@ export abstract class FxElement extends HTMLElement {
     this.sync();
   }
 
-  /**
-   * Batch 2B house rule: never re-run sync when a reflective write lands the
-   * same value back on the attribute (guards synchronous setAttribute recursion).
-   */
   attributeChangedCallback(
     _name: string,
     oldValue: string | null,
     newValue: string | null,
   ): void {
+    // Writing the same value back from `sync()` must never re-enter `sync()`
+    // synchronously — this guard is what keeps attribute mirrors loop-free.
     if (oldValue === newValue) return;
     if (this.rendered) this.sync();
   }
