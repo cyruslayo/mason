@@ -2,7 +2,8 @@ import { gsap } from 'gsap';
 
 import { FxElement } from '../atoms/base';
 import { playTick } from '../tokens/audio';
-import { MOTION, duration, prefersReducedMotion, springVars } from '../tokens/motion';
+import { MOTION, duration, prefersReducedMotion } from '../tokens/motion';
+import { SpringValue } from '../tokens/physics';
 
 type TabVariant = 'segmented' | 'underline';
 
@@ -216,6 +217,12 @@ export class FxTabs extends FxElement {
   private barWidth = -1;
   private barHeight = -1;
 
+  /* Interruptible travel: x + width each ride a tactile SpringValue; scaleX is
+     derived from instantaneous x velocity so a mid-flight reversal keeps its
+     momentum instead of restarting a fixed-length tween. */
+  private springX: SpringValue | null = null;
+  private springW: SpringValue | null = null;
+
   protected styles(): string {
     return styles;
   }
@@ -228,6 +235,20 @@ export class FxTabs extends FxElement {
     this.bar = this.query<HTMLDivElement>('.bar');
     this.indicator = this.query<HTMLDivElement>('.indicator');
     this.tablist = this.query<HTMLDivElement>('.tabs');
+
+    this.springX = new SpringValue(0, {
+      preset: 'tactile',
+      restDelta: 0.1,
+      restVelocity: 0.1,
+      onUpdate: (x, vx) => this.paintPill(x, vx),
+      onRest: () => this.settlePill(),
+    });
+    this.springW = new SpringValue(0, {
+      preset: 'tactile',
+      restDelta: 0.1,
+      restVelocity: 0.1,
+      onUpdate: () => this.paintWidth(),
+    });
 
     this.tablist.addEventListener('click', this.onClick);
     this.tablist.addEventListener('keydown', this.onKeyDown);
@@ -443,11 +464,34 @@ export class FxTabs extends FxElement {
     this.place(this.measure());
   }
 
-  /** Static placement, used for first paint, resizes and non-changing syncs. */
-  private place(rect: Rect | null): void {
-    // Never interrupt a travel tween: it owns the transform until it completes.
-    if (this.traveling) return;
+  /** Paint the pill's horizontal position + velocity-coupled lens stretch. */
+  private paintPill(x: number, vx: number): void {
+    if (!this.indicator) return;
+    // Stretch grows with instantaneous speed, clamped to <= 1.14 so a fast
+    // flick reads as mass, not a toy. Sign of velocity sets the leading edge.
+    const speed = Math.abs(vx);
+    const stretch = Math.min(1.14, 1 + speed * 0.00012);
+    const direction = vx >= 0 ? 1 : -1;
+    this.indicator.style.transform = `translateX(${x.toFixed(2)}px) scaleX(${stretch.toFixed(4)})`;
+    this.indicator.style.transformOrigin =
+      stretch <= 1.0001 ? 'center center' : direction > 0 ? 'left center' : 'right center';
+  }
 
+  private paintWidth(): void {
+    if (!this.indicator || !this.springW) return;
+    this.indicator.style.width = `${this.springW.value.toFixed(2)}px`;
+  }
+
+  /** Settle the pill: kill residual stretch, recentre the origin. */
+  private settlePill(): void {
+    this.traveling = false;
+    if (!this.indicator) return;
+    this.indicator.style.transformOrigin = 'center center';
+    this.indicator.style.transform = `translateX(${this.springX?.value.toFixed(2) ?? '0'}px) scaleX(1)`;
+  }
+
+  /** Instant placement, used for first paint, resizes and non-changing syncs. */
+  private place(rect: Rect | null): void {
     if (!rect) {
       this.indicator.style.opacity = '0';
       this.lastRect = null;
@@ -457,14 +501,18 @@ export class FxTabs extends FxElement {
     this.lastRect = rect;
     this.indicator.style.opacity = '1';
     this.indicator.style.transformOrigin = 'center center';
-    gsap.set(this.indicator, { x: rect.x, width: rect.width, scaleX: 1 });
+    this.traveling = false;
+    this.springX?.snap(rect.x);
+    this.springW?.snap(rect.width);
+    this.indicator.style.transform = `translateX(${rect.x.toFixed(2)}px) scaleX(1)`;
+    this.indicator.style.width = `${rect.width.toFixed(2)}px`;
   }
 
   /**
-   * One travel envelope for the pill: it moves with the target width, stretches
-   * along the travel axis mid-flight (velocity-calibrated), and settles on
-   * SPRINGS.tactile. Origin sits on the leading edge during the stretch so the
-   * leading edge lands on the destination tab.
+   * Interruptible travel. Both x and width ride tactile SpringValue instances,
+   * so a rapid mid-flight retarget conserves velocity — clicking 1 → 4 → 2
+   * makes the pill keep its momentum, decelerate and reverse, never restart a
+   * fixed-length tween. Lens stretch is derived from the live x velocity.
    */
   private animateIndicator(): void {
     const rect = this.measure();
@@ -480,49 +528,23 @@ export class FxTabs extends FxElement {
     }
 
     const travel = Math.abs(rect.x - previous.x);
-    const ratio = travel / Math.max(1, rect.width);
-    const stretch = 1 + (MOTION.tabLensStretch - 1) * Math.min(1, ratio);
-    const direction = rect.x >= previous.x ? 1 : -1;
+    if (travel < 0.5) {
+      this.place(rect);
+      return;
+    }
 
-    gsap.killTweensOf(this.indicator);
-    this.indicator.style.transformOrigin = direction > 0 ? 'left center' : 'right center';
-    gsap.set(this.indicator, { x: previous.x, width: rect.width, scaleX: 1 });
-
-    const spring = springVars('tactile');
     this.traveling = true;
-
-    gsap
-      .timeline({
-        defaults: { overwrite: 'auto' },
-        onComplete: () => {
-          this.traveling = false;
-          this.indicator.style.transformOrigin = 'center center';
-          gsap.set(this.indicator, { scaleX: 1 });
-        },
-      })
-      .to(this.indicator, {
-        scaleX: stretch,
-        duration: 0.1,
-        ease: 'power2.out',
-      })
-      .to(
-        this.indicator,
-        {
-          x: rect.x,
-          duration: spring.duration,
-          ease: spring.ease,
-        },
-        0,
-      )
-      .to(
-        this.indicator,
-        {
-          scaleX: 1,
-          duration: spring.duration,
-          ease: spring.ease,
-        },
-        0.1,
-      );
+    // A fresh spring seeded at the previous position, or retarget the live one
+    // so an in-flight pill keeps its velocity for momentum-preserving reversal.
+    if (this.springX && this.springW && !this.springX.isSettled) {
+      this.springX.setTarget(rect.x);
+      this.springW.setTarget(rect.width);
+    } else {
+      this.springX?.snap(previous.x);
+      this.springW?.snap(rect.width);
+      this.springX?.setTarget(rect.x);
+      this.springW?.setTarget(rect.width);
+    }
 
     playTick();
   }
@@ -611,6 +633,10 @@ export class FxTabs extends FxElement {
   disconnectedCallback(): void {
     gsap.killTweensOf(this.indicator);
     this.traveling = false;
+    this.springX?.destroy();
+    this.springW?.destroy();
+    this.springX = null;
+    this.springW = null;
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
   }

@@ -4,6 +4,12 @@ import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import '../atoms/fx-surface';
 import { CARD_MOTION, cardLiftVars, prefersReducedMotion } from '../tokens/motion';
+import {
+  agentStateStyles,
+  normalizeAgentState,
+  syncAgentState,
+} from '../tokens/agent-state';
+import type { AgentState } from '../tokens/agent-state';
 
 type CardElevation = '0' | '1' | '2';
 type CardPadding = 'none' | 'sm' | 'md' | 'lg';
@@ -115,7 +121,7 @@ export class FxCard extends FxElement {
   static readonly delegatesFocus: boolean = false;
 
   static get observedAttributes(): string[] {
-    return ['elevation', 'interactive', 'padding'];
+    return ['elevation', 'interactive', 'padding', 'agent-state'];
   }
 
   private cardEl!: HTMLElement;
@@ -128,8 +134,11 @@ export class FxCard extends FxElement {
   private footerSlot!: HTMLSlotElement;
   private hovered = false;
 
+  private lastAgentState: AgentState | null = null;
+  private disposeAgentState: (() => void) | null = null;
+
   protected styles(): string {
-    return styles;
+    return `${styles}${agentStateStyles}`;
   }
 
   protected content(): string {
@@ -153,6 +162,23 @@ export class FxCard extends FxElement {
     this.mediaSlot.addEventListener('slotchange', this.refreshSlots);
     this.headerSlot.addEventListener('slotchange', this.refreshSlots);
     this.footerSlot.addEventListener('slotchange', this.refreshSlots);
+  }
+
+  public get agentState(): AgentState {
+    return normalizeAgentState(this.getAttribute('agent-state'));
+  }
+
+  public set agentState(next: AgentState) {
+    this.setAttribute('agent-state', next);
+  }
+
+  private applyAgentState(): void {
+    const next = normalizeAgentState(this.getAttribute('agent-state'));
+    if (next === this.lastAgentState) return;
+    this.disposeAgentState?.();
+    const prev = this.lastAgentState ?? next;
+    this.lastAgentState = next;
+    this.disposeAgentState = syncAgentState(this, next, prev);
   }
 
   private safeElevation(): CardElevation {
@@ -179,6 +205,9 @@ export class FxCard extends FxElement {
 
     setAttr(this.cardEl, 'elevation', elevation);
     setAttr(this.cardEl, 'padding', 'none');
+
+    if (!this.hasAttribute('agent-state')) this.setAttribute('agent-state', 'idle');
+    this.applyAgentState();
 
     this.refreshSlots();
 
@@ -254,6 +283,8 @@ export class FxCard extends FxElement {
 
   disconnectedCallback(): void {
     gsap.killTweensOf([this.cardEl, this.sheenEl]);
+    this.disposeAgentState?.();
+    this.disposeAgentState = null;
   }
 }
 

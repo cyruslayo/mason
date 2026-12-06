@@ -23,6 +23,15 @@ export {
 } from './tokens/view-transitions';
 export type { FxTransitionOptions } from './tokens/view-transitions';
 
+/* Phase 6B — first-class agent-state grammar */
+export {
+  AGENT_STATES,
+  normalizeAgentState,
+  agentStateStyles,
+  syncAgentState,
+} from './tokens/agent-state';
+export type { AgentState, SyncAgentStateOptions } from './tokens/agent-state';
+
 /* Icon engine — 3-tier hybrid architecture */
 export { sanitizeSvg } from './icons/sanitize';
 export {

@@ -280,9 +280,33 @@ const styles = `
     }
   }
 
+  /*
+   * Progressive enhancement: when the browser supports view-timeline, drive the
+   * media depth travel on the compositor thread with pure CSS parallax, capped
+   * to HERO_MOTION.parallaxMax (24px). The JS passive scroll listener is skipped
+   * entirely in that case (see updateParallax) and both are off under reduced
+   * motion.
+   */
+  @supports (animation-timeline: view()) {
+    :host([data-view-timeline]) .media {
+      animation: fx-hero-parallax linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+
+  @keyframes fx-hero-parallax {
+    from { transform: translateY(0); }
+    to { transform: translateY(${HERO_MOTION.parallaxMax}px); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .media {
       will-change: auto;
+    }
+
+    :host([data-view-timeline]) .media {
+      animation: none !important;
     }
   }
 `;
@@ -359,6 +383,7 @@ export class FxHero extends FxElement {
   private entered = false;
   private rafId = 0;
   private ticking = false;
+  private nativeTimeline = false;
 
   protected styles(): string {
     return styles;
@@ -394,9 +419,22 @@ export class FxHero extends FxElement {
 
   connectedCallback(): void {
     super.connectedCallback();
+    // Probe native view-timeline support once; when present the compositor
+    // runs the parallax and the JS scroll listener is skipped entirely.
+    this.nativeTimeline =
+      typeof CSS !== 'undefined' &&
+      typeof CSS.supports === 'function' &&
+      CSS.supports('animation-timeline: view()');
+
     if (this.flag('parallax')) {
-      window.addEventListener('scroll', this.onScroll, { passive: true });
-      this.toggleAttribute('data-parallax', true);
+      if (this.nativeTimeline && !prefersReducedMotion()) {
+        this.toggleAttribute('data-view-timeline', true);
+        this.toggleAttribute('data-parallax', false);
+      } else {
+        window.addEventListener('scroll', this.onScroll, { passive: true });
+        this.toggleAttribute('data-parallax', true);
+        this.toggleAttribute('data-view-timeline', false);
+      }
     }
   }
 
@@ -576,6 +614,8 @@ export class FxHero extends FxElement {
   };
 
   private updateParallax(): void {
+    // Native view-timeline owns the transform — don't fight it with a JS write.
+    if (this.nativeTimeline) return;
     if (!this.flag('parallax') || prefersReducedMotion() || this.mediaEl.hidden) return;
     const rect = this.heroEl.getBoundingClientRect();
     const viewport = window.innerHeight || 1;
@@ -589,6 +629,7 @@ export class FxHero extends FxElement {
     window.removeEventListener('scroll', this.onScroll);
     if (this.rafId) window.cancelAnimationFrame(this.rafId);
     this.rafId = 0;
+    this.ticking = false;
     gsap.killTweensOf([this.heroEl, this.mediaEl]);
   }
 

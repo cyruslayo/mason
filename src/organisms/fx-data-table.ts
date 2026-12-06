@@ -3,6 +3,12 @@ import { setAttr } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
 import { dataTableSortVars } from '../tokens/motion';
 import { prefersReducedMotion } from '../tokens/motion';
+import {
+  agentStateStyles,
+  normalizeAgentState,
+  syncAgentState,
+} from '../tokens/agent-state';
+import type { AgentState } from '../tokens/agent-state';
 import '../atoms/fx-badge';
 import '../atoms/fx-checkbox';
 import '../atoms/fx-icon';
@@ -100,6 +106,11 @@ const styles = `
 
   :host([hidden]) {
     display: none;
+  }
+
+  /* Match the agent-state perimeter frame to the rounded surface. */
+  :host {
+    --fx-agent-radius: var(--fx-radius-lg, 14px);
   }
 
   .wrap {
@@ -403,6 +414,7 @@ export class FxDataTable extends FxElement {
       'loading',
       'empty-title',
       'column-toggle',
+      'agent-state',
     ];
   }
 
@@ -432,8 +444,33 @@ export class FxDataTable extends FxElement {
   private pagination: HTMLElement | null = null;
   private menuEl: HTMLElement | null = null;
 
+  private lastAgentState: AgentState | null = null;
+  private disposeAgentState: (() => void) | null = null;
+
   protected styles(): string {
-    return styles;
+    return `${styles}${agentStateStyles}`;
+  }
+
+  public get agentState(): AgentState {
+    return normalizeAgentState(this.getAttribute('agent-state'));
+  }
+
+  public set agentState(next: AgentState) {
+    this.setAttribute('agent-state', next);
+  }
+
+  private applyAgentState(): void {
+    const next = normalizeAgentState(this.getAttribute('agent-state'));
+    if (next === this.lastAgentState) return;
+    this.disposeAgentState?.();
+    const prev = this.lastAgentState ?? next;
+    this.lastAgentState = next;
+    this.disposeAgentState = syncAgentState(this, next, prev);
+  }
+
+  disconnectedCallback(): void {
+    this.disposeAgentState?.();
+    this.disposeAgentState = null;
   }
 
   protected content(): string {
@@ -486,6 +523,9 @@ export class FxDataTable extends FxElement {
     if (!this.hasAttribute('sort-dir') || !SORT_DIRS.includes(this.getAttribute('sort-dir') as SortDir)) {
       setAttr(this, 'sort-dir', 'none');
     }
+
+    if (!this.hasAttribute('agent-state')) this.setAttribute('agent-state', 'idle');
+    this.applyAgentState();
 
     this.columns = parseColumns(this.getAttribute('columns'));
     this.rows = parseRows(this.getAttribute('rows'));

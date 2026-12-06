@@ -79,6 +79,62 @@ const styles = `
     backdrop-filter: blur(8px);
   }
 
+  /*
+   * Progressive enhancement: where the browser supports scroll-driven
+   * animations, drive the reading-progress track directly on the compositor
+   * thread — no scroll listener, no rAF, no JS value write per frame. The
+   * <fx-progress> value is still synchronised from JS so programmatic
+   * inspection and browsers without scroll-timeline support keep working.
+   */
+  @supports (animation-timeline: scroll()) {
+    .progress-native {
+      position: var(--_native-pos, absolute);
+      display: none;
+    }
+
+    /* The JS-synced <fx-progress> stays in the DOM (value still written) but
+       yields the visible track to the compositor-driven native bar. */
+    :host([data-scroll-timeline]) fx-progress {
+      opacity: 0;
+    }
+
+    :host([data-scroll-timeline]) .progress-native {
+      display: block;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      margin-top: -1px;
+      border-radius: var(--fx-radius-pill, 999px);
+      overflow: hidden;
+      background: var(--fx-border);
+      pointer-events: none;
+    }
+
+    :host([data-scroll-timeline]) .progress-native::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: var(--fx-accent);
+      animation: fx-article-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  @keyframes fx-article-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :host([data-scroll-timeline]) .progress-native::after {
+      animation: none;
+    }
+  }
+
   .article {
     padding: 32px 0 0;
   }
@@ -343,6 +399,7 @@ const styles = `
 const content = `
   <div class="progress-wrap" part="progress">
     <fx-progress size="xs" max="100" value="0" label="Article reading progress"></fx-progress>
+    <span class="progress-native" part="progress-native" aria-hidden="true"></span>
   </div>
   <article class="article" part="article">
     <header class="head" part="header">
@@ -428,6 +485,7 @@ export class FxArticleLayout extends FxElement {
   private observer: IntersectionObserver | null = null;
   private frame = 0;
   private listening = false;
+  private nativeTimeline = false;
 
   protected styles(): string {
     return styles;
@@ -472,6 +530,12 @@ export class FxArticleLayout extends FxElement {
       window.addEventListener('scroll', this.onScroll, { passive: true });
       window.addEventListener('resize', this.onResize);
     }
+    // Opt the native compositor progress track in where scroll-timeline exists.
+    this.nativeTimeline =
+      typeof CSS !== 'undefined' &&
+      typeof CSS.supports === 'function' &&
+      CSS.supports('animation-timeline: scroll()');
+    this.toggleAttribute('data-scroll-timeline', this.nativeTimeline);
     this.scheduleUpdate();
   }
 

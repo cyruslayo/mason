@@ -21,6 +21,13 @@ System.
 > utilities) integrated into one library. **73 registered custom elements**
 > (36 Tier 1 atoms + 37 Tier 2 molecules & specialized controls); all motion
 > sidecars folded into `src/tokens/motion.ts`. See **Phase 3** sections below.
+>
+> **Phase 6B (`v0.6.1-kinetic-agentic`)** — first-class `agent-state` grammar
+> (`src/tokens/agent-state.ts`) wired into the five core A2UI containers,
+> interruptible `SpringValue` / `Spring2D` retrofits of `<fx-tabs>`,
+> `<fx-pagination>`, `<fx-drawer>` and `<fx-chart>`, and progressive native
+> `animation-timeline: scroll()/view()` on `<fx-article-layout>` and `<fx-hero>`.
+> **108 tags** unchanged, **619 stories** (+1). See **Phase 6B** below.
 
 ---
 
@@ -1275,6 +1282,135 @@ warnings.
 
 ---
 
+## Phase 6B — First-Class `agent-state`, Interruptible Spring Retrofits & Native Scroll-Driven Choreography
+
+Phase 6B promotes the agentic vocabulary from a set of tinted tokens into a
+shared behaviour module, then spends that budget in two places: the five core
+A2UI containers learn a coherent `agent-state`, and the four highest-frequency
+continuous-interaction controls drop their one-shot tweens for the
+interruptible `SpringValue` / `Spring2D` engine from Phase 6A. It is pure
+TypeScript / CSS / Web APIs with **zero new dependencies**, and no prior tag or
+story changes shape (tags stay **108**, stories go 618 → **619**).
+
+### `src/tokens/agent-state.ts` — one grammar for every AI surface
+
+A single reusable module so any container that can host a streamed, thinking or
+human-in-the-loop agent shares one visual, accessibility and audio language.
+
+```ts
+export type AgentState = 'idle' | 'thinking' | 'streaming' | 'updated' | 'needs-approval';
+export const AGENT_STATES: readonly AgentState[];
+export const normalizeAgentState: (raw: string | null) => AgentState;   // unknown → 'idle'
+export const agentStateStyles: string;                                  // shadow CSS
+export const syncAgentState: (
+  host: HTMLElement,
+  next: AgentState,
+  prev: AgentState,
+  options?: { autoClearUpdatedMs?: number; silent?: boolean },
+) => () => void;                                                        // disposer
+```
+
+`agentStateStyles` targets `:host([agent-state="…"])` and reads the OKLCH
+`--fx-agent-*` tokens from `tokens.css`. It draws two pseudo-elements only when a
+state is active, so **`idle` costs nothing**:
+
+| State | Visual | Motion |
+| --- | --- | --- |
+| `idle` | resting surface, both pseudo-elements `opacity: 0` | none |
+| `thinking` | luminous directional hairline sweep along the **top edge** (`::after`, 2px, 30% width) | `transform: translateX` + `opacity`, 2600ms loop |
+| `streaming` | crisp live accent hairline + **rhythmic corner pulse** (`::after` radial dot) | `transform: scale` + `opacity`, 1400ms loop |
+| `updated` | one-shot celebratory **perimeter flash** (`::before`) | `650ms cubic-bezier(0.22, 1, 0.36, 1)` `both`, settles to rest |
+| `needs-approval` | steady warm amber border **+ soft outer halo** | none (static attention) |
+
+The static perimeter is expressed as an **outer `box-shadow` ring + halo** on
+`::before` (not an inset border), so it rings the host box *outside* the content
+surface and never covers or clips anything inside. `::after` is
+`pointer-events: none` and compositor-only. Containers can retune the corner
+with `--fx-agent-radius`. Under `prefers-reduced-motion: reduce` every sweep and
+pulse is forced to `animation: none` and `::after` is hidden, but each state
+keeps a **distinct static hairline colour**, so the states stay visually
+distinguishable with no travel.
+
+`syncAgentState(host, next, prev, options)` does three jobs and returns a
+disposer that cancels any pending timer:
+
+- sets `aria-busy="true"` during `thinking` / `streaming` and **removes** it
+  otherwise (idle / updated / needs-approval);
+- plays a restrained cue on a *meaningful* transition, unless `silent` — a soft
+  `playTick()` entering `needs-approval`, a soft `playSuccess()` entering
+  `updated` (`playTick` / `playSuccess` already respect the global mute switch
+  and reduced motion);
+- dispatches a bubbling, composed `fx-agent-state-change`
+  (`{ state, previous }`) **only when the state genuinely changes**.
+
+`autoClearUpdatedMs` optionally resets the *attribute* to `idle` after the flash;
+it defaults to `0` (persistent) so an event-driven state machine stays in
+control.
+
+### The five core `agent-state` containers
+
+Each of these adds `agent-state` to its observed attributes, gets an
+`agentState` getter/setter (the name is deliberately distinct from any native
+`HTMLElement` property per house rule #5), appends `agentStateStyles`, and calls
+`syncAgentState()` from `sync()`. The first paint seeds silently
+(`prev === next`) so there is no spurious change event, and each container
+disposes its timer in `disconnectedCallback()`.
+
+| Container | Notes |
+| --- | --- |
+| `<fx-surface>` | canonical resting surface; default `agent-state="idle"` |
+| `<fx-card>` | wraps its inner `<fx-surface>`; the frame rings the whole card |
+| `<fx-stat-card>` | **also pulses a streaming-tinted hairline when `value` changes live** while in `streaming` / `updated` (the pulse element gains `data-agent`) |
+| `<fx-data-table>` | perimeter frame on the host only — **sticky headers and row-selection focus are untouched**; `--fx-agent-radius` matches the 14px surface |
+| `<fx-chart>` | perimeter frame on the host only — **SVG resizing and crosshair scrubbing are untouched**; `--fx-agent-radius` matches the 14px surface |
+
+### Interruptible spring retrofits (`SpringValue` / `Spring2D`)
+
+Four flagship continuous-interaction controls move from duration-based GSAP
+tweens to velocity-preserving physics. Each owns its springs and **destroys them
+in `disconnectedCallback()`**, so the shared rAF scheduler drains and idle CPU
+returns to zero. Under reduced motion each component still snaps instantly
+(`snap()`), and keyboard paths stay deterministic.
+
+| Control | Physics | Interruption behaviour |
+| --- | --- | --- |
+| `<fx-tabs>` | two `SpringValue` (`x`, `width`) on `SPRING_PHYSICS.tactile` (320/26) | retarget preserves velocity; a mid-flight `1 → 4 → 2` keeps momentum and reverses instead of restarting a timer. Lens `scaleX` is derived from **instantaneous pill velocity**, clamped to `≤ 1.14`, with the leading edge as transform origin. `snap()` on reduced motion; `ResizeObserver` + `document.fonts.ready` alignment preserved |
+| `<fx-pagination>` (dots) | two `SpringValue` on `SPRING_PHYSICS.snappy` (340/22) | the active pill's `x` springs and its **width stretches from real travel velocity** (the `pagination.exode` dash-stretch feel), so rapid `1 → 4 → 2` clicks are seamlessly interruptible and land on the exact dot centre |
+| `<fx-pagination>` (numbered) | two `SpringValue` on `snappy` | the highlight glide is a spring; retarget mid-flight preserves momentum |
+| `<fx-drawer>` (bottom) | one `SpringValue` on `SPRING_PHYSICS.spatial` (170/22) | tracks a trailing ~90ms `(y, timestamp)` sample window, computes **real release velocity (px/s)**. A fast downward flick (vs `flickVelocity` in px/s) **or** a drag past 35% height dismisses along the fling trajectory; an under-threshold release springs back with `setTarget(0, releaseVelocity)` (conserved) |
+| `<fx-chart>` | one `Spring2D` on `SPRING_PHYSICS.magnetic` (160/14) carrying the crosshair `(x, top-point y)` | pointer scrubbing glides with organic lag and reverses with zero jitter; the line, every per-series dot and the floating readout ride the same spring. **Keyboard `ArrowLeft`/`ArrowRight` snap** (deterministic), and reduced motion `snap()`s immediately |
+
+### Progressive native CSS scroll-driven animations
+
+Two scroll-linked sections upgrade to compositor-thread animation when the
+browser supports it, keeping the existing JS behaviour as an automatic fallback.
+
+- **`<fx-article-layout>`** — a `@supports (animation-timeline: scroll())` rule
+  adds a native progress track whose `::after` runs
+  `animation-timeline: scroll(root block)` (a `scaleX(0) → scaleX(1)` fill). On
+  connect the element probes `CSS.supports('animation-timeline: scroll()')` and
+  sets `data-scroll-timeline`; the JS-synced `<fx-progress>` stays in the DOM
+  (its `value` is still written every frame, so programmatic inspection and
+  browsers/containers without scroll-timeline support keep working) but yields
+  the visible track to the compositor. Disabled under reduced motion.
+- **`<fx-hero parallax>`** — a `@supports (animation-timeline: view())` rule
+  binds `.media` to `animation-timeline: view()` with a `translateY(0 →
+  HERO_MOTION.parallaxMax)` (`24px`) travel over `animation-range: entry 0% exit
+  100%`. When native view-timeline is active the element sets `data-view-timeline`
+  and **skips the JS passive scroll listener entirely** (`updateParallax` bails);
+  it falls back to the JS path otherwise and both are off under reduced motion.
+
+### `Organisms/Agentic & Kinetic Showcase`
+
+`src/organisms/AgenticShowcase.stories.ts` (`themeMatrix`, Light + Dark) is the
+live proof: a state toolbar switching all five core containers at once, a
+**"Simulate Agent Run"** button sequencing `thinking → streaming` (with live
+stat-card + chart updates) `→ updated` inside `fxTransition()`, and an
+interruption bench (`<fx-tabs>` + `<fx-pagination variant="dots">` +
+`<fx-chart>`) with rapid `1 → 4 → 2` bursts driving the springs.
+
+---
+
 ## Verification
 
 `scratch-tools/verify.mjs` drives the built Storybook in headless Chrome via
@@ -1308,6 +1444,28 @@ regression spot-checks on the four tier showcases.
 ```bash
 node scratch-tools/serve.mjs storybook-static 7007
 node scratch-tools/verify-6a.mjs
+```
+
+`scratch-tools/verify-6b.mjs` is the Phase 6B counterpart. Against the running
+server it asserts the 108-tag registry and 619-story / 0-duplicate-id build,
+then drives `<fx-surface>`, `<fx-card>`, `<fx-stat-card>`, `<fx-data-table>` and
+`<fx-chart>` through the full `idle → thinking → streaming → updated →
+needs-approval` cycle — checking `aria-busy="true"` on `thinking` / `streaming`
+(absent otherwise), `fx-agent-state-change` firing with `{ state, previous }`,
+distinct OKLCH ring colours per state, and (under reduced motion) `animation:
+none` with `::after` hidden while the static hairlines stay distinct. It then
+proves the retrofits: `<fx-tabs>` rapid `1 → 4 → 2` lands on tab 2 with <1.5px
+drift, `<fx-pagination variant="dots">` `1 → 4 → 2` settles on dot 2 after a
+mid-flight dash-stretch, `<fx-drawer side="bottom">` keeps `open` after an
+under-threshold drag and dismisses with `reason: "drag"` on a flick, and
+`<fx-chart>` crosshair scrubbing glides then snaps deterministically on
+keyboard and instantly under reduced motion. It closes on the scroll-driven
+checks (`@supports` validity, native-timeline opt-in, reduced-motion
+suppression) and the six regression showcases.
+
+```bash
+node scratch-tools/serve.mjs storybook-static 7007
+node scratch-tools/verify-6b.mjs
 ```
 
 ---

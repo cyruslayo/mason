@@ -2,7 +2,8 @@ import { gsap } from 'gsap';
 
 import { FxElement } from '../atoms/base';
 import { playTick } from '../tokens/audio';
-import { PAGINATION_MOTION, paginationMidWidth, prefersReducedMotion } from '../tokens/motion';
+import { PAGINATION_MOTION, prefersReducedMotion } from '../tokens/motion';
+import { SpringValue } from '../tokens/physics';
 import '../atoms/fx-icon';
 
 type PaginationVariant = 'dots' | 'numbered';
@@ -264,6 +265,11 @@ export class FxPagination extends FxElement {
   private didRender = false;
   private resizeObserver: ResizeObserver | null = null;
 
+  /* Interruptible glide: x + width ride SpringValue instances so rapid
+     multi-click jumps reverse with preserved momentum instead of restarting. */
+  private springX: SpringValue | null = null;
+  private springW: SpringValue | null = null;
+
   protected styles(): string {
     return styles;
   }
@@ -275,6 +281,19 @@ export class FxPagination extends FxElement {
   protected init(): void {
     this.pager = this.query<HTMLDivElement>('.pager');
     this.live = this.query<HTMLSpanElement>('.sr');
+
+    this.springX = new SpringValue(0, {
+      preset: 'snappy',
+      restDelta: 0.1,
+      restVelocity: 0.1,
+      onUpdate: (x, vx) => this.paintGlide(x, vx),
+    });
+    this.springW = new SpringValue(0, {
+      preset: 'snappy',
+      restDelta: 0.1,
+      restVelocity: 0.1,
+      onUpdate: () => this.paintGlideWidth(),
+    });
 
     this.pager.addEventListener('click', this.onClick);
     this.pager.addEventListener('keydown', this.onKeyDown);
@@ -514,17 +533,51 @@ export class FxPagination extends FxElement {
     return dot.offsetLeft + dot.offsetWidth / 2;
   }
 
+  /**
+   * Paint the travelling pill/highlight from the springs. `x` is the centre in
+   * owner coordinates; the element is centred with `translateX(-50%)`. Width
+   * expands with instantaneous speed (dash-stretch) so a fast jump reads as
+   * mass while still landing on the exact dot centre.
+   */
+  private paintGlide(x: number, vx: number): void {
+    const pill = this.indicator;
+    if (!pill) return;
+
+    if (this.variant === 'dots') {
+      // Width is derived live from travel velocity (the pagination.exode dash
+      // stretch), clamped to the reference maximum for a full-track jump.
+      const speed = Math.abs(vx);
+      const maxWidth = PAGINATION_MOTION.baseWidth + PAGINATION_MOTION.step * this.dots.length;
+      const width = Math.min(maxWidth, PAGINATION_MOTION.baseWidth + speed * 0.03);
+      pill.style.width = `${width.toFixed(2)}px`;
+      pill.style.transformOrigin = vx >= 0 ? 'left center' : 'right center';
+      pill.style.transform = `translateX(${x.toFixed(2)}px) translateX(-50%)`;
+    } else {
+      pill.style.transformOrigin = 'left center';
+      pill.style.transform = `translateX(${x.toFixed(2)}px)`;
+    }
+  }
+
+  private paintGlideWidth(): void {
+    const pill = this.indicator;
+    if (!pill || !this.springW) return;
+    // Dots derive width from velocity; only the numbered highlight rides width.
+    if (this.variant === 'dots') return;
+    pill.style.width = `${this.springW.value.toFixed(2)}px`;
+  }
+
   private placeDots(index: number): void {
     const pill = this.indicator;
     if (!pill) return;
 
-    gsap.killTweensOf(pill);
-    gsap.set(pill, {
-      x: this.dotCenter(index),
-      xPercent: -50,
-      width: PAGINATION_MOTION.baseWidth,
-      opacity: 1,
-    });
+    pill.style.opacity = '1';
+    pill.style.transformOrigin = 'center center';
+    this.lastRect = { x: this.dotCenter(index), width: PAGINATION_MOTION.baseWidth };
+
+    this.springX?.snap(this.lastRect.x);
+    this.springW?.snap(PAGINATION_MOTION.baseWidth);
+    pill.style.transform = `translateX(${this.lastRect.x.toFixed(2)}px) translateX(-50%) scaleX(1)`;
+    pill.style.width = `${PAGINATION_MOTION.baseWidth}px`;
   }
 
   private animateDots(page: number): void {
@@ -545,38 +598,21 @@ export class FxPagination extends FxElement {
       return;
     }
 
-    const startCenter = this.dotCenter(startIndex);
     const targetCenter = this.dotCenter(targetIndex);
-    const distance = Math.abs(targetIndex - startIndex);
-    const midCenter = (startCenter + targetCenter) / 2;
-    const midWidth = paginationMidWidth(distance);
+    pill.style.opacity = '1';
+    this.lastRect = { x: targetCenter, width: PAGINATION_MOTION.baseWidth };
 
-    gsap.killTweensOf(pill);
-    gsap.set(pill, {
-      x: startCenter,
-      xPercent: -50,
-      width: PAGINATION_MOTION.baseWidth,
-      opacity: 1,
-    });
-
-    gsap
-      .timeline({ defaults: { overwrite: 'auto' } })
-      .to(pill, {
-        x: midCenter,
-        width: midWidth,
-        duration: PAGINATION_MOTION.overshootTime,
-        ease: PAGINATION_MOTION.travelEase,
-      })
-      .to(
-        pill,
-        {
-          x: targetCenter,
-          width: PAGINATION_MOTION.baseWidth,
-          duration: PAGINATION_MOTION.duration - PAGINATION_MOTION.overshootTime,
-          ease: PAGINATION_MOTION.settleEase,
-        },
-        PAGINATION_MOTION.overshootTime,
-      );
+    // Retarget the live spring when mid-flight so a rapid 1 → 4 → 2 keeps its
+    // momentum and reverses smoothly; otherwise seed at the start centre.
+    if (this.springX && this.springW && !this.springX.isSettled) {
+      this.springX.setTarget(targetCenter);
+      this.springW.setTarget(PAGINATION_MOTION.baseWidth);
+    } else {
+      this.springX?.snap(this.dotCenter(startIndex));
+      this.springW?.snap(PAGINATION_MOTION.baseWidth);
+      this.springX?.setTarget(targetCenter);
+      this.springW?.setTarget(PAGINATION_MOTION.baseWidth);
+    }
 
     playTick();
   }
@@ -606,7 +642,11 @@ export class FxPagination extends FxElement {
 
     this.lastRect = rect;
     indicator.style.opacity = '1';
-    gsap.set(indicator, { x: rect.x, width: rect.width });
+    indicator.style.transformOrigin = 'left center';
+    this.springX?.snap(rect.x);
+    this.springW?.snap(rect.width);
+    indicator.style.transform = `translateX(${rect.x.toFixed(2)}px)`;
+    indicator.style.width = `${rect.width.toFixed(2)}px`;
   }
 
   private animateIndicator(page: number): void {
@@ -624,29 +664,26 @@ export class FxPagination extends FxElement {
     indicator.style.opacity = '1';
 
     if (prefersReducedMotion() || !previous) {
-      gsap.set(indicator, { x: rect.x, width: rect.width });
+      this.placeIndicator(page);
       return;
     }
 
-    gsap.killTweensOf(indicator);
-    gsap.fromTo(
-      indicator,
-      { x: previous.x, width: previous.width },
-      {
-        x: rect.x,
-        width: rect.width,
-        duration: PAGINATION_MOTION.duration,
-        ease: PAGINATION_MOTION.settleEase,
-        overwrite: 'auto',
-      },
-    );
+    if (this.springX && this.springW && !this.springX.isSettled) {
+      this.springX.setTarget(rect.x);
+      this.springW.setTarget(rect.width);
+    } else {
+      this.springX?.snap(previous.x);
+      this.springW?.snap(previous.width);
+      this.springX?.setTarget(rect.x);
+      this.springW?.setTarget(rect.width);
+    }
 
     playTick();
   }
 
   private relayout = (): void => {
     if (!this.didRender || !this.indicator) return;
-    if (gsap.isTweening(this.indicator)) return;
+    if (this.springX && !this.springX.isSettled) return;
 
     if (this.variant === 'dots') this.placeDots(this.currentPage() - 1);
     else this.placeIndicator(this.currentPage());
@@ -723,6 +760,10 @@ export class FxPagination extends FxElement {
 
   disconnectedCallback(): void {
     gsap.killTweensOf(this.indicator ?? []);
+    this.springX?.destroy();
+    this.springW?.destroy();
+    this.springX = null;
+    this.springW = null;
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
   }

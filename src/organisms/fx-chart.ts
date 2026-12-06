@@ -3,8 +3,16 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
-import { chartDrawVars, chartScrubVars } from '../tokens/motion';
+import { chartDrawVars } from '../tokens/motion';
 import { prefersReducedMotion } from '../tokens/motion';
+import { Spring2D } from '../tokens/physics';
+import type { Vec2 } from '../tokens/physics';
+import {
+  agentStateStyles,
+  normalizeAgentState,
+  syncAgentState,
+} from '../tokens/agent-state';
+import type { AgentState } from '../tokens/agent-state';
 import '../atoms/fx-number-flow';
 
 type ChartType = 'line' | 'area' | 'bar' | 'donut';
@@ -74,6 +82,11 @@ const styles = `
 
   :host([hidden]) { display: none; }
   :host(:focus-visible) { outline: none; }
+
+  /* Match the agent-state perimeter frame to the rounded chart surface. */
+  :host {
+    --fx-agent-radius: var(--fx-radius-lg, 14px);
+  }
 
   .root {
     display: flex;
@@ -331,6 +344,7 @@ export class FxChart extends FxElement {
       'value-prefix',
       'value-suffix',
       'interactive',
+      'agent-state',
     ];
   }
 
@@ -361,8 +375,16 @@ export class FxChart extends FxElement {
   private resizeObserver: ResizeObserver | null = null;
   private gradientId = '';
 
+  /* Magnetic crosshair: a 160/14 Spring2D carries (x, top-point y) so the
+     scrub glides with organic lag and reverses with preserved momentum. */
+  private crosshairSpring: Spring2D | null = null;
+  private scrubFrame: { dotYs: number[]; bubbleWidth: number } | null = null;
+
+  private lastAgentState: AgentState | null = null;
+  private disposeAgentState: (() => void) | null = null;
+
   protected styles(): string {
-    return styles;
+    return `${styles}${agentStateStyles}`;
   }
 
   protected content(): string {
@@ -388,10 +410,37 @@ export class FxChart extends FxElement {
     this.svg.addEventListener('pointerleave', this.onPointerLeave);
     this.svg.addEventListener('click', this.onPointerClick);
 
+    this.crosshairSpring = new Spring2D(
+      { x: 0, y: 0 },
+      {
+        preset: 'magnetic',
+        restDelta: 0.05,
+        restVelocity: 0.05,
+        onUpdate: (value) => this.paintCrosshair(value),
+      },
+    );
+
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => this.onResize());
       this.resizeObserver.observe(this.svg);
     }
+  }
+
+  public get agentState(): AgentState {
+    return normalizeAgentState(this.getAttribute('agent-state'));
+  }
+
+  public set agentState(next: AgentState) {
+    this.setAttribute('agent-state', next);
+  }
+
+  private applyAgentState(): void {
+    const next = normalizeAgentState(this.getAttribute('agent-state'));
+    if (next === this.lastAgentState) return;
+    this.disposeAgentState?.();
+    const prev = this.lastAgentState ?? next;
+    this.lastAgentState = next;
+    this.disposeAgentState = syncAgentState(this, next, prev);
   }
 
   private onResize(): void {
@@ -441,6 +490,9 @@ export class FxChart extends FxElement {
 
     this.titleEl.textContent = this.getAttribute('title') ?? '';
     this.series = parseSeries(this.getAttribute('series'));
+
+    if (!this.hasAttribute('agent-state')) this.setAttribute('agent-state', 'idle');
+    this.applyAgentState();
 
     for (const index of [...this.hiddenSeries]) {
       if (index >= this.series.length) this.hiddenSeries.delete(index);
@@ -504,6 +556,8 @@ export class FxChart extends FxElement {
     this.donutCenter = null;
     this.pointCount = 0;
     this.activeIndex = null;
+    this.scrubFrame = null;
+    this.crosshairSpring?.stop();
 
     const visible = this.activeSeries();
     if (visible.length === 0 || visible.every((entry) => entry.series.data.length === 0)) {
@@ -854,10 +908,42 @@ export class FxChart extends FxElement {
     this.readoutLabel.textContent = point?.label ?? '';
   }
 
-  private applyScrub(index: number | null): void {
+  /**
+   * Paint one frame of the magnetic crosshair from the Spring2D value.
+   * The vertical line, every per-series dot and the floating readout all ride
+   * the same springed `x`; the bubble also rides the springed `y` (top point).
+   */
+  private paintCrosshair(value: Vec2): void {
+    const frame = this.scrubFrame;
+    if (!frame) return;
+
+    if (this.crosshairLine) {
+      const x = value.x.toFixed(2);
+      this.crosshairLine.setAttribute('x1', x);
+      this.crosshairLine.setAttribute('x2', x);
+    }
+
+    frame.dotYs.forEach((cy, i) => {
+      const dot = this.dots[i];
+      if (!dot) return;
+      dot.setAttribute('cx', value.x.toFixed(2));
+      dot.setAttribute('cy', cy.toFixed(2));
+    });
+
+    if (this.bubble) {
+      const width = frame.bubbleWidth;
+      const left = Math.max(4, Math.min(value.x - width / 2, this.width - width - 4));
+      const top = Math.max(4, value.y - 48);
+      this.bubble.setAttribute('transform', `translate(${left.toFixed(2)}, ${top.toFixed(2)})`);
+    }
+  }
+
+  private applyScrub(index: number | null, instant = false): void {
     this.activeIndex = index;
 
     if (index === null) {
+      this.scrubFrame = null;
+      this.crosshairSpring?.stop();
       if (this.crosshairLine) this.crosshairLine.style.opacity = '0';
       for (const dot of this.dots) dot.style.opacity = '0';
       if (this.bubble) {
@@ -885,40 +971,43 @@ export class FxChart extends FxElement {
     }
 
     const labels = this.labels();
-    const x = this.xAt(index);
-    if (this.crosshairLine) {
-      const line = this.crosshairLine;
-      line.style.opacity = '1';
-      if (prefersReducedMotion()) {
-        line.setAttribute('x1', String(x));
-        line.setAttribute('x2', String(x));
-      } else {
-        // Soft magnetic glide between data points (160/14 spring feel).
-        gsap.to(line, {
-          attr: { x1: x, x2: x },
-          duration: chartScrubVars().duration,
-          ease: chartScrubVars().ease,
-          overwrite: 'auto',
-        });
-      }
-    }
-
     const visible = this.activeSeries();
+
     let topY = this.layout().padT;
-    visible.forEach((entry, dotIndex) => {
+    const dotYs: number[] = [];
+    visible.forEach((entry) => {
       const point = entry.series.data[index];
-      const dot = this.dots[dotIndex];
-      if (!point || !dot) return;
-      const y = this.yAt(point.value);
-      dot.setAttribute('cx', String(x));
-      dot.setAttribute('cy', String(y));
-      dot.style.opacity = '1';
-      topY = Math.min(topY, y);
+      const y = point ? this.yAt(point.value) : this.layout().padT;
+      dotYs.push(y);
+      if (point) topY = Math.min(topY, y);
     });
 
     const primary = visible[0];
     const point = primary?.series.data[index];
-    if (point) this.showBubble(x, topY, this.formatValue(point.value), labels[index] ?? '');
+    if (!point) return;
+
+    // Content is written once; the spring only moves geometry frame-to-frame.
+    const valueText = this.formatValue(point.value);
+    const category = labels[index] ?? '';
+    const width = Math.max(84, Math.max(valueText.length, category.length) * 7.2 + 18);
+
+    this.scrubFrame = { dotYs, bubbleWidth: width };
+
+    if (this.bubble) {
+      this.bubbleText.textContent = valueText;
+      this.bubbleCat.textContent = category;
+      this.bubbleBg.setAttribute('width', String(width));
+      gsap.killTweensOf(this.bubble);
+      this.bubble.style.opacity = '1';
+    }
+
+    if (this.crosshairLine) this.crosshairLine.style.opacity = '1';
+    for (const dot of this.dots) dot.style.opacity = '1';
+
+    const target: Vec2 = { x: this.xAt(index), y: topY };
+    if (instant || prefersReducedMotion()) this.crosshairSpring?.snap(target);
+    else this.crosshairSpring?.setTarget(target);
+
     this.updateHeaderReadout(index);
   }
 
@@ -1028,7 +1117,8 @@ export class FxChart extends FxElement {
       if (count === 0) return;
       const base = this.activeIndex ?? (event.key === 'ArrowRight' ? -1 : count);
       const next = Math.max(0, Math.min(count - 1, base + (event.key === 'ArrowRight' ? 1 : -1)));
-      this.applyScrub(next);
+      // Keyboard scrubbing is deterministic: snap, never glide.
+      this.applyScrub(next, true);
       this.emitHover(next);
     } else if (event.key === 'Enter' && this.activeIndex !== null) {
       event.preventDefault();
@@ -1176,6 +1266,10 @@ export class FxChart extends FxElement {
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
     if (this.bubble) gsap.killTweensOf(this.bubble);
+    this.crosshairSpring?.destroy();
+    this.crosshairSpring = null;
+    this.disposeAgentState?.();
+    this.disposeAgentState = null;
   }
 }
 

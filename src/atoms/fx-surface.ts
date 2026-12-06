@@ -1,4 +1,10 @@
 import { FxElement } from './base';
+import {
+  agentStateStyles,
+  normalizeAgentState,
+  syncAgentState,
+} from '../tokens/agent-state';
+import type { AgentState } from '../tokens/agent-state';
 
 type Elevation = '0' | '1' | '2';
 type Padding = 'none' | 'sm' | 'md' | 'lg';
@@ -96,19 +102,45 @@ export class FxSurface extends FxElement {
   static readonly delegatesFocus: boolean = false;
 
   static get observedAttributes(): string[] {
-    return ['elevation', 'padding', 'radius', 'interactive', 'bordered'];
+    return ['elevation', 'padding', 'radius', 'interactive', 'bordered', 'agent-state'];
   }
 
   protected styles(): string {
-    return styles;
+    return `${styles}${agentStateStyles}`;
   }
 
   protected content(): string {
     return content;
   }
 
+  private lastAgentState: AgentState | null = null;
+  private disposeAgentState: (() => void) | null = null;
+
   protected init(): void {
     // Normalisation happens in sync(); nothing to cache.
+  }
+
+  public get agentState(): AgentState {
+    return normalizeAgentState(this.getAttribute('agent-state'));
+  }
+
+  public set agentState(next: AgentState) {
+    this.setAttribute('agent-state', next);
+  }
+
+  private applyAgentState(): void {
+    const next = normalizeAgentState(this.getAttribute('agent-state'));
+    if (next === this.lastAgentState) return;
+    this.disposeAgentState?.();
+    // First paint seeds silently (prev === next) so no spurious change event.
+    const prev = this.lastAgentState ?? next;
+    this.lastAgentState = next;
+    this.disposeAgentState = syncAgentState(this, next, prev);
+  }
+
+  disconnectedCallback(): void {
+    this.disposeAgentState?.();
+    this.disposeAgentState = null;
   }
 
   private safeElevation(): Elevation {
@@ -145,6 +177,9 @@ export class FxSurface extends FxElement {
     if (this.getAttribute('radius') !== radius) {
       this.setAttribute('radius', radius);
     }
+
+    if (!this.hasAttribute('agent-state')) this.setAttribute('agent-state', 'idle');
+    this.applyAgentState();
   }
 }
 

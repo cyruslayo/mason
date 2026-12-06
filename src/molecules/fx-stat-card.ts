@@ -7,6 +7,12 @@ import '../atoms/fx-number-flow';
 import '../atoms/fx-badge';
 import '../atoms/fx-icon';
 import { prefersReducedMotion } from '../tokens/motion';
+import {
+  agentStateStyles,
+  normalizeAgentState,
+  syncAgentState,
+} from '../tokens/agent-state';
+import type { AgentState } from '../tokens/agent-state';
 
 type Trend = 'up' | 'down' | 'neutral';
 
@@ -39,6 +45,12 @@ const styles = `
     opacity: 0;
     pointer-events: none;
     will-change: opacity;
+  }
+
+  /* A live value landing mid agent turn glows in the streaming tint instead. */
+  .pulse[data-agent] {
+    border-color: var(--fx-agent-streaming);
+    box-shadow: 0 0 12px -3px var(--fx-agent-streaming);
   }
 
   .head {
@@ -144,7 +156,17 @@ export class FxStatCard extends FxElement {
   static readonly delegatesFocus: boolean = false;
 
   static get observedAttributes(): string[] {
-    return ['label', 'value', 'prefix', 'suffix', 'decimals', 'delta', 'trend', 'sparkline'];
+    return [
+      'label',
+      'value',
+      'prefix',
+      'suffix',
+      'decimals',
+      'delta',
+      'trend',
+      'sparkline',
+      'agent-state',
+    ];
   }
 
   private flow!: HTMLElement;
@@ -161,8 +183,11 @@ export class FxStatCard extends FxElement {
   private lastSparkline: string | null = null;
   private didInit = false;
 
+  private lastAgentState: AgentState | null = null;
+  private disposeAgentState: (() => void) | null = null;
+
   protected styles(): string {
-    return styles;
+    return `${styles}${agentStateStyles}`;
   }
 
   protected content(): string {
@@ -184,6 +209,23 @@ export class FxStatCard extends FxElement {
     const id = `fx-spark-${sparkUid}`;
     this.grad.id = id;
     this.area.setAttribute('fill', `url(#${id})`);
+  }
+
+  public get agentState(): AgentState {
+    return normalizeAgentState(this.getAttribute('agent-state'));
+  }
+
+  public set agentState(next: AgentState) {
+    this.setAttribute('agent-state', next);
+  }
+
+  private applyAgentState(): void {
+    const next = normalizeAgentState(this.getAttribute('agent-state'));
+    if (next === this.lastAgentState) return;
+    this.disposeAgentState?.();
+    const prev = this.lastAgentState ?? next;
+    this.lastAgentState = next;
+    this.disposeAgentState = syncAgentState(this, next, prev);
   }
 
   private safeTrend(): Trend {
@@ -220,7 +262,16 @@ export class FxStatCard extends FxElement {
       trend === 'up' ? 'success' : trend === 'down' ? 'danger' : 'default',
     );
 
-    if (this.didInit && value !== this.lastValue) this.pulse();
+    if (!this.hasAttribute('agent-state')) this.setAttribute('agent-state', 'idle');
+    this.applyAgentState();
+
+    if (this.didInit && value !== this.lastValue) {
+      // During an active agent turn a live value change reads as data landing;
+      // pulse the hairline whether the card is streaming or freshly updated.
+      const agentStreaming =
+        this.lastAgentState === 'streaming' || this.lastAgentState === 'updated';
+      this.pulse(agentStreaming);
+    }
     this.lastValue = value;
     this.didInit = true;
 
@@ -232,7 +283,10 @@ export class FxStatCard extends FxElement {
   }
 
   /** Hairline border pulse on a live value change. */
-  private pulse(): void {
+  private pulse(agentStreaming = false): void {
+    if (agentStreaming) this.pulseEl.dataset.agent = '';
+    else delete this.pulseEl.dataset.agent;
+
     gsap.killTweensOf(this.pulseEl);
     if (prefersReducedMotion()) {
       gsap.set(this.pulseEl, { opacity: 0 });
@@ -313,6 +367,8 @@ export class FxStatCard extends FxElement {
 
   disconnectedCallback(): void {
     gsap.killTweensOf([this.line, this.area, this.pulseEl]);
+    this.disposeAgentState?.();
+    this.disposeAgentState = null;
   }
 }
 

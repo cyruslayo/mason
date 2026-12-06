@@ -4,7 +4,14 @@ import { FxElement } from '../atoms/base';
 import { nextUid } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
 import { DRAWER_MOTION, prefersReducedMotion, spatialVars } from '../tokens/motion';
+import { SpringValue } from '../tokens/physics';
 import '../atoms/fx-close-button';
+
+/** One pointer sample in a short history buffer used to derive release velocity. */
+interface DragSample {
+  y: number;
+  t: number;
+}
 
 type DrawerSide = 'right' | 'left' | 'bottom';
 type DrawerSize = 'sm' | 'md' | 'lg';
@@ -236,6 +243,13 @@ export class FxDrawer extends FxElement {
   private dragStartTime = 0;
   private dragOffset = 0;
 
+  /* Recent (y, timestamp) samples + a spatial SpringValue so an under-threshold
+     release springs back with the real release velocity conserved, while a fast
+     flick or past-threshold drag dismisses along the fling trajectory. */
+  private dragSamples: DragSample[] = [];
+  private dragSpring: SpringValue | null = null;
+  private dragHeight = 1;
+
   protected styles(): string {
     return styles;
   }
@@ -385,6 +399,10 @@ export class FxDrawer extends FxElement {
     this.closing = true;
     this.dialog.dataset.closing = '';
 
+    // Hand control of y from the drag spring to the GSAP exit.
+    this.dragSpring?.destroy();
+    this.dragSpring = null;
+
     const finish = (): void => this.finishClose(reason);
 
     if (prefersReducedMotion()) {
@@ -474,6 +492,12 @@ export class FxDrawer extends FxElement {
     }
   };
 
+  disconnectedCallback(): void {
+    this.dragSpring?.destroy();
+    this.dragSpring = null;
+    this.dragging = false;
+  }
+
   private onPointerDown = (event: PointerEvent): void => {
     if (!this.isOpenState || this.closing || this.safeSide() !== 'bottom') return;
 
@@ -481,6 +505,8 @@ export class FxDrawer extends FxElement {
     this.dragOffset = 0;
     this.dragStartY = event.clientY;
     this.dragStartTime = performance.now();
+    this.dragHeight = this.panel.offsetHeight || 1;
+    this.dragSamples = [{ y: event.clientY, t: this.dragStartTime }];
 
     try {
       this.handle.setPointerCapture(event.pointerId);
@@ -488,44 +514,81 @@ export class FxDrawer extends FxElement {
       // Pointer already released; the move/up handlers will no-op.
     }
 
+    // A live spring owns y from here on; destroy any prior one cleanly.
+    this.dragSpring?.destroy();
+    this.dragSpring = new SpringValue(0, {
+      preset: 'spatial',
+      restDelta: 0.5,
+      restVelocity: 0.5,
+      onUpdate: (value) => {
+        if (this.panel) this.panel.style.transform = `translateY(${Math.max(0, value).toFixed(2)}px)`;
+      },
+      onRest: () => {
+        // Springing back to rest — clear the inline transform once settled.
+        if (this.panel && this.dragSpring?.target === 0) this.panel.style.transform = '';
+      },
+    });
+
     gsap.killTweensOf(this.panel);
   };
 
   private onPointerMove = (event: PointerEvent): void => {
     if (!this.dragging) return;
+    const now = performance.now();
     const offset = Math.max(0, event.clientY - this.dragStartY);
     this.dragOffset = offset;
-    gsap.set(this.panel, { y: offset });
+
+    // Keep a short trailing sample window (~90ms) for a stable release velocity.
+    this.dragSamples.push({ y: event.clientY, t: now });
+    while (this.dragSamples.length > 2 && now - this.dragSamples[0].t > 90) {
+      this.dragSamples.shift();
+    }
+
+    this.panel.style.transform = `translateY(${offset.toFixed(2)}px)`;
+  };
+
+  /** Real downward release velocity in px/s from the trailing sample window. */
+  private releaseVelocity(): number {
+    if (this.dragSamples.length < 2) return 0;
+    const first = this.dragSamples[0];
+    const last = this.dragSamples[this.dragSamples.length - 1];
+    const dt = (last.t - first.t) / 1000;
+    if (dt <= 0) return 0;
+    return Math.max(0, (last.y - first.y) / dt);
   };
 
   private onPointerUp = (): void => {
     if (!this.dragging) return;
     this.dragging = false;
 
-    const height = this.panel.offsetHeight || 1;
-    const elapsed = Math.max(1, performance.now() - this.dragStartTime);
-    const velocity = this.dragOffset / elapsed;
+    const height = this.dragHeight || this.panel.offsetHeight || 1;
+    const velocity = this.releaseVelocity();
+    // DRAWER_MOTION.flickVelocity is authored in px/ms; compare in px/s.
+    const flickPxPerSec = DRAWER_MOTION.flickVelocity * 1000;
 
     const shouldDismiss =
       this.dragOffset > height * DRAWER_MOTION.dragDismissRatio ||
-      velocity > DRAWER_MOTION.flickVelocity;
+      velocity > flickPxPerSec;
 
     if (shouldDismiss) {
+      this.dragSpring?.destroy();
+      this.dragSpring = null;
       this.requestClose('drag', true);
       return;
     }
 
-    if (prefersReducedMotion()) {
-      gsap.set(this.panel, { y: 0 });
+    if (prefersReducedMotion() || !this.dragSpring) {
+      this.dragSpring?.destroy();
+      this.dragSpring = null;
+      this.panel.style.transform = '';
       return;
     }
 
-    gsap.to(this.panel, {
-      y: 0,
-      duration: spatialVars().duration,
-      ease: 'elastic.out(1, 0.72)',
-      overwrite: 'auto',
-    });
+    // Under threshold: spring back to rest, conserving the real release velocity
+    // (still travelling in the release direction) so it decelerates and returns
+    // rather than snapping to rest.
+    this.dragSpring.snap(this.dragOffset);
+    this.dragSpring.setTarget(0, velocity);
   };
 }
 
