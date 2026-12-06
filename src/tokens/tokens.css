@@ -17,6 +17,13 @@
   --fx-danger: #e5484d;
   --fx-success: #30a46c;
 
+  /* Agent-state semantics (light). Literal defaults; OKLCH derives below. */
+  --fx-agent-thinking: rgba(94, 106, 210, 0.6);
+  --fx-agent-streaming: rgba(94, 106, 210, 0.9);
+  --fx-agent-updated: rgba(48, 164, 108, 0.9);
+  --fx-agent-approval: rgba(245, 166, 35, 0.9);
+  --fx-accent-subtle: rgba(94, 106, 210, 0.14);
+
   --fx-ring: 0 0 0 1px var(--fx-surface-elevated), 0 0 0 4px var(--fx-accent-glow);
 
   --fx-font-sans:
@@ -42,6 +49,7 @@
 
   --fx-radius-sm: 6px;
   --fx-radius-md: 10px;
+  --fx-radius-lg: 14px;
   --fx-radius-pill: 999px;
 
   --fx-sheen: linear-gradient(
@@ -74,6 +82,13 @@
   --fx-danger: #e5484d;
   --fx-success: #30a46c;
 
+  /* Agent-state semantics (dark). Literal defaults; OKLCH derives below. */
+  --fx-agent-thinking: rgba(94, 106, 210, 0.65);
+  --fx-agent-streaming: rgba(94, 106, 210, 0.95);
+  --fx-agent-updated: rgba(48, 164, 108, 0.95);
+  --fx-agent-approval: rgba(245, 166, 35, 0.95);
+  --fx-accent-subtle: rgba(94, 106, 210, 0.18);
+
   --fx-ring: 0 0 0 1px var(--fx-surface-elevated), 0 0 0 4px var(--fx-accent-glow);
 
   --fx-sheen: linear-gradient(
@@ -84,4 +99,54 @@
   --fx-press-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   --fx-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.25);
   --fx-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.45), 0 12px 32px rgba(0, 0, 0, 0.32);
+}
+
+/* ------------------------------------------------------------------ *
+ * OKLCH optical materiality (progressive).
+ *
+ * Everything below derives from the three primitive inputs — `--fx-accent`,
+ * `--fx-surface` and `--fx-ink` — through `color-mix(in oklch, …)`. Overriding
+ * a single `--fx-accent` on any page or theme panel therefore retunes every
+ * glow, ring, subtle fill, sheen and agent shimmer with perceptually uniform
+ * lightness. The literal hex / rgba defaults above stay in force for engines
+ * without `color-mix`, so this is a pure, additive enhancement.
+ * ------------------------------------------------------------------ */
+
+@supports (color: color-mix(in oklch, white, black)) {
+  :root,
+  [data-theme="light"] {
+    --fx-surface-hover: color-mix(in oklch, var(--fx-surface) 92%, var(--fx-ink));
+    --fx-accent-glow: color-mix(in oklch, var(--fx-accent) 28%, transparent);
+    --fx-accent-subtle: color-mix(in oklch, var(--fx-accent) 14%, transparent);
+    --fx-ring: 0 0 0 1px var(--fx-surface-elevated),
+      0 0 0 4px var(--fx-accent-glow);
+    --fx-sheen: linear-gradient(
+      180deg,
+      color-mix(in oklch, var(--fx-ink) 5%, transparent) 0%,
+      transparent 42%
+    );
+
+    --fx-agent-thinking: color-mix(in oklch, var(--fx-accent) 55%, var(--fx-surface));
+    --fx-agent-streaming: color-mix(in oklch, var(--fx-accent) 88%, var(--fx-ink));
+    --fx-agent-updated: color-mix(in oklch, var(--fx-success) 82%, var(--fx-ink));
+    --fx-agent-approval: color-mix(in oklch, #f5a623 82%, var(--fx-ink));
+  }
+
+  [data-theme="dark"] {
+    --fx-surface-hover: color-mix(in oklch, var(--fx-surface) 82%, var(--fx-ink));
+    --fx-accent-glow: color-mix(in oklch, var(--fx-accent) 36%, transparent);
+    --fx-accent-subtle: color-mix(in oklch, var(--fx-accent) 18%, transparent);
+    --fx-ring: 0 0 0 1px var(--fx-surface-elevated),
+      0 0 0 4px var(--fx-accent-glow);
+    --fx-sheen: linear-gradient(
+      180deg,
+      color-mix(in oklch, var(--fx-ink) 12%, transparent) 0%,
+      transparent 100%
+    );
+
+    --fx-agent-thinking: color-mix(in oklch, var(--fx-accent) 62%, var(--fx-surface));
+    --fx-agent-streaming: color-mix(in oklch, var(--fx-accent) 92%, var(--fx-ink));
+    --fx-agent-updated: color-mix(in oklch, var(--fx-success) 90%, var(--fx-ink));
+    --fx-agent-approval: color-mix(in oklch, #f5a623 90%, var(--fx-ink));
+  }
 }

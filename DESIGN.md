@@ -1145,7 +1145,8 @@ opt-out explicitly.
 5 Batch 5A + 8 Batch 5B + 4 Batch 5C = **17 registered Tier 4 section tags**,
 for a library total of **36 atoms + 37 molecules/controls + 17 organisms + 17
 sections = 107 registered custom elements**, all defined idempotently by the
-single `ELEMENTS` registry in `src/index.ts`.
+single `ELEMENTS` registry in `src/index.ts`. Phase 6A adds
+`<fx-shader-surface>` as the **108th** registered tag (see **Phase 6A** below).
 
 ### Section composition
 
@@ -1156,6 +1157,121 @@ feature grid → testimonials → pricing table → FAQ → newsletter → CTA) 
 the 5A `<fx-footer>`, then a 5C editorial stack (blog grid → article layout →
 gallery → kanban board → compact error page). Every image is an inline SVG
 data-URI, so it renders fully offline and identically in both themes.
+
+---
+
+## Phase 6A — Kinetic Core, View Transitions, OKLCH Optical Materiality & `<fx-shader-surface>`
+
+Phase 6A adds the *feel engine* beneath every surface: a physics-accurate
+spring core, a safe wrapper over the native View Transitions API, an OKLCH
+optical derivation layer for the material tokens, and one expressive GPU
+backdrop element. All of it is pure TypeScript / CSS / WebGL2 / Canvas2D with
+**zero new dependencies**, and every prior component and story is untouched
+(tags go from 107 → **108**, stories from 609 → **618**).
+
+### Interruptible spring engine (`src/tokens/physics.ts`)
+
+The snapshots that ship to A2UI (`weaver`) streaming surfaces need more than a
+one-shot tween. The question is not "how long does this take" but "what is the
+state right now, and what happens when the target moves mid-flight". This
+module answers that.
+
+`SPRING_PHYSICS` carries the physical inputs (`stiffness`/`damping`/`mass`)
+aligned one-to-one with the codified `SPRINGS` presets in `motion.ts`:
+
+| Preset | stiffness | damping | mass |
+| --- | --- | --- | --- |
+| `snappy` | 340 | 22 | 1 |
+| `tactile` | 320 | 26 | 1 |
+| `elastic` | 300 | 14 | 1 |
+| `spatial` | 170 | 22 | 1 |
+| `magnetic` | 160 | 14 | 1 |
+| `shake` | 450 | 12 | 1 |
+
+`SpringValue` (1D) and `Spring2D` (x/y) share one integration core and one
+`requestAnimationFrame` scheduler. The active set drains to empty when every
+spring settles, and the loop cancels itself, so idle CPU is **0%**. Frame
+deltas are clamped to `dt ≤ 0.032 s` and integrated with sub-stepped
+semi-implicit Euler (`h = 1/240 s`), so a backgrounded tab that returns with a
+half-second gap can never overshoot into a numerical blow-up.
+
+The headline behaviour is **velocity conservation across interruptions**.
+Calling `setTarget(next)` while in motion keeps the current `value` *and*
+`velocity` (unless `initialVelocity` is passed explicitly), so a rapid reversal
+feels physical — the spring keeps travelling the old way for a beat, decelerates,
+then turns around. `impulse(velocity)` adds a kick; `snap(value)` teleports and
+kills momentum; `stop()` halts while keeping state; `destroy()` releases it.
+Callbacks `onUpdate(value, velocity)` and `onRest(value)` respect `restDelta`
+(`0.001`) and `restVelocity` (`0.001`).
+
+Under `prefersReducedMotion()`, `setTarget()` and `impulse()` **snap
+synchronously** to the target with `velocity = 0`, firing `onUpdate` then
+`onRest` in the same tick and never starting the rAF loop. `createSpring()`
+is the typed factory overloaded for both `number` and `Vec2` initial values.
+
+### Native View Transitions helper (`src/tokens/view-transitions.ts`)
+
+`fxTransition(mutate, { types?, skip?, root? })` runs a DOM mutation inside a
+native `document.startViewTransition()` for compositor-level layout morphs. It
+resolves cleanly (and never throws) when:
+
+- `skip` is set, reduced motion is on, or the API is missing — it simply
+  `await`s `mutate()` and returns;
+- a newer transition supersedes this one mid-flight — the skipped `ready` /
+  `finished` rejections are swallowed, so rapid agentic streams never produce
+  unhandled promise rejections.
+
+It prefers the `{ update, types }` signature when present and falls back to
+`startViewTransition(mutate)` when an engine only accepts the callback form.
+`supportsViewTransitions()` probes the document; `setViewTransitionName(el,
+name | null)` sets or clears `style.viewTransitionName` cleanly (no stale
+duplicate names); `viewTransitionStyles` ships the root cross-fade and a
+`.fx-vt-morph` helper calibrated to the Precision Darkroom timing — **260 ms**,
+`cubic-bezier(0.22, 1, 0.36, 1)`, flattened under `@media
+(prefers-reduced-motion: reduce)`.
+
+### OKLCH optical materiality (`src/tokens/tokens.css`)
+
+`--fx-radius-lg: 14px` closes the Tier 2 gap, and each theme gains the semantic
+**Agent State** tokens — `--fx-agent-thinking` (luminous hairline sweep),
+`--fx-agent-streaming` (live-pulse tint), `--fx-agent-updated` (success glow),
+`--fx-agent-approval` (warm amber attention) and `--fx-accent-subtle` (soft
+active tint). The literal hex / rgba defaults stay in force as the baseline.
+
+A progressive `@supports (color: color-mix(in oklch, white, black))` block then
+*derives* `--fx-surface-hover`, `--fx-accent-glow`, `--fx-accent-subtle`,
+`--fx-ring`, `--fx-sheen` and every agent-state tint directly from
+`--fx-accent`, `--fx-surface` and `--fx-ink`. The result: overriding a single
+`--fx-accent` on any page or theme panel retunes every glow, ring, subtle fill
+and agent shimmer with perceptually uniform lightness — no per-state colour to
+maintain, and engines without `color-mix` keep the exact prior baseline.
+
+### `<fx-shader-surface>` — Tag #108
+
+An expressive Precision Darkroom GPU surface for heroes, active AI agent cards
+and atmospheric panels. Attributes: `variant` (`darkroom-grain` |
+`aurora-pulse` | `thinking-mesh` | `ambient-glow`, default `aurora-pulse`),
+`intensity` (`0`–`1`, default `0.65`), `speed` (`0.2`–`3`, default `1`),
+`paused`, `interactive` (default off — tracks the pointer on a `Spring2D` from
+`physics.ts`), and `radius` (`none` | `sm` | `md` | `lg`, default `md`). The
+default slot sits above the canvas at `position: relative; z-index: 1`.
+
+**Single-WebGL-context guarantee.** A module-level `ShaderPool` singleton holds
+**at most one** offscreen WebGL2 `<canvas>` for the entire page — never one
+context per element. Each instance owns a lightweight *display* `<canvas>`
+(sized via `ResizeObserver`, capped at `dpr ≤ 1.5`) onto which the shared
+renderer blits its fragment-shader frame, sampling `--fx-accent` and
+`--fx-surface` computed colours so Light and Dark themes tint automatically.
+`FxShaderSurface.getPoolStats()` returns the read-only diagnostic
+`{ activeInstances, visibleInstances, webglContexts, rendererMode }`.
+
+`IntersectionObserver` + `document.visibilityState` gate animation, so offscreen
+or hidden instances consume **zero** GPU / CPU frames. **Paused** or
+**reduced-motion** instances render exactly one calm static frame and schedule
+nothing. If WebGL2 context creation (or shader compilation) fails — as in
+headless / software environments — the pool falls back transparently to a
+smooth procedural Canvas2D gradient / grain renderer with zero console errors or
+warnings.
 
 ---
 
@@ -1176,6 +1292,22 @@ spot-checks on the prior showcases) is driven the same way against the
 ```bash
 node scratch-tools/serve.mjs storybook-static 7007
 node scratch-tools/verify.mjs
+```
+
+`scratch-tools/verify-6a.mjs` is the Phase 6A counterpart. Against the same
+running server it asserts the 108-tag registry, proves interruptible physics
+momentum conservation in the browser (positive velocity at a mid-flight
+reversal, sign flip to negative, clean settle, and synchronous zero-velocity
+snap under reduced motion), drives `fxTransition()` (single and rapid
+double-trigger) with zero unhandled rejections, verifies live OKLCH
+`color-mix(in oklch, …)` derivation when only `--fx-accent` changes, and renders
+the 6-instance `<fx-shader-surface>` pool to confirm every canvas has painted
+pixels while `getPoolStats().webglContexts ≤ 1`. It closes with the same
+regression spot-checks on the four tier showcases.
+
+```bash
+node scratch-tools/serve.mjs storybook-static 7007
+node scratch-tools/verify-6a.mjs
 ```
 
 ---

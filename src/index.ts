@@ -5,6 +5,24 @@ export * as audio from './tokens/audio';
 export * from './tokens/audio';
 export * from './tokens/motion';
 
+/* Phase 6A — kinetic core */
+export { SpringValue, Spring2D, createSpring, SPRING_PHYSICS } from './tokens/physics';
+export type {
+  SpringPhysics,
+  SpringPhysicsName,
+  SpringConfig,
+  SpringValueOptions,
+  Spring2DOptions,
+  Vec2,
+} from './tokens/physics';
+export {
+  fxTransition,
+  supportsViewTransitions,
+  setViewTransitionName,
+  viewTransitionStyles,
+} from './tokens/view-transitions';
+export type { FxTransitionOptions } from './tokens/view-transitions';
+
 /* Icon engine — 3-tier hybrid architecture */
 export { sanitizeSvg } from './icons/sanitize';
 export {
@@ -37,6 +55,9 @@ export { FxSurface } from './atoms/fx-surface';
 export { FxDivider } from './atoms/fx-divider';
 export { FxKbd } from './atoms/fx-kbd';
 export { FxCode } from './atoms/fx-code';
+
+/* Phase 6A — GPU backdrop surface (Tag #108) */
+export { FxShaderSurface } from './atoms/fx-shader-surface';
 
 /* Batch 2B — selection & feedback */
 export { FxBadge } from './atoms/fx-badge';
@@ -180,6 +201,8 @@ import { FxDivider } from './atoms/fx-divider';
 import { FxKbd } from './atoms/fx-kbd';
 import { FxCode } from './atoms/fx-code';
 
+import { FxShaderSurface } from './atoms/fx-shader-surface';
+
 import { FxBadge } from './atoms/fx-badge';
 import { FxCheckbox } from './atoms/fx-checkbox';
 import { FxChip } from './atoms/fx-chip';
@@ -304,6 +327,7 @@ const ELEMENTS: ReadonlyArray<readonly [string, CustomElementConstructor]> = [
   ['fx-divider', FxDivider],
   ['fx-kbd', FxKbd],
   ['fx-code', FxCode],
+  ['fx-shader-surface', FxShaderSurface],
   ['fx-badge', FxBadge],
   ['fx-checkbox', FxCheckbox],
   ['fx-chip', FxChip],
