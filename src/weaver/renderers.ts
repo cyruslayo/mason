@@ -23,6 +23,8 @@ import type {
   WebRenderedRelationship,
 } from '@cylayo/weaver-web';
 
+import type {} from './register';
+
 import {
   MASON_CORE_CATALOG_ID,
   MASON_DASHBOARD_CATALOG_ID,
@@ -74,8 +76,6 @@ const el = <K extends keyof HTMLElementTagNameMap>(
   tag: K,
 ): HTMLElementTagNameMap[K] => document.createElement(tag);
 
-/** Creates a custom `<fx-*>` element (typed as a plain HTMLElement). */
-const fx = (document: Document, tag: string): HTMLElement => document.createElement(tag);
 
 /* ------------------------------------------------------------------ *
  * Relationship helpers
@@ -272,7 +272,7 @@ const renderList = ({ document, properties, relationships }: Input): Node => {
 };
 
 const renderCard = ({ document, properties, relationships }: Input): Node => {
-  const card = fx(document, 'fx-card');
+  const card = el(document, 'fx-card');
   setAttr(card, 'elevation', oneOf(properties.elevation, ['0', '1', '2'], '1'));
   if (asBoolean(properties.interactive)) card.setAttribute('interactive', '');
   setAgentState(card, properties.agentState);
@@ -282,7 +282,7 @@ const renderCard = ({ document, properties, relationships }: Input): Node => {
 };
 
 const renderSurface = ({ document, properties, relationships }: Input): Node => {
-  const surface = fx(document, 'fx-surface');
+  const surface = el(document, 'fx-surface');
   setAttr(surface, 'elevation', oneOf(properties.elevation, ['0', '1', '2'], '1'));
   setAttr(surface, 'padding', oneOf(properties.padding, ['none', 'sm', 'md', 'lg'], 'md'));
   setAgentState(surface, properties.agentState);
@@ -292,7 +292,7 @@ const renderSurface = ({ document, properties, relationships }: Input): Node => 
 };
 
 const renderDivider = ({ document, properties }: Input): Node => {
-  const divider = fx(document, 'fx-divider');
+  const divider = el(document, 'fx-divider');
   setAttr(divider, 'orientation', oneOf(properties.orientation, ['horizontal', 'vertical'], 'horizontal'));
   return divider;
 };
@@ -326,7 +326,7 @@ const renderText = ({ document, properties }: Input): Node => {
 };
 
 const renderBadge = ({ document, properties }: Input): Node => {
-  const badge = fx(document, 'fx-badge');
+  const badge = el(document, 'fx-badge');
   setAttr(badge, 'variant', oneOf(properties.variant, ['default', 'accent', 'success', 'warning', 'danger'], 'default'));
   if (asBoolean(properties.dot)) badge.setAttribute('dot', '');
   badge.appendChild(text(document, asString(properties.text)));
@@ -334,7 +334,7 @@ const renderBadge = ({ document, properties }: Input): Node => {
 };
 
 const renderAlert = ({ document, properties, relationships }: Input): Node => {
-  const alert = fx(document, 'fx-alert');
+  const alert = el(document, 'fx-alert');
   setAttr(alert, 'variant', oneOf(properties.variant, ['info', 'success', 'warning', 'danger'], 'info'));
   setAttr(alert, 'title', asString(properties.title));
   const body = asOptionalString(properties.description);
@@ -344,7 +344,7 @@ const renderAlert = ({ document, properties, relationships }: Input): Node => {
 };
 
 const renderProgress = ({ document, properties }: Input): Node => {
-  const progress = fx(document, 'fx-progress');
+  const progress = el(document, 'fx-progress');
   progress.setAttribute('value', String(asNumber(properties.value)));
   progress.setAttribute('max', String(asNumber(properties.max, 100)));
   setAttr(progress, 'variant', oneOf(properties.variant, ['accent', 'success', 'warning', 'danger'], 'accent'));
@@ -357,14 +357,14 @@ const renderProgress = ({ document, properties }: Input): Node => {
 };
 
 const renderIcon = ({ document, properties }: Input): Node => {
-  const icon = fx(document, 'fx-icon');
+  const icon = el(document, 'fx-icon');
   setAttr(icon, 'name', asString(properties.name));
   setAttr(icon, 'size', oneOf(properties.size, ['xs', 'sm', 'md', 'lg', 'xl'], 'md'));
   return icon;
 };
 
 const renderEmptyState = ({ document, properties }: Input): Node => {
-  const empty = fx(document, 'fx-empty-state');
+  const empty = el(document, 'fx-empty-state');
   setAttr(empty, 'icon', asOptionalString(properties.icon) ?? 'sparkles');
   setAttr(empty, 'title', asString(properties.title));
   setAttr(empty, 'description', asString(properties.description));
@@ -505,7 +505,7 @@ const renderModal = ({ document, relationships, interactions }: Input): Node => 
   dialog.style.cssText =
     'border:1px solid var(--fx-border-strong, rgba(255,255,255,0.16));border-radius:var(--fx-radius-lg, 14px);background:var(--fx-surface-elevated, #121316);color:var(--fx-ink, inherit);padding:20px;max-width:min(560px, calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;';
 
-  const close = fx(document, 'fx-close-button');
+  const close = el(document, 'fx-close-button');
   close.setAttribute('label', 'Close');
   interactions.registerControl(close, 'modal-focus');
   const closeModal = (): void => {
@@ -539,7 +539,7 @@ const renderModal = ({ document, relationships, interactions }: Input): Node => 
 
 const renderTextField = ({ document, properties, interactions }: Input): Node => {
   const variant = oneOf(properties.variant, ['shortText', 'longText', 'number', 'obscured'], 'shortText');
-  const input = fx(document, 'fx-input');
+  const input = el(document, 'fx-input');
   setAttr(input, 'label', asString(properties.label));
   setAttr(input, 'placeholder', asOptionalString(properties.placeholder));
   const value = asString(properties.value);
@@ -547,10 +547,10 @@ const renderTextField = ({ document, properties, interactions }: Input): Node =>
   if (variant === 'number') input.setAttribute('type', 'number');
   if (variant === 'obscured') input.setAttribute('type', 'password');
 
-  const read = (): string => (input as HTMLElement & { value?: string }).value ?? value;
+  const read = (): string => input.value || value;
 
   if (variant === 'longText') {
-    const textarea = fx(document, 'fx-textarea');
+    const textarea = el(document, 'fx-textarea');
     setAttr(textarea, 'label', asString(properties.label));
     setAttr(textarea, 'placeholder', asOptionalString(properties.placeholder));
     if (value !== '') textarea.setAttribute('value', value);
@@ -570,7 +570,7 @@ const renderTextField = ({ document, properties, interactions }: Input): Node =>
 };
 
 const renderCheckBox = ({ document, properties, interactions }: Input): Node => {
-  const checkbox = fx(document, 'fx-checkbox');
+  const checkbox = el(document, 'fx-checkbox');
   setAttr(checkbox, 'label', asString(properties.label));
   if (asBoolean(properties.value)) checkbox.setAttribute('checked', '');
   interactions.registerControl(checkbox, 'value');
@@ -582,7 +582,7 @@ const renderCheckBox = ({ document, properties, interactions }: Input): Node => 
 };
 
 const renderSelect = ({ document, properties, interactions }: Input): Node => {
-  const dropdown = fx(document, 'fx-dropdown');
+  const dropdown = el(document, 'fx-dropdown');
   setAttr(dropdown, 'label', asString(properties.label));
   setAttr(dropdown, 'placeholder', asOptionalString(properties.placeholder));
   const options = asRecordArray(properties.options).map((option) => ({
@@ -601,7 +601,7 @@ const renderSelect = ({ document, properties, interactions }: Input): Node => {
 };
 
 const renderDatePicker = ({ document, properties, interactions }: Input): Node => {
-  const picker = fx(document, 'fx-date-picker');
+  const picker = el(document, 'fx-date-picker');
   setAttr(picker, 'label', asString(properties.label));
   setAttr(picker, 'placeholder', asOptionalString(properties.placeholder));
   const value = asString(properties.value);
@@ -615,7 +615,7 @@ const renderDatePicker = ({ document, properties, interactions }: Input): Node =
 };
 
 const renderSlider = ({ document, properties, interactions }: Input): Node => {
-  const slider = fx(document, 'fx-slider');
+  const slider = el(document, 'fx-slider');
   setAttr(slider, 'label', asString(properties.label));
   slider.setAttribute('min', String(asNumber(properties.min, 0)));
   slider.setAttribute('max', String(asNumber(properties.max, 100)));
@@ -635,7 +635,7 @@ const renderSlider = ({ document, properties, interactions }: Input): Node => {
  * ------------------------------------------------------------------ */
 
 const renderButton = ({ document, properties, relationships, interactions }: Input): Node => {
-  const button = fx(document, 'fx-button');
+  const button = el(document, 'fx-button');
   setAttr(button, 'variant', oneOf(properties.variant, ['default', 'primary', 'secondary', 'ghost'], 'default'));
   if (asBoolean(properties.disabled)) button.setAttribute('disabled', '');
   const child = relationshipChild(relationships, 'child');
@@ -652,7 +652,7 @@ const renderButton = ({ document, properties, relationships, interactions }: Inp
  * ------------------------------------------------------------------ */
 
 const renderStatCard = ({ document, properties }: Input): Node => {
-  const card = fx(document, 'fx-stat-card');
+  const card = el(document, 'fx-stat-card');
   setAttr(card, 'label', asString(properties.label));
   card.setAttribute('value', String(asNumber(properties.value)));
   setAttr(card, 'prefix', asOptionalString(properties.prefix));
@@ -673,7 +673,7 @@ const renderDataTable = ({ document, properties }: Input): Node => {
   wrapper.setAttribute('aria-label', 'Data table, scrollable');
   wrapper.style.overflowX = 'auto';
 
-  const table = fx(document, 'fx-data-table');
+  const table = el(document, 'fx-data-table');
   const columns = asRecordArray(properties.columns).map((column) => ({
     key: asString(column.key),
     label: asString(column.label),
@@ -704,7 +704,7 @@ const renderChart = ({ document, properties }: Input): Node => {
     }))
     .filter((entry) => entry.name !== '' && entry.data.length > 0);
 
-  const chart = fx(document, 'fx-chart');
+  const chart = el(document, 'fx-chart');
   chart.setAttribute('type', oneOf(properties.type, ['line', 'area', 'bar', 'donut'], 'line'));
   setAttr(chart, 'title', asString(properties.title));
   chart.setAttribute('series', JSON.stringify(series));
@@ -731,7 +731,7 @@ const renderChart = ({ document, properties }: Input): Node => {
 };
 
 const renderActivityGauge = ({ document, properties }: Input): Node => {
-  const gauge = fx(document, 'fx-activity-gauge');
+  const gauge = el(document, 'fx-activity-gauge');
   const rings = asRecordArray(properties.rings).map((ring) => ({
     id: asString(ring.id),
     label: asString(ring.label),
@@ -749,7 +749,7 @@ const renderActivityGauge = ({ document, properties }: Input): Node => {
 };
 
 const renderBentoGrid = ({ document, properties, relationships }: Input): Node => {
-  const grid = fx(document, 'fx-bento-grid');
+  const grid = el(document, 'fx-bento-grid');
   const columns = asOptionalNumber(properties.columns);
   if (columns !== undefined) grid.setAttribute('columns', String(columns));
   appendChildren(grid, relationships, 'children');
@@ -757,7 +757,7 @@ const renderBentoGrid = ({ document, properties, relationships }: Input): Node =
 };
 
 const renderStepper = ({ document, properties }: Input): Node => {
-  const stepper = fx(document, 'fx-stepper');
+  const stepper = el(document, 'fx-stepper');
   const steps = asRecordArray(properties.steps).map((step) => ({
     id: asString(step.id),
     label: asString(step.label),
@@ -772,7 +772,7 @@ const renderStepper = ({ document, properties }: Input): Node => {
 };
 
 const renderActivityFeed = ({ document, properties }: Input): Node => {
-  const feed = fx(document, 'fx-activity-feed');
+  const feed = el(document, 'fx-activity-feed');
   const items = asRecordArray(properties.items).map((item) => ({
     id: asString(item.id),
     actor: asString(item.actor),
@@ -795,7 +795,7 @@ const renderActivityFeed = ({ document, properties }: Input): Node => {
 };
 
 const renderInlineCta = ({ document, properties, interactions }: Input): Node => {
-  const cta = fx(document, 'fx-inline-cta');
+  const cta = el(document, 'fx-inline-cta');
   setAttr(cta, 'title', asString(properties.title));
   setAttr(cta, 'description', asOptionalString(properties.description));
   setAttr(cta, 'icon', asOptionalString(properties.icon));
@@ -804,7 +804,7 @@ const renderInlineCta = ({ document, properties, interactions }: Input): Node =>
 
   const actions = el(document, 'div');
   actions.setAttribute('slot', 'actions');
-  const button = fx(document, 'fx-button');
+  const button = el(document, 'fx-button');
   button.setAttribute('variant', 'primary');
   button.setAttribute('size', 'sm');
   button.textContent = 'Action';
@@ -822,7 +822,7 @@ const renderInlineCta = ({ document, properties, interactions }: Input): Node =>
  * ------------------------------------------------------------------ */
 
 const renderHero = ({ document, properties, interactions }: Input): Node => {
-  const hero = fx(document, 'fx-hero');
+  const hero = el(document, 'fx-hero');
   setAttr(hero, 'eyebrow', asOptionalString(properties.eyebrow));
   setAttr(hero, 'badge', asOptionalString(properties.badge));
   setAttr(hero, 'badge-message', asOptionalString(properties.badgeMessage));
@@ -845,7 +845,7 @@ const renderHero = ({ document, properties, interactions }: Input): Node => {
 };
 
 const renderFeatureGrid = ({ document, properties }: Input): Node => {
-  const grid = fx(document, 'fx-feature-grid');
+  const grid = el(document, 'fx-feature-grid');
   setAttr(grid, 'eyebrow', asOptionalString(properties.eyebrow));
   setAttr(grid, 'title', asOptionalString(properties.title));
   setAttr(grid, 'description', asOptionalString(properties.description));
@@ -862,7 +862,7 @@ const renderFeatureGrid = ({ document, properties }: Input): Node => {
 };
 
 const renderPricingTable = ({ document, properties, interactions }: Input): Node => {
-  const table = fx(document, 'fx-pricing-table');
+  const table = el(document, 'fx-pricing-table');
   setAttr(table, 'eyebrow', asOptionalString(properties.eyebrow));
   setAttr(table, 'title', asOptionalString(properties.title));
   setAttr(table, 'description', asOptionalString(properties.description));
@@ -890,7 +890,7 @@ const renderPricingTable = ({ document, properties, interactions }: Input): Node
 };
 
 const renderMetricsBand = ({ document, properties }: Input): Node => {
-  const band = fx(document, 'fx-metrics-band');
+  const band = el(document, 'fx-metrics-band');
   setAttr(band, 'eyebrow', asOptionalString(properties.eyebrow));
   setAttr(band, 'title', asOptionalString(properties.title));
   setAttr(band, 'variant', oneOf(properties.variant, ['band', 'cards', 'divided'], 'band'));
@@ -908,7 +908,7 @@ const renderMetricsBand = ({ document, properties }: Input): Node => {
 };
 
 const renderFaqSection = ({ document, properties }: Input): Node => {
-  const faq = fx(document, 'fx-faq-section');
+  const faq = el(document, 'fx-faq-section');
   setAttr(faq, 'eyebrow', asOptionalString(properties.eyebrow));
   setAttr(faq, 'title', asOptionalString(properties.title));
   setAttr(faq, 'description', asOptionalString(properties.description));
@@ -925,7 +925,7 @@ const renderFaqSection = ({ document, properties }: Input): Node => {
 };
 
 const renderTestimonialGrid = ({ document, properties }: Input): Node => {
-  const grid = fx(document, 'fx-testimonial-grid');
+  const grid = el(document, 'fx-testimonial-grid');
   setAttr(grid, 'eyebrow', asOptionalString(properties.eyebrow));
   setAttr(grid, 'title', asOptionalString(properties.title));
   setAttr(grid, 'description', asOptionalString(properties.description));
@@ -945,7 +945,7 @@ const renderTestimonialGrid = ({ document, properties }: Input): Node => {
 };
 
 const renderCtaSection = ({ document, properties, interactions }: Input): Node => {
-  const cta = fx(document, 'fx-cta-section');
+  const cta = el(document, 'fx-cta-section');
   setAttr(cta, 'eyebrow', asOptionalString(properties.eyebrow));
   setAttr(cta, 'title', asString(properties.title));
   setAttr(cta, 'description', asOptionalString(properties.description));
@@ -961,7 +961,7 @@ const renderCtaSection = ({ document, properties, interactions }: Input): Node =
 };
 
 const renderNewsletterBox = ({ document, properties, interactions }: Input): Node => {
-  const box = fx(document, 'fx-newsletter-box');
+  const box = el(document, 'fx-newsletter-box');
   setAttr(box, 'eyebrow', asOptionalString(properties.eyebrow));
   setAttr(box, 'title', asString(properties.title));
   setAttr(box, 'description', asOptionalString(properties.description));
@@ -977,7 +977,7 @@ const renderNewsletterBox = ({ document, properties, interactions }: Input): Nod
 };
 
 const renderGallery = ({ document, properties }: Input): Node => {
-  const gallery = fx(document, 'fx-gallery');
+  const gallery = el(document, 'fx-gallery');
   setAttr(gallery, 'layout', oneOf(properties.layout, ['masonry', 'polaroid', 'carousel'], 'masonry'));
   const columns = asOptionalNumber(properties.columns);
   if (columns !== undefined) gallery.setAttribute('columns', String(columns));

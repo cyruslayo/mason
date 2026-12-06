@@ -1,7 +1,7 @@
 {
   "name": "mason-design-system",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -10,6 +10,34 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./kinetic": {
+      "types": "./dist/entries/kinetic.d.ts",
+      "import": "./dist/kinetic/index.js"
+    },
+    "./icons": {
+      "types": "./dist/entries/icons.d.ts",
+      "import": "./dist/icons/index.js"
+    },
+    "./atoms": {
+      "types": "./dist/entries/atoms.d.ts",
+      "import": "./dist/atoms/index.js"
+    },
+    "./molecules": {
+      "types": "./dist/entries/molecules.d.ts",
+      "import": "./dist/molecules/index.js"
+    },
+    "./organisms": {
+      "types": "./dist/entries/organisms.d.ts",
+      "import": "./dist/organisms/index.js"
+    },
+    "./dashboard": {
+      "types": "./dist/entries/dashboard.d.ts",
+      "import": "./dist/dashboard/index.js"
+    },
+    "./sections": {
+      "types": "./dist/entries/sections.d.ts",
+      "import": "./dist/sections/index.js"
     },
     "./weaver": {
       "types": "./dist/weaver/index.d.ts",
@@ -25,7 +53,13 @@
   ],
   "sideEffects": [
     "*.css",
-    "./dist/index.js"
+    "./dist/index.js",
+    "./dist/icons/index.js",
+    "./dist/atoms/index.js",
+    "./dist/molecules/index.js",
+    "./dist/organisms/index.js",
+    "./dist/dashboard/index.js",
+    "./dist/sections/index.js"
   ],
   "peerDependencies": {
     "@cylayo/weaver-core": "^0.3.1",

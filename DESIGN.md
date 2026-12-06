@@ -35,6 +35,12 @@ System.
 > copied `dist/tokens.css` and `dist/icon-manifest.json`, and a full `exports`
 > map. Verified against a standalone external consumer (type-check + headless
 > Chrome). See **Installation & Packaging** below.
+>
+> **v1.1.0 (`v1.1.0`)** — Granular tree-shakeable subpath exports
+> (`./kinetic`, `./icons`, `./atoms`, `./dashboard`, `./molecules`, `./organisms`,
+> `./sections`, `./weaver`) with idempotent `defineElements()` registration,
+> decoupled Weaver pack registration (`53/108` tags), and global
+> `HTMLElementTagNameMap` augmentations for all 108 `<fx-*>` tags.
 
 ---
 
@@ -106,10 +112,45 @@ Packaging contract:
 | Tokens | `dist/tokens.css` | authored source, copied verbatim via `scripts/copy-dist-assets.mjs` |
 | Icon manifest | `dist/icon-manifest.json` | `core` / `brand` / `lucide` name arrays |
 
-`sideEffects` is `["*.css", "./dist/index.js"]` because custom-element
+`sideEffects` preserves `*.css` and the auto-registering entry bundles
+(`dist/index.js`, `dist/icons/index.js`, `dist/atoms/index.js`,
+`dist/molecules/index.js`, `dist/organisms/index.js`,
+`dist/dashboard/index.js`, `dist/sections/index.js`) because custom-element
 registration is side-effectful and must never be tree-shaken away. Build with
 `npm run build` (`build:js` → `build:types` → `build:assets`); `dist/` is
 gitignored.
+
+#### Granular Subpath Exports & Bundle Budgets
+
+Single-purpose apps can import focused entry points instead of the full
+108-component bundle. Every component subpath transitively registers the exact
+`<fx-*>` tags composed in its Shadow DOM via `defineElements()` (`src/registry.ts`):
+
+| Subpath | Entry File | Registered Tags | Reachable Chunks | Total Raw (kB) | Total Gzipped (kB) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `mason-design-system` | `dist/index.js` | 108 | 37 | 966.88 | 256.37 |
+| `mason-design-system/kinetic` | `dist/kinetic/index.js` | 0 | 3 | 37.98 | 13.29 |
+| `mason-design-system/icons` | `dist/icons/index.js` | 1 | 4 | 44.80 | 16.07 |
+| `mason-design-system/atoms` | `dist/atoms/index.js` | 37 | 20 | 250.05 | 77.64 |
+| `mason-design-system/dashboard` | `dist/dashboard/index.js` | 40 | 20 | 391.87 | 109.90 |
+| `mason-design-system/molecules` | `dist/molecules/index.js` | 51 | 20 | 453.31 | 125.72 |
+| `mason-design-system/organisms` | `dist/organisms/index.js` | 42 | 17 | 389.07 | 104.06 |
+| `mason-design-system/sections` | `dist/sections/index.js` | 47 | 17 | 367.89 | 96.69 |
+| `mason-design-system/weaver` | `dist/weaver/index.js` | 53 | 23 | 490.17 | 135.23 |
+
+#### TypeScript `HTMLElementTagNameMap`
+
+Importing any component entry (or the root `mason-design-system` package)
+augments global `HTMLElementTagNameMap`, giving `document.createElement('fx-*')`
+and `document.querySelector('fx-*')` full class typing with zero casts:
+
+```ts
+import 'mason-design-system/dashboard';
+import type { FxChart, FxDataTable } from 'mason-design-system/dashboard';
+
+const chart: FxChart = document.createElement('fx-chart');
+const table: FxDataTable | null = document.querySelector('fx-data-table');
+```
 
 ---
 

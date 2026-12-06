@@ -38,6 +38,13 @@ export {
   MASON_PROMPT_EXAMPLES,
 } from './examples';
 
+export {
+  registerMasonCorePack,
+  registerMasonDashboardPack,
+  registerMasonEditorialPack,
+  registerMasonWeaverElements,
+} from './register';
+
 export { createMasonWebRuntime } from './runtime';
 export type {
   MasonWebRuntime,

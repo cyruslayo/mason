@@ -27,23 +27,27 @@ import {
   type WebSurfaceThemeAdapter,
 } from '@cylayo/weaver-web';
 
-import { registerAll } from '../index';
 import { fxTransition } from '../tokens/view-transitions';
 
 import {
-  MASON_CATALOGS,
-  MASON_CATALOG_IDS,
+  MASON_CORE_CATALOG_ID,
+  MASON_DASHBOARD_CATALOG_ID,
+  MASON_EDITORIAL_CATALOG_ID,
   masonCoreCatalog,
   masonDashboardCatalog,
   masonEditorialCatalog,
 } from './catalogs';
 import { createMasonIconResolver } from './icons';
 import { MASON_PROMPT_EXAMPLES } from './examples';
-import { createAllMasonRenderers } from './renderers';
+import { registerMasonWeaverElements, type MasonPackName } from './register';
+import {
+  createMasonCoreRenderers,
+  createMasonDashboardRenderers,
+  createMasonEditorialRenderers,
+} from './renderers';
 import { createMasonThemeAdapter } from './theme';
 
-/** The three Mason catalog packs keyed by a short name. */
-export type MasonPackName = 'core' | 'dashboard' | 'editorial';
+export type { MasonPackName };
 
 const PACK_TO_CATALOG: Readonly<Record<MasonPackName, CatalogRegistration>> = {
   core: masonCoreCatalog,
@@ -68,6 +72,8 @@ export interface MasonWebRuntimeOptions {
   observer?: WeaverRuntimeObserver;
   /** Adds extra renderer registrations to the registry. */
   extraRenderers?: readonly RendererRegistration[];
+  /** Restricts registration and catalogs to a subset of Mason packs (defaults to all 3). */
+  packs?: ReadonlyArray<MasonPackName>;
 }
 
 export interface MasonMountOptions {
@@ -105,12 +111,29 @@ export interface MasonWebRuntime {
   ): ReturnType<typeof generateA2UIV091Prompt>;
 }
 
+const DEFAULT_PACKS: readonly MasonPackName[] = ['core', 'dashboard', 'editorial'];
+
+const PACK_TO_CATALOG_ID: Readonly<Record<MasonPackName, string>> = {
+  core: MASON_CORE_CATALOG_ID,
+  dashboard: MASON_DASHBOARD_CATALOG_ID,
+  editorial: MASON_EDITORIAL_CATALOG_ID,
+};
+
+const PACK_TO_RENDERERS: Readonly<Record<MasonPackName, () => RendererRegistration[]>> = {
+  core: createMasonCoreRenderers,
+  dashboard: createMasonDashboardRenderers,
+  editorial: createMasonEditorialRenderers,
+};
+
 const buildRuntime = (options: MasonWebRuntimeOptions): MasonWebRuntime => {
-  // Guarantee every <fx-*> element exists regardless of bundler tree-shaking.
-  registerAll();
+  const activePacks = options.packs ?? DEFAULT_PACKS;
+  // Guarantee every <fx-*> element needed by active packs exists regardless of bundler tree-shaking.
+  registerMasonWeaverElements(activePacks);
 
   const basic = createBasicCatalogV091Registration();
-  const catalogs: readonly CatalogRegistration[] = [basic, ...MASON_CATALOGS];
+  const packCatalogs = activePacks.map((pack) => PACK_TO_CATALOG[pack]);
+  const packCatalogIds = activePacks.map((pack) => PACK_TO_CATALOG_ID[pack]);
+  const catalogs: readonly CatalogRegistration[] = [basic, ...packCatalogs];
 
   const created = createWeaverRuntime({
     catalogs,
@@ -127,14 +150,14 @@ const buildRuntime = (options: MasonWebRuntimeOptions): MasonWebRuntime => {
       catalogId: basic.catalogId,
       iconResolver: createMasonIconResolver(),
     }),
-    ...createAllMasonRenderers(),
+    ...activePacks.flatMap((pack) => PACK_TO_RENDERERS[pack]()),
     ...(options.extraRenderers ?? []),
   ]);
 
   const surfaceRenderer = new WebSurfaceRenderer({
     runtime,
     renderers,
-    themeAdapter: options.themeAdapter ?? createMasonThemeAdapter({ catalogIds: MASON_CATALOG_IDS }),
+    themeAdapter: options.themeAdapter ?? createMasonThemeAdapter({ catalogIds: packCatalogIds }),
     ...(options.onServerEvent === undefined ? {} : { onServerEvent: options.onServerEvent }),
   });
 

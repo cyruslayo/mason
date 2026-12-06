@@ -16,6 +16,13 @@ export default defineConfig({
     lib: {
       entry: {
         index: 'src/index.ts',
+        'kinetic/index': 'src/entries/kinetic.ts',
+        'icons/index': 'src/entries/icons.ts',
+        'atoms/index': 'src/entries/atoms.ts',
+        'molecules/index': 'src/entries/molecules.ts',
+        'organisms/index': 'src/entries/organisms.ts',
+        'dashboard/index': 'src/entries/dashboard.ts',
+        'sections/index': 'src/entries/sections.ts',
         'weaver/index': 'src/weaver/index.ts',
       },
       formats: ['es'],
@@ -28,6 +35,7 @@ export default defineConfig({
     rollupOptions: {
       external: [/^gsap(\/.*)?$/, '@cylayo/weaver-core', '@cylayo/weaver-web'],
       output: {
+        chunkFileNames: 'chunks/[name]-[hash].js',
         // Vite's lib default keeps whitespace (`codegen: false`). Ship fully
         // minified output: tag names are string literals and no component reads
         // `.name` / `constructor.name`, so mangling is safe.
