@@ -1,0 +1,39 @@
+import path from 'node:path';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  root: path.resolve(__dirname),
+  resolve: {
+    alias: {
+      'mason/tokens.css': path.resolve(__dirname, '../../src/tokens/tokens.css'),
+      'mason/weaver': path.resolve(__dirname, '../../src/weaver/index.ts'),
+      'mason/kinetic': path.resolve(__dirname, '../../src/entries/kinetic.ts'),
+      mason: path.resolve(__dirname, '../../src/index.ts'),
+    },
+  },
+  server: {
+    host: '127.0.0.1',
+    port: 6121,
+    strictPort: true,
+    fs: {
+      allow: [path.resolve(__dirname, '../..')],
+    },
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:6120',
+        changeOrigin: true,
+      },
+    },
+  },
+  preview: {
+    host: '127.0.0.1',
+    port: 6121,
+    strictPort: true,
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:6120',
+        changeOrigin: true,
+      },
+    },
+  },
+});

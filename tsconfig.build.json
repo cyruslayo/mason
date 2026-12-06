@@ -13,6 +13,7 @@
     "**/*.stories.ts",
     "**/*.test.ts",
     "src/story-utils.ts",
-    ".storybook/**"
+    ".storybook/**",
+    "examples/**"
   ]
 }

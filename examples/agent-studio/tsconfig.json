@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "mason": ["../../src/index.ts"],
+      "mason/weaver": ["../../src/weaver/index.ts"],
+      "mason/kinetic": ["../../src/entries/kinetic.ts"]
+    }
+  },
+  "include": ["src"]
+}

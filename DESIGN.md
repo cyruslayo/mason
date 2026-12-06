@@ -1711,3 +1711,18 @@ Reference `.exode` JSON files live in `references/sprint-1/`,
 `references/molecules-3a|3b|3c/` (each with a `MOTION-NOTES.md`). Do not edit
 them; they are the canonical motion source. `Toast.exode` is a ZIP archive —
 expand it to read `document.json`.
+
+---
+
+## Mason Agent Studio (`examples/agent-studio/`)
+
+`examples/agent-studio/` is a standalone, zero-dependency reference application
+connecting `mason/weaver` (`v1.1.0`) and `@cylayo/weaver-web` (`0.3.1`) HTTP/SSE
+transport (`createBrowserA2UIHttpSseTransport` + `createA2UITransportSession`)
+to a pure-Node (`>= 20`) streaming backend (`server/server.mjs` on port `6120`,
+Vite studio UI on port `6121` with `/api` proxied same-origin). It supports both
+Zero-Key Mock Streaming (`server/mock-agent.mjs`) and Live LLM Streaming
+(`server/llm-provider.mjs` for OpenAI/compatible, Gemini, and Anthropic with
+server-side `WeaverRuntime` validation and 1-shot `describeWeaverError()`
+self-repair), while `tsconfig.build.json` excludes `examples/**` so `dist/`
+and Storybook output remain isolated.

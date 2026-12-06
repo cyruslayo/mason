@@ -82,7 +82,9 @@
     "build:assets": "node scripts/copy-dist-assets.mjs",
     "build": "npm run build:js && npm run build:types && npm run build:assets",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "studio:server": "node examples/agent-studio/server/server.mjs",
+    "studio:dev": "vite --config examples/agent-studio/vite.config.ts"
   },
   "devDependencies": {
     "@cylayo/weaver-core": "^0.3.1",
