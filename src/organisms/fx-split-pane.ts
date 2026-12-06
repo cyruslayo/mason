@@ -4,7 +4,7 @@ import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
 import { prefersReducedMotion } from '../tokens/motion';
-import { SPLIT_PANE_MOTION, splitPaneGripVars } from '../tokens/motion-4c';
+import { SPLIT_PANE_MOTION, splitPaneGripVars } from '../tokens/motion';
 
 type Orientation = 'horizontal' | 'vertical';
 

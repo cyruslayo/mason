@@ -1,6 +1,6 @@
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
-import { BENTO_MOTION } from '../tokens/motion-4b';
+import { BENTO_MOTION } from '../tokens/motion';
 import { prefersReducedMotion } from '../tokens/motion';
 import './fx-bento-tile';
 

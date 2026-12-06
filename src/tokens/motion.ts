@@ -1080,3 +1080,317 @@ export const contextMenuOpenVars = (): MotionVars =>
 
 export const contextMenuCloseVars = (): MotionVars =>
   flat(CONTEXT_MENU_MOTION.closeDuration, CONTEXT_MENU_MOTION.closeEase);
+
+/* ================================================================== *
+ * Phase 4 — Batch 4A (App Chrome & Navigation)
+ *
+ * Folded in from the temporary `motion-4a.ts` sidecar during the Phase 4
+ * post-merge integration pass. Batch 4A ships no `.exode` references, so
+ * every constant here is an additive, read-only derivation from the codified
+ * Motion DNA above: `SPATIAL_SPRING` (170/22) for large layout surfaces,
+ * `SPRINGS.tactile` (320/26) for the gliding row / chevron travel, and
+ * `DURATIONS` / `EASES` for the crisp overlay exits. No preset is renamed or
+ * re-valued. Reuses the shared `flat()` helper above.
+ * ================================================================== */
+
+/** `<fx-command-palette>` — ⌘K launcher panel. */
+export const COMMAND_PALETTE_MOTION = {
+  /** 170/22 — the shared large-surface spring. */
+  spring: SPATIAL_SPRING,
+  /** Panel starts a whisper below full size (0.96 → 1). */
+  scaleFrom: 0.96,
+  /** Panel lifts 12 px into place. */
+  yFrom: 12,
+  /** Calm 0.46 s reveal (`SPATIAL_SPRING.duration`). */
+  enterDuration: SPATIAL_SPRING.duration,
+  enterEase: SPATIAL_SPRING.ease,
+  /** Dismissal is deliberately faster than entry. */
+  exitDuration: 0.18,
+  exitEase: 'power2.in',
+  /** 320/26 — the gliding active-row indicator. */
+  rowSpring: SPRINGS.tactile,
+  /** Backdrop blur target, shared with the dialog grammar (px). */
+  backdropBlur: DIALOG_MOTION.backdropBlur,
+  source: 'derived from SPATIAL_SPRING + SPRINGS.tactile',
+} as const;
+
+/** GSAP vars for the command-palette panel reveal. */
+export const commandPaletteEnterVars = (): MotionVars =>
+  flat(COMMAND_PALETTE_MOTION.enterDuration, COMMAND_PALETTE_MOTION.enterEase);
+
+/** GSAP vars for the command-palette panel dismissal. */
+export const commandPaletteExitVars = (): MotionVars =>
+  flat(COMMAND_PALETTE_MOTION.exitDuration, COMMAND_PALETTE_MOTION.exitEase);
+
+/** GSAP vars for the active-row indicator glide. */
+export const commandPaletteRowVars = (): MotionVars =>
+  flat(
+    COMMAND_PALETTE_MOTION.rowSpring.duration,
+    COMMAND_PALETTE_MOTION.rowSpring.ease,
+  );
+
+/** `<fx-navbar>` — scroll intensifies the darkroom backdrop blur. */
+export const NAVBAR_MOTION = {
+  /** Resting and scrolled backdrop blur (px). */
+  blurRest: 10,
+  blurScrolled: 18,
+  /** Scroll offset at which the bar reads as "scrolled" (px). */
+  scrollThreshold: 8,
+  /** Chromatic crossfade duration — the button hover-out cadence. */
+  transitionDuration: DURATIONS.fast,
+  transitionEase: 'power2.out',
+  /** Mobile below this width unless `mobile-breakpoint` overrides (px). */
+  defaultBreakpoint: 768,
+  source: 'derived from DURATIONS.fast',
+} as const;
+
+/** `<fx-sidebar>` — the collapsible navigation rail. */
+export const SIDEBAR_MOTION = {
+  /** 170/22 — the shared large-surface spring. */
+  spring: SPATIAL_SPRING,
+  duration: SPATIAL_SPRING.duration,
+  ease: SPATIAL_SPRING.ease,
+  /** CSS-side spring curve approximating `power4.out` for the width travel. */
+  cssEase: 'cubic-bezier(0.16, 1, 0.3, 1)',
+  /** 320/26 — the chevron rotation spring. */
+  chevronSpring: SPRINGS.tactile,
+  /** Label / badge crossfade when the rail collapses. */
+  labelFade: DURATIONS.fast,
+  labelFadeEase: EASES.inOut,
+  /** Tooltip reveal delay in collapsed mode (ms). */
+  tooltipDelay: 120,
+  source: 'derived from SPATIAL_SPRING + SPRINGS.tactile',
+} as const;
+
+/** GSAP vars for a nested-group chevron rotation. */
+export const sidebarChevronVars = (): MotionVars =>
+  flat(
+    SIDEBAR_MOTION.chevronSpring.duration,
+    SIDEBAR_MOTION.chevronSpring.ease,
+  );
+
+/** `<fx-page-header>` — calm colour crossfade on density / border change. */
+export const PAGE_HEADER_MOTION = {
+  transitionDuration: DURATIONS.fast,
+  transitionEase: 'power2.out',
+  source: 'derived from DURATIONS.fast',
+} as const;
+
+/** `<fx-section-header>` — calm colour crossfade on density / border change. */
+export const SECTION_HEADER_MOTION = {
+  transitionDuration: DURATIONS.fast,
+  transitionEase: 'power2.out',
+  source: 'derived from DURATIONS.fast',
+} as const;
+
+/* ================================================================== *
+ * Phase 4 — Batch 4B (Data & Dashboard Powerhouses)
+ *
+ * Folded in from the temporary `motion-4b.ts` sidecar. Every preset is an
+ * additive, read-only derivation from `SPRINGS.snappy`, `SPRINGS.tactile`,
+ * `SPATIAL_SPRING`, `EASES` and `MOTION`. Nothing in Tier 0 is renamed or
+ * re-valued. Reuses the shared `flat()` / `fromSpring()` helpers above.
+ * ================================================================== */
+
+/** `<fx-chart>` — magnetic scrubbing crosshair. */
+export const CHART_MOTION = {
+  /** Magnetic pointer spring input: stiffness 160 / damping 14. */
+  crosshair: { stiffness: 160, damping: 14, mass: 1, duration: 0.34, ease: 'power3.out' },
+  /** Scrubbing glide is short and linear-ish so the crosshair snaps cleanly. */
+  scrubDuration: 0.18,
+  scrubEase: 'power3.out',
+  /** Path / area draw-in on mount. */
+  drawDuration: 0.9,
+  drawEase: EASES.outQuart,
+  /** Per-bar draw stagger (s). */
+  barStagger: 0.018,
+  /** Donut segment draw stagger (s). */
+  segmentStagger: 0.05,
+  /** Floating readout dot halo radius (px). */
+  haloRadius: 16,
+  source: 'references/sprint-1/javascript-magnetic-button.exode (160/14)',
+} as const;
+
+/** GSAP vars for the chart path / area draw-in. */
+export const chartDrawVars = (): MotionVars =>
+  flat(CHART_MOTION.drawDuration, CHART_MOTION.drawEase);
+
+/** GSAP vars for the crosshair scrub glide. */
+export const chartScrubVars = (): MotionVars =>
+  flat(CHART_MOTION.scrubDuration, CHART_MOTION.scrubEase);
+
+/** `<fx-activity-gauge>` — concentric ring sweep. */
+export const GAUGE_MOTION = {
+  sweepSpring: SPATIAL_SPRING,
+  sweepDuration: SPATIAL_SPRING.duration,
+  sweepEase: EASES.outQuart,
+  /** Ring radius step between concentric rings (px). */
+  ringGap: 6,
+  /** Dimmed sibling opacity while one ring is highlighted. */
+  dimOpacity: 0.24,
+  /** Border transition for the highlighted legend row. */
+  highlightDuration: 0.16,
+  source: 'motion.ts · SPATIAL_SPRING (170/22) + EASES.outQuart',
+} as const;
+
+/** GSAP vars for the concentric ring sweep. */
+export const gaugeSweepVars = (): MotionVars =>
+  flat(GAUGE_MOTION.sweepDuration, GAUGE_MOTION.sweepEase);
+
+/** `<fx-data-table>` — sort / row / selection feedback. */
+export const DATA_TABLE_MOTION = {
+  sortSpring: SPRINGS.tactile,
+  checkboxSpring: SPRINGS.snappy,
+  /** Frosted row highlight flash on select (s). */
+  rowFlash: 0.24,
+  source: 'motion.ts · SPRINGS.tactile + SPRINGS.snappy',
+} as const;
+
+/** GSAP vars for a column sort indicator. */
+export const dataTableSortVars = (): MotionVars => fromSpring(DATA_TABLE_MOTION.sortSpring);
+
+/** `<fx-filter-bar>` — active filter chip pop. */
+export const FILTER_BAR_MOTION = {
+  chipSpring: SPRINGS.snappy,
+  chipPopFrom: 0.9,
+  source: 'motion.ts · SPRINGS.snappy',
+} as const;
+
+/** GSAP vars for the active filter chip pop. */
+export const filterChipVars = (): MotionVars => fromSpring(FILTER_BAR_MOTION.chipSpring);
+
+/** `<fx-bento-grid>` / `<fx-bento-tile>` — proximity spotlight + hover lift. */
+export const BENTO_MOTION = {
+  /** Interactive tile micro-lift (px). */
+  lift: -2,
+  liftSpring: SPRINGS.snappy,
+  /** Radius of the cursor-proximity glow (px). */
+  spotlightRadius: 220,
+  /** Peak opacity of the hairline rim glow. */
+  spotlightOpacity: 0.55,
+  /** Hover scale lift for interactive tiles. */
+  hoverScale: MOTION.hoverScale,
+  source: 'motion.ts · SPRINGS.snappy + MOTION.hoverScale',
+} as const;
+
+/** GSAP vars for the interactive tile lift. */
+export const bentoLiftVars = (): MotionVars => fromSpring(BENTO_MOTION.liftSpring);
+
+/* ================================================================== *
+ * Phase 4 — Batch 4C (Workflows, Feeds & AI Chat)
+ *
+ * Folded in from the temporary `motion-4c.ts` sidecar. Every preset is an
+ * additive, read-only derivation from `SPRINGS.snappy`, `SPRINGS.tactile`,
+ * `SPATIAL_SPRING`, `ALERT_MOTION`, `DURATIONS` and `EASES`. No Tier 0
+ * preset is renamed or re-valued.
+ * ================================================================== */
+
+/** `<fx-stepper>` — multi-step workflow indicator. */
+export const STEPPER_MOTION = {
+  /** 320/26 — connector line travel shares the tactile thumb spring. */
+  connectorSpring: SPRINGS.tactile,
+  /** 340/22 — completed checkmark pop shares the button press spring. */
+  checkSpring: SPRINGS.snappy,
+  /** Checkmark starts compressed at 0.4 then overshoots to 1. */
+  checkScaleFrom: 0.4,
+  /** Marker hover lift (MOTION.hoverScale). */
+  markerHoverScale: MOTION.hoverScale,
+  /** Subtle harmonic error shake — half the field shake distance. */
+  errorShakeDistance: MOTION.shakeDistance * 0.5,
+  source: 'motion.ts · SPRINGS.tactile + SPRINGS.snappy',
+} as const;
+
+/** GSAP vars for a connector fill (scaleX / scaleY) reaching its target. */
+export const stepperConnectorVars = (): MotionVars =>
+  flat(STEPPER_MOTION.connectorSpring.duration, STEPPER_MOTION.connectorSpring.ease);
+
+/** GSAP vars for the completed checkmark pop. */
+export const stepperCheckVars = (): MotionVars =>
+  flat(STEPPER_MOTION.checkSpring.duration, STEPPER_MOTION.checkSpring.ease);
+
+/** `<fx-activity-feed>` — connected vertical timeline. */
+export const ACTIVITY_FEED_MOTION = {
+  /** Per-item entry stagger (s). */
+  stagger: 0.035,
+  /** Entry travel from 8px below to 0. */
+  travel: 8,
+  /** Whole entry beat (s) driven by easeOutQuart. */
+  duration: 0.4,
+  ease: EASES.outQuart,
+  source: 'motion.ts · EASES.outQuart (staggered timeline entry)',
+} as const;
+
+export interface ActivityEntryVars extends MotionVars {
+  readonly stagger: number;
+  readonly travel: number;
+}
+
+/** GSAP vars for the staggered feed entry (instant under reduced motion). */
+export const activityEntryVars = (): ActivityEntryVars =>
+  prefersReducedMotion()
+    ? { duration: 0.001, ease: 'none', stagger: 0, travel: 0 }
+    : {
+        duration: ACTIVITY_FEED_MOTION.duration,
+        ease: ACTIVITY_FEED_MOTION.ease,
+        stagger: ACTIVITY_FEED_MOTION.stagger,
+        travel: ACTIVITY_FEED_MOTION.travel,
+      };
+
+/** `<fx-chat-thread>` / `<fx-message-bubble>` — messaging workspace. */
+export const CHAT_MOTION = {
+  /** 340/22 — the spring-popped "Jump to latest" pill. */
+  jumpSpring: SPRINGS.snappy,
+  /** Pill rises from 8px below. */
+  jumpTravel: 8,
+  /** New message entry (s) on the outQuart settle. */
+  messageDuration: 0.28,
+  messageTravel: 8,
+  messageEase: EASES.outQuart,
+  /** Streaming caret blink cycle (s). */
+  caretDuration: 1,
+  source: 'motion.ts · SPRINGS.snappy + EASES.outQuart',
+} as const;
+
+/** GSAP vars for the "Jump to latest" pill pop. */
+export const chatJumpVars = (): MotionVars =>
+  flat(CHAT_MOTION.jumpSpring.duration, CHAT_MOTION.jumpSpring.ease);
+
+/** GSAP vars for a new message entry. */
+export const chatMessageVars = (): MotionVars =>
+  flat(CHAT_MOTION.messageDuration, CHAT_MOTION.messageEase);
+
+/** `<fx-inline-cta>` — compact settings / upgrade callout. */
+export const INLINE_CTA_MOTION = {
+  /** Reuses the alert collapse cadence (0.22s, power2.in). */
+  exitDuration: ALERT_MOTION.exitDuration,
+  exitEase: ALERT_MOTION.exitEase,
+  /** Calm reveal on the spatial tier. */
+  enterDuration: SPATIAL_SPRING.duration,
+  enterEase: SPATIAL_SPRING.ease,
+  source: 'motion.ts · ALERT_MOTION + SPATIAL_SPRING',
+} as const;
+
+/** Collapse duration; 0 under reduced motion so state changes instantly. */
+export const inlineCtaExitSeconds = (): number =>
+  prefersReducedMotion() ? 0 : INLINE_CTA_MOTION.exitDuration;
+
+/** `<fx-split-pane>` — draggable two-panel splitter. */
+export const SPLIT_PANE_MOTION = {
+  /** 340/22 — grip hover / drag scale. */
+  gripSpring: SPRINGS.snappy,
+  /** Pill grip hover scale (button hover grammar). */
+  hoverScale: MOTION.hoverScale,
+  /** Grip press squash along the travel axis only. */
+  dragScale: MOTION.sliderDragScale,
+  /** Accent hairline glow crossfade. */
+  glowDuration: DURATIONS.fast,
+  /** Keyboard nudge step (percent). */
+  step: 2,
+  /** Shift + arrow nudge step (percent). */
+  shiftStep: 10,
+  source: 'motion.ts · SPRINGS.snappy + MOTION.hoverScale',
+} as const;
+
+/** GSAP vars for the divider grip hover / drag scale. */
+export const splitPaneGripVars = (): MotionVars =>
+  flat(SPLIT_PANE_MOTION.gripSpring.duration, SPLIT_PANE_MOTION.gripSpring.ease);

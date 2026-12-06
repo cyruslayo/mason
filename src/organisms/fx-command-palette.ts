@@ -9,7 +9,7 @@ import {
   commandPaletteEnterVars,
   commandPaletteExitVars,
   commandPaletteRowVars,
-} from '../tokens/motion-4a';
+} from '../tokens/motion';
 import '../atoms/fx-icon';
 import '../atoms/fx-kbd';
 

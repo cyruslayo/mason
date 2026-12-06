@@ -2,7 +2,7 @@ import { gsap } from 'gsap';
 
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
-import { inlineCtaExitSeconds } from '../tokens/motion-4c';
+import { inlineCtaExitSeconds } from '../tokens/motion';
 import '../atoms/fx-surface';
 import '../molecules/fx-featured-icon';
 import '../atoms/fx-close-button';

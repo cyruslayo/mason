@@ -2,7 +2,7 @@ import { gsap } from 'gsap';
 
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
-import { GAUGE_MOTION, gaugeSweepVars } from '../tokens/motion-4b';
+import { GAUGE_MOTION, gaugeSweepVars } from '../tokens/motion';
 import { prefersReducedMotion } from '../tokens/motion';
 import '../atoms/fx-icon';
 import '../atoms/fx-number-flow';

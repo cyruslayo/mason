@@ -2,7 +2,7 @@ import { gsap } from 'gsap';
 
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
-import { bentoLiftVars } from '../tokens/motion-4b';
+import { bentoLiftVars } from '../tokens/motion';
 import { prefersReducedMotion } from '../tokens/motion';
 
 type ColSpan = '1' | '2' | '3';

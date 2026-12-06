@@ -8,7 +8,7 @@ import {
   STEPPER_MOTION,
   stepperCheckVars,
   stepperConnectorVars,
-} from '../tokens/motion-4c';
+} from '../tokens/motion';
 import '../atoms/fx-icon';
 
 type Orientation = 'horizontal' | 'vertical';

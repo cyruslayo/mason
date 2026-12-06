@@ -3,7 +3,7 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { playTick } from '../tokens/audio';
 import { prefersReducedMotion } from '../tokens/motion';
-import { chatJumpVars } from '../tokens/motion-4c';
+import { chatJumpVars } from '../tokens/motion';
 import './fx-message-bubble';
 import '../atoms/fx-icon';
 import '../atoms/fx-icon-button';

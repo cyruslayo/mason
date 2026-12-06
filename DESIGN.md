@@ -157,7 +157,7 @@ explicitly.
 
 ### Engineering house rules (proven across Phase 3)
 
-These four rules were each discovered by a real defect in the Phase 3 controls
+These five rules were each discovered by a real defect in the Phase 3 controls
 and are now non-negotiable conventions for every component:
 
 1. **Scope Popover `display` to `:popover-open`.** Never put a bare `display`
@@ -185,6 +185,18 @@ and are now non-negotiable conventions for every component:
    `Window` and `Document` pseudo-nodes, and calling `el.contains(window)` throws
    `TypeError`. Filter the path first:
    `event.composedPath().filter((n): n is Node => n instanceof Node)`.
+
+5. **Never shadow native `Element` / `HTMLElement` properties or methods on a
+   custom element class.** `HTMLElement` already defines `remove()`, `hidden`,
+   `title`, `slot`, `scroll()`, `prefix`, `toggle`, etc. Declaring a same-named
+   accessor or method on a subclass either collides at runtime (the platform's
+   method silently wins or is clobbered) or fails `CustomElementConstructor`
+   typing outright — a class whose instance shape contradicts `HTMLElement` is no
+   longer assignable to `customElements.define()`. Always choose a distinct
+   property name (`show()` not `open()`, `collapse()` not `remove()`,
+   `collapsed` not `hidden`, `itemPrefix` not `prefix`), and route the native
+   behaviour through the real API (`super.remove()`, the `hidden` attribute) when
+   it is genuinely needed.
 
 ---
 
@@ -605,6 +617,49 @@ Each helper (`buttonGroupPressVars`, `multiSelectRevealVars`,
 and collapses to `0.001 s / none` under `prefersReducedMotion()`, so state
 still changes while the travel is removed.
 
+## Extracted Motion DNA — Tier 3 Organisms (Phase 4: Batches 4A / 4B / 4C)
+
+Folded in from the temporary `motion-4a / 4b / 4c` sidecars during the Phase 4
+post-merge integration pass; every constant now lives in
+`src/tokens/motion.ts` under the three Phase 4 domain sections. **None** of the
+seventeen organisms ship an `.exode` reference of their own, so each preset is
+an additive, read-only derivation from the codified DNA above — no Tier 0/1/2
+preset is renamed or re-valued.
+
+| Preset | Derived from | Carries |
+| --- | --- | --- |
+| `COMMAND_PALETTE_MOTION` | `SPATIAL_SPRING` (170/22) + `SPRINGS.tactile` (320/26) | ⌘K panel reveal `scale 0.96 → 1`, `y 12 → 0`, `0.46 s` enter / `0.18 s` exit (`power2.in`), active-row glide on the tactile spring, `6 px` backdrop blur |
+| `NAVBAR_MOTION` / `PAGE_HEADER_MOTION` / `SECTION_HEADER_MOTION` | `DURATIONS.fast` (0.20 s) | scroll-intensified blur `10 → 18 px` past `8 px`, chromatic crossfade `power2.out`, mobile breakpoint `768 px` |
+| `SIDEBAR_MOTION` | `SPATIAL_SPRING` + `SPRINGS.tactile` | width travel `248 px ↔ 64 px` on the spatial spring (`cubic-bezier(0.16,1,0.3,1)`), chevron rotation on tactile, label fade `0.20 s`, `120 ms` collapsed tooltip delay |
+| `CHART_MOTION` | magnetic `160/14` spring + `EASES.outQuart` | magnetic crosshair scrub `0.34 s`, draw-in `0.9 s`, bar/slice stagger `0.018 s` / `0.05 s`, `16 px` readout halo |
+| `GAUGE_MOTION` | `SPATIAL_SPRING` + `EASES.outQuart` | concentric ring sweep `0.46 s`, ring gap `6 px`, dimmed siblings `0.24` opacity |
+| `DATA_TABLE_MOTION` / `FILTER_BAR_MOTION` | `SPRINGS.tactile` / `SPRINGS.snappy` | sort caret on tactile, header-checkbox on snappy, `0.24 s` row-select flash, chip pop from `0.9` scale |
+| `BENTO_MOTION` | `SPRINGS.snappy` + `MOTION.hoverScale` | cursor-proximity spotlight radius `220 px` at `0.55` peak opacity, tile lift `-2 px` |
+| `STEPPER_MOTION` | `SPRINGS.tactile` + `SPRINGS.snappy` | connector travel on tactile, checkmark pop `0.4 → 1` on snappy, marker hover `1.03`, `½` shake distance |
+| `ACTIVITY_FEED_MOTION` | `EASES.outQuart` | staggered timeline entry `0.4 s` beat, `8 px` travel, `0.035 s` per-item stagger |
+| `CHAT_MOTION` | `SPRINGS.snappy` + `EASES.outQuart` | message entry `0.28 s` / `8 px` travel, spring-popped "Jump to latest" pill, `1 s` streaming caret blink |
+| `INLINE_CTA_MOTION` | `ALERT_MOTION` + `SPATIAL_SPRING` | spatial reveal `0.46 s`, alert-cadence collapse `0.22 s` (`power2.in`) |
+| `SPLIT_PANE_MOTION` | `SPRINGS.snappy` + `MOTION.hoverScale` | grip hover/drag on snappy, `1.12` drag squash, keyboard nudge `2 %` (`10 %` with Shift) |
+
+Each helper (`commandPaletteEnterVars`, `chartScrubVars`, `stepperCheckVars`,
+`activityEntryVars`, `splitPaneGripVars`, …) flattens to `{ duration, ease }`
+and collapses to `0.001 s / none` under `prefersReducedMotion()`, so state still
+changes while the travel is removed.
+
+**Bento proximity spotlight.** `<fx-bento-grid spotlight>` tracks the pointer and
+feeds a radial highlight through each `<fx-bento-tile>`, sized by
+`BENTO_MOTION.spotlightRadius` (`220 px`) and capped at
+`BENTO_MOTION.spotlightOpacity` (`0.55`). The glow is a pure CSS custom property
+write per pointer move — no tween — so a full grid stays at 60 fps.
+
+**Stepper / feed / chat choreography.** The three Batch 4C workflow organisms
+share one grammar: a calm `outQuart` settle for content that arrives
+(`0.4 s` feed entry, `0.28 s` message entry) and a `snappy` spring for anything
+that pops into attention (completed checkmark, "Jump to latest" pill). The
+connector line in `<fx-stepper>` and the timeline rail in `<fx-activity-feed>`
+travel on the tactile spring so both read as the same connected-progress motion.
+
+
 ---
 
 ## Tier 1 Atoms
@@ -908,8 +963,8 @@ Public methods: `fx-multi-select.valuesList` (get/set), `fx-multi-select.isOpen`
 3 Sprint 2 + 5 Batch 3A + 7 Batch 3B (six elements, seven tags — the
 `<fx-accordion>` / `<fx-accordion-item>` pair) + 6 Batch 3C + **16 Phase 3**
 (5 Batch 3X + 6 Batch 3Y + 5 Batch 3Z) = **37 registered Tier 2 molecule &
-specialized-control tags**, for a library total of
-**36 atoms + 37 molecules = 73 registered custom elements**.
+specialized-control tags**, for a running total of
+**36 atoms + 37 molecules = 73 registered custom elements** before Tier 3.
 
 
 ### Why these use `delegatesFocus: false`
@@ -930,6 +985,61 @@ Placement prefers **CSS anchor positioning** (`anchor-name` on the trigger,
 placement computed from `getBoundingClientRect()` when `anchor()` is
 unsupported. The anchor and popover live in the same shadow tree so the anchor
 name resolves within one tree scope.
+
+---
+
+## Tier 3 Organisms
+
+Every organism below is exported from and registered by `src/index.ts`
+(idempotent `customElements.get`-guarded `define`), composed purely from the
+Tier 1–2 surface. Each was built in its own parallel worktree — Batch 4A
+(application chrome & navigation), 4B (data & dashboard powerhouses) and 4C
+(workflows, feeds & AI chat) — and snapped together through the public
+attribute API, named slots and composed events with **no cross-organism
+imports**.
+
+**Surfaces**: *Blog* (marketing/reading), *Web App* (authenticated product UI),
+*Dashboard* (data-dense telemetry/analytics), *AI* (assistant/conversation).
+
+### Tier 3 Organisms Inventory
+
+| Tag | Batch | Key attributes | Events | Primary product surfaces |
+| --- | --- | --- | --- | --- |
+| `<fx-command-palette>` | 4A | `open`, `items`, `placeholder`, `hotkey`, `empty-text`; methods `show()` / `hide()` | `fx-open`, `fx-select` `{ id }`, `fx-close` `{ reason }` | Web App, Dashboard — ⌘K launcher / universal search |
+| `<fx-navbar>` | 4A | `items`, `brand-label`, `sticky`, `bordered`, `blur`, `scrolled`, `mobile-breakpoint`; slots `brand` / `actions` / `mobile-footer` | `fx-navigate` `{ id }` | Blog, Web App, Dashboard — top chrome |
+| `<fx-sidebar>` | 4A | `items`, `collapsed`, `collapsible`, `width`, `collapsed-width`, `active`; slot `header` / `footer`; method `toggleCollapse()` | `fx-collapse` `{ collapsed }`, `fx-navigate` `{ id }` | Web App, Dashboard — primary navigation rail |
+| `<fx-page-header>` | 4A | `title`, `description`, `badge`, `badge-variant`, `breadcrumbs`, `bordered`; slots `leading` / `actions` / `tabs` / `meta` | — | Web App, Dashboard — page title block |
+| `<fx-section-header>` | 4A | `title`, `description`, `eyebrow`, `badge`, `density`, `bordered`; slots `actions` / `tabs` | — | Dashboard — in-page section headers |
+| `<fx-chart>` | 4B | `type` (`line`/`area`/`bar`/`donut`), `title`, `series`, `height`, `show-grid`, `show-legend`, `value-prefix`, `value-suffix`, `interactive` | `fx-hover`, `fx-select` | Dashboard — telemetry / trend visualisation |
+| `<fx-activity-gauge>` | 4B | `rings`, `size`, `thickness`, `center-label`, `center-value`, `center-suffix`, `show-legend` | — | Dashboard — multi-ring KPI / health score |
+| `<fx-data-table>` | 4B | `columns`, `rows`, `selectable`, `selected-ids`, `sort-key`, `sort-dir`, `page-size`, `sticky-header`, `density`, `loading`, `empty-title`, `column-toggle` | `fx-sort`, `fx-selection-change`, `fx-row-click`, `fx-page-change` | Dashboard, Web App — record grids |
+| `<fx-filter-bar>` | 4B | `filters`, `active-filters`, `search`, `search-placeholder`, `date-range`, `result-count` | `fx-filter-change` | Dashboard — query / facet toolbar |
+| `<fx-bento-grid>` | 4B | `columns`, `gap`, `spotlight` | — | Dashboard — dashboard tile layout |
+| `<fx-bento-tile>` | 4B | `col-span`, `row-span`, `eyebrow`, `title`, `description`, `interactive` | — | Dashboard — individual bento cell |
+| `<fx-stepper>` | 4C | `steps`, `active`, `orientation`, `clickable`, `linear` | `fx-step-change` `{ index, id }` | Web App — onboarding / multi-step workflows |
+| `<fx-activity-feed>` | 4C | `items`, `density`, `show-connectors` | `fx-item-click` | Dashboard, Web App — audit / activity timeline |
+| `<fx-chat-thread>` | 4C | `messages`, `placeholder`, `streaming`, `disabled`, `show-composer`, `empty-title`; method `appendMessage()` | `fx-send` `{ text }`, `fx-stop`, `fx-attach` | AI — assistant conversation surface |
+| `<fx-message-bubble>` | 4C | `role`, `author`, `avatar`, `timestamp`, `status`, `streaming`, `reply-to`, `reactions`, `copyable` | `fx-react`, `fx-copy` | AI — individual chat message |
+| `<fx-inline-cta>` | 4C | `title`, `description`, `icon`, `variant`, `layout`, `dismissible`; slot `actions` | `fx-dismiss` `{ variant }` | Web App, AI — upgrade / settings callout |
+| `<fx-split-pane>` | 4C | `orientation`, `position`, `min`, `max`, `default-position`, `disabled`; slots `start` / `end` | `fx-resize` `{ position }` | Dashboard, AI — resizable two-panel workspace |
+
+### Organism count
+
+5 Batch 4A + 6 Batch 4B + 6 Batch 4C = **17 registered Tier 3 organism tags**,
+for a library total of **36 atoms + 37 molecules/controls + 17 organisms = 90
+registered custom elements**, all defined idempotently by the single `ELEMENTS`
+registry in `src/index.ts`.
+
+### Organism composition
+
+The `Organisms/Workspace Showcase` story composes all three batches into one
+live SaaS + AI dashboard shell — `<fx-navbar>` (with a ⌘K `<fx-command-palette>`
+trigger), `<fx-sidebar>`, `<fx-page-header>` and `<fx-split-pane>`, with the
+4B dashboard organisms (bento grid, chart, gauge, filter bar, data table) on the
+left pane and the 4C workflow organisms (stepper, chat thread, activity feed,
+inline CTA) on the right. It renders identically in both themes because every
+organism reads the same custom-property contract rather than a hard-coded
+palette.
 
 ---
 

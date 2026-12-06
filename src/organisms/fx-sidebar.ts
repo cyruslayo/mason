@@ -3,7 +3,7 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { playTick } from '../tokens/audio';
 import { prefersReducedMotion } from '../tokens/motion';
-import { sidebarChevronVars, SIDEBAR_MOTION } from '../tokens/motion-4a';
+import { sidebarChevronVars, SIDEBAR_MOTION } from '../tokens/motion';
 import '../atoms/fx-icon';
 import '../atoms/fx-tooltip';
 

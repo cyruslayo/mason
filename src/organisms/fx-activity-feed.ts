@@ -2,7 +2,7 @@ import { gsap } from 'gsap';
 
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
-import { activityEntryVars } from '../tokens/motion-4c';
+import { activityEntryVars } from '../tokens/motion';
 import '../atoms/fx-avatar';
 import '../atoms/fx-time';
 import '../atoms/fx-badge';

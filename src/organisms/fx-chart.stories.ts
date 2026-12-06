@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-import '../../src/organisms/batch-4b';
-import '../../src/tokens/tokens.css';
-import { caption, row, stage, themeMatrix } from '../../src/atoms/story-utils';
+import '../index';
+import '../tokens/tokens.css';
+import { caption, row, stage, themeMatrix } from '../atoms/story-utils';
 
 type ChartType = 'line' | 'area' | 'bar' | 'donut';
 

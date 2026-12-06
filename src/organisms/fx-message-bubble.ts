@@ -4,7 +4,7 @@ import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
 import { prefersReducedMotion } from '../tokens/motion';
-import { chatMessageVars } from '../tokens/motion-4c';
+import { chatMessageVars } from '../tokens/motion';
 import '../atoms/fx-avatar';
 import '../atoms/fx-time';
 import '../atoms/fx-icon';

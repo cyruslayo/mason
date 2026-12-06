@@ -119,6 +119,30 @@ export { FxQrCode } from './molecules/fx-qr-code';
 export { FxPaymentCard } from './molecules/fx-payment-card';
 export { FxContextMenu } from './molecules/fx-context-menu';
 
+/* Phase 4 Batch 4A — application chrome & navigation */
+export { FxCommandPalette } from './organisms/fx-command-palette';
+export { FxNavbar } from './organisms/fx-navbar';
+export { FxSidebar } from './organisms/fx-sidebar';
+export { FxPageHeader } from './organisms/fx-page-header';
+export { FxSectionHeader } from './organisms/fx-section-header';
+
+/* Phase 4 Batch 4B — data & dashboard powerhouses */
+export { FxChart } from './organisms/fx-chart';
+export { FxActivityGauge } from './organisms/fx-activity-gauge';
+export { FxDataTable } from './organisms/fx-data-table';
+export { FxFilterBar } from './organisms/fx-filter-bar';
+export { FxBentoGrid } from './organisms/fx-bento-grid';
+export { FxBentoTile } from './organisms/fx-bento-tile';
+
+/* Phase 4 Batch 4C — workflows, feeds & AI chat */
+export { FxStepper } from './organisms/fx-stepper';
+export { FxActivityFeed } from './organisms/fx-activity-feed';
+export { FxChatThread } from './organisms/fx-chat-thread';
+export { FxMessageBubble } from './organisms/fx-message-bubble';
+export { FxInlineCta } from './organisms/fx-inline-cta';
+export { FxSplitPane } from './organisms/fx-split-pane';
+export type { ChatMessage } from './organisms/fx-chat-thread';
+
 import { FxButton } from './atoms/fx-button';
 import { FxToggle } from './atoms/fx-toggle';
 import { FxInput } from './atoms/fx-input';
@@ -203,6 +227,26 @@ import { FxQrCode } from './molecules/fx-qr-code';
 import { FxPaymentCard } from './molecules/fx-payment-card';
 import { FxContextMenu } from './molecules/fx-context-menu';
 
+import { FxCommandPalette } from './organisms/fx-command-palette';
+import { FxNavbar } from './organisms/fx-navbar';
+import { FxSidebar } from './organisms/fx-sidebar';
+import { FxPageHeader } from './organisms/fx-page-header';
+import { FxSectionHeader } from './organisms/fx-section-header';
+
+import { FxChart } from './organisms/fx-chart';
+import { FxActivityGauge } from './organisms/fx-activity-gauge';
+import { FxDataTable } from './organisms/fx-data-table';
+import { FxFilterBar } from './organisms/fx-filter-bar';
+import { FxBentoGrid } from './organisms/fx-bento-grid';
+import { FxBentoTile } from './organisms/fx-bento-tile';
+
+import { FxStepper } from './organisms/fx-stepper';
+import { FxActivityFeed } from './organisms/fx-activity-feed';
+import { FxChatThread } from './organisms/fx-chat-thread';
+import { FxMessageBubble } from './organisms/fx-message-bubble';
+import { FxInlineCta } from './organisms/fx-inline-cta';
+import { FxSplitPane } from './organisms/fx-split-pane';
+
 const ELEMENTS: ReadonlyArray<readonly [string, CustomElementConstructor]> = [
   ['fx-button', FxButton],
   ['fx-toggle', FxToggle],
@@ -277,6 +321,23 @@ const ELEMENTS: ReadonlyArray<readonly [string, CustomElementConstructor]> = [
   ['fx-qr-code', FxQrCode],
   ['fx-payment-card', FxPaymentCard],
   ['fx-context-menu', FxContextMenu],
+  ['fx-command-palette', FxCommandPalette],
+  ['fx-navbar', FxNavbar],
+  ['fx-sidebar', FxSidebar],
+  ['fx-page-header', FxPageHeader],
+  ['fx-section-header', FxSectionHeader],
+  ['fx-chart', FxChart],
+  ['fx-activity-gauge', FxActivityGauge],
+  ['fx-data-table', FxDataTable],
+  ['fx-filter-bar', FxFilterBar],
+  ['fx-bento-grid', FxBentoGrid],
+  ['fx-bento-tile', FxBentoTile],
+  ['fx-stepper', FxStepper],
+  ['fx-activity-feed', FxActivityFeed],
+  ['fx-chat-thread', FxChatThread],
+  ['fx-message-bubble', FxMessageBubble],
+  ['fx-inline-cta', FxInlineCta],
+  ['fx-split-pane', FxSplitPane],
 ];
 
 /**

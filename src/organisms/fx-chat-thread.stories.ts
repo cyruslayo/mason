@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-import './batch-4c';
+import '../index';
 import type { FxChatThread } from './fx-chat-thread';
 import '../tokens/tokens.css';
 import { caption, row, setFlag, stage, themeMatrix } from '../atoms/story-utils';

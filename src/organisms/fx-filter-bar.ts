@@ -3,7 +3,7 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
-import { filterChipVars } from '../tokens/motion-4b';
+import { filterChipVars } from '../tokens/motion';
 import { prefersReducedMotion } from '../tokens/motion';
 import '../atoms/fx-badge';
 import '../atoms/fx-chip';

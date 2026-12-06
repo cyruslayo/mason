@@ -1,6 +1,6 @@
 import { FxElement } from '../atoms/base';
 import { playTick } from '../tokens/audio';
-import { NAVBAR_MOTION } from '../tokens/motion-4a';
+import { NAVBAR_MOTION } from '../tokens/motion';
 import '../atoms/fx-icon';
 import '../atoms/fx-icon-button';
 import { FxDrawer } from '../molecules/fx-drawer';
