@@ -7,15 +7,16 @@ import { defineConfig } from 'vite';
  * strips it — so `build-storybook` is unaffected by library mode).
  *
  * `gsap` is a runtime peer: it stays in `dependencies` and is externalized so
- * consuming apps dedupe a single GSAP instance. Entry points are an explicit
- * object map so Phase 6C-2 can add `'weaver/index': 'src/weaver/index.ts'`
- * with a one-line change.
+ * consuming apps dedupe a single GSAP instance. The A2UI bridge lives in the
+ * optional `weaver/index` entry and externalizes the critical Weaver peers, so
+ * `mason` core stays 100% Weaver-free.
  */
 export default defineConfig({
   build: {
     lib: {
       entry: {
         index: 'src/index.ts',
+        'weaver/index': 'src/weaver/index.ts',
       },
       formats: ['es'],
       fileName: (_format, entryName) => `${entryName}.js`,
@@ -25,7 +26,7 @@ export default defineConfig({
     // `public/` holds the demo app's favicon; it must not ship in the library.
     copyPublicDir: false,
     rollupOptions: {
-      external: [/^gsap(\/.*)?$/],
+      external: [/^gsap(\/.*)?$/, '@cylayo/weaver-core', '@cylayo/weaver-web'],
       output: {
         // Vite's lib default keeps whitespace (`codegen: false`). Ship fully
         // minified output: tag names are string literals and no component reads

@@ -1,7 +1,7 @@
 {
   "name": "mason-design-system",
   "private": true,
-  "version": "0.7.0",
+  "version": "1.0.0",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -10,6 +10,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./weaver": {
+      "types": "./dist/weaver/index.d.ts",
+      "import": "./dist/weaver/index.js"
     },
     "./tokens.css": "./dist/tokens.css",
     "./icons/manifest": "./dist/icon-manifest.json"
@@ -23,6 +27,18 @@
     "*.css",
     "./dist/index.js"
   ],
+  "peerDependencies": {
+    "@cylayo/weaver-core": "^0.3.1",
+    "@cylayo/weaver-web": "^0.3.1"
+  },
+  "peerDependenciesMeta": {
+    "@cylayo/weaver-core": {
+      "optional": true
+    },
+    "@cylayo/weaver-web": {
+      "optional": true
+    }
+  },
   "scripts": {
     "dev": "vite",
     "preview": "vite preview",
@@ -35,6 +51,8 @@
     "build-storybook": "storybook build"
   },
   "devDependencies": {
+    "@cylayo/weaver-core": "^0.3.1",
+    "@cylayo/weaver-web": "^0.3.1",
     "@storybook/addon-a11y": "^11.0.2",
     "@storybook/addon-docs": "^11.0.2",
     "@storybook/addon-mcp": "^11.0.2",

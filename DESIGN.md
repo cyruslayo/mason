@@ -1468,6 +1468,142 @@ interruption bench (`<fx-tabs>` + `<fx-pagination variant="dots">` +
 
 ---
 
+## Phase 6C-2 — Weaver A2UI Integration (`mason/weaver`)
+
+Phase 6C-2 adds a framework-free **A2UI v0.9.1 bridge** as an optional
+subpath, `mason/weaver`. It renders Weaver surfaces using Mason's own `<fx-*>`
+custom elements, so an agent's JSONL stream paints the real design system.
+Weaver is an **optional peer** (`@cylayo/weaver-core` / `@cylayo/weaver-web`,
+`^0.3.1`, both `peerDependenciesMeta.optional`) and is externalized in the
+library build, so `mason` core stays **100% Weaver-free**. The whole bridge is
+emitted as `dist/weaver/index.js` + `.d.ts` and reached via the
+`"./weaver"` export.
+
+### Three lean, self-contained catalog packs
+
+Each pack is a complete A2UI v0.9.1 catalog document: it copies the Basic
+catalog's `common_types.json` / `basic_functions.json` `$defs` and its function
+vocabulary, strips `$defs.anyComponent`, and injects `$defs.theme`. Every
+component declares the primitives it uses (no cross-catalog assumptions), which
+keeps `generateA2UIV091Prompt()` sharp and well under the 24,000-character
+budget (≈11.6k / 12.8k / 13.1k chars).
+
+| Pack | Catalog id | Components |
+| --- | --- | --- |
+| **Core** | `https://mason.dev/a2ui/v0.9/core` | Column, Row, Surface, Card, Divider, Tabs, Modal, Text, Badge, Alert, Progress, Icon, EmptyState, Button, TextField, CheckBox, Select, DatePicker, Slider |
+| **Dashboard** | `https://mason.dev/a2ui/v0.9/dashboard` | Column, Row, Card, Text, Button, Badge, Divider, List + StatCard, DataTable, Chart, ActivityGauge, BentoGrid, Stepper, ActivityFeed, InlineCta |
+| **Editorial** | `https://mason.dev/a2ui/v0.9/editorial` | Column, Row, Card, Text, Button, Badge, Divider, List + Hero, FeatureGrid, PricingTable, MetricsBand, FaqSection, TestimonialGrid, CtaSection, NewsletterBox, Gallery |
+
+Schema rules enforced across the packs:
+
+- Single child slots use `{ $ref: "common_types.json#/$defs/ComponentId" }`;
+  list slots use `{ $ref: "common_types.json#/$defs/ChildList" }`.
+- Action props use `{ $ref: "common_types.json#/$defs/Action" }`.
+- Bindable structured arrays/objects use
+  `oneOf: [{ $ref: DataBinding }, { type: "array" | "object", ... }]`, so Core
+  hydrates them from the DataModel before render. (A binding placed *inside* a
+  literal array fails the literal branch — bind the whole array instead.)
+- `agentState` (`idle` | `thinking` | `streaming` | `updated` | `needs-approval`)
+  is optional on `Surface`, `Card`, `StatCard`, `DataTable`, `Chart`.
+- `themeMode` (`dark` | `light`) is optional on `Column` / `Surface` and applies
+  `data-theme` on the container.
+
+### Pure `<fx-*>` renderers
+
+`createMasonCoreRenderers()` / `createMasonDashboardRenderers()` /
+`createMasonEditorialRenderers()` and `createAllMasonRenderers()` export pure
+`(input: WebComponentRenderInput) => Node` functions. `WebSurfaceRenderer`
+replaces the whole subtree on every render, so the renderers are deliberately
+stateless:
+
+- **Zero HTML sinks.** No `innerHTML`, `outerHTML`, `insertAdjacentHTML`,
+  `eval`, or `new Function` anywhere in `src/weaver/`. Nodes are built with
+  `createElement`, `setAttribute`, `textContent`, `createElementNS`, `appendChild`.
+- **Inputs** (`TextField`, `CheckBox`, `Select`, `DatePicker`, `Slider`) convert
+  browser values, write via `interactions.writeInput(...)`, and call
+  `interactions.registerControl(el, 'control')` for focus/caret continuity
+  across streaming frames.
+- **Actions** (`Button`, `Hero`, `CtaSection`, `PricingTable`, `NewsletterBox`,
+  `InlineCta`) dispatch via `interactions.dispatchAction(...)`.
+- **Discrete local state** (`Tabs.selectedIndex`, `Modal.open`) uses
+  `getLocalState` / `setLocalState`; continuous data is never driven through it.
+- **Layout** (`Column`, `Row`, `List`, `BentoGrid`, `Card`, `Surface`, `Tabs`,
+  `Modal`) resolves children via `location`-aware relationship helpers and
+  applies `flex-grow` from `childProperties.weight`.
+- **Accessibility** wraps `<fx-data-table>` in a `role="region"` scroll
+  container (focusable, labelled) and gives `<fx-chart>` `role="img"` +
+  `aria-label` with a visually hidden summary. `agentState` maps to
+  `el.setAttribute('agent-state', state)`.
+
+### `createMasonWebRuntime()`
+
+```ts
+import 'mason-design-system/tokens.css';
+import { createMasonWebRuntime } from 'mason-design-system/weaver';
+
+const mason = createMasonWebRuntime({
+  onServerEvent: (event) => send(event.message), // outbound A2UI action envelope
+});
+
+// Session JSONL streams paint real <fx-*> hosts:
+mason.runtime.process(createSurface({ surfaceId, catalogId }));
+mason.runtime.process(updateComponents({ surfaceId, components }));
+mason.runtime.process(updateDataModel({ surfaceId, path, value }));
+
+const mount = mason.mount({ surfaceId, target: el, viewTransitions: true });
+
+// A model-ready instruction prompt for one pack + its golden example:
+const prompt = mason.getPrompt('dashboard');
+```
+
+`createMasonWebRuntime()` calls `registerAll()` (all 108 `<fx-*>` elements),
+builds a `WeaverRuntime` over `[Basic, core, dashboard, editorial]` with a
+`maxResolvedInstances: 4000` safety budget, composes a `RendererRegistry` from
+the Basic renderers (with `createMasonIconResolver()`) + `createAllMasonRenderers()`,
+and constructs a `WebSurfaceRenderer` with the Mason theme adapter. `mount()`
+optionally wraps an explicit refresh / theme switch in a host-level
+`fxTransition()` without fighting Weaver's internal atomic replace.
+
+### Theme adapter & icon resolver
+
+`createMasonThemeAdapter({ catalogIds })` returns `{ customProperties: {} }` for
+any non-Mason `catalogId`, and otherwise maps `primaryColor → --fx-accent` (the
+OKLCH `color-mix()` rules in `tokens.css` then derive glow, subtle tint, ring
+and agent-state shimmer from that one write) and `radius → --fx-radius-md` /
+`--fx-radius-lg` (`sm` 6/10px, `md` 8/14px, `lg` 12/18px). Every emitted key
+matches `/^--[A-Za-z_][A-Za-z0-9_-]*$/` with string values.
+
+`createMasonIconResolver()` backs the Basic `Icon` component with Mason's 24×24
+registries: it extracts `<path d="…">` data from the 77 core glyphs (converting
+circles/rects/lines/polylines to paths so the silhouette survives Basic's
+fill-based render) and the 7 brand marks, with camelCase Basic aliases
+(`arrowBack → arrow-left`). Mason's own `Icon` component does not use it — it
+renders `<fx-icon>` directly (core, `brand:*`, `lucide:*`), preserving full
+stroke fidelity.
+
+### Verified golden examples
+
+`MASON_CORE_EXAMPLE`, `MASON_DASHBOARD_EXAMPLE` and `MASON_EDITORIAL_EXAMPLE`
+are production-shaped `A2UIV091PromptExample` sequences built with the canonical
+producer. They demonstrate live DataBinding, `agentState`, a `List` template
+with relative paths, and an outbound action, and each passes
+`generateA2UIV091Prompt()`'s built-in scratch-runtime validation with zero
+issues.
+
+### `Organisms/Weaver A2UI Showcase`
+
+`src/weaver/WeaverShowcase.stories.ts` (`themeMatrix`, Light + Dark) mounts live
+`masonDashboardCatalog` and `masonCoreCatalog` surfaces from real
+`@cylayo/weaver-core` + `@cylayo/weaver-web` JSONL streams: a **Stream live
+data** button pushes KPI / chart / table updates through `runtime.process(...)`,
+an **agentState** button walks `thinking → streaming → updated →
+needs-approval`, an A2UI `Button` inside a `List`-templated `Card` emits an
+outbound action envelope (shown live), and **Record & replay session** round-trips
+the trace through `createWeaverTraceRecorder()` + `parseWeaverTrace()` +
+`replayWeaverTrace()` with zero divergences.
+
+---
+
 ## Verification
 
 `scratch-tools/verify.mjs` drives the built Storybook in headless Chrome via
