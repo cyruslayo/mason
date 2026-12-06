@@ -1,12 +1,36 @@
 {
   "name": "mason-design-system",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.7.0",
   "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tokens.css": "./dist/tokens.css",
+    "./icons/manifest": "./dist/icon-manifest.json"
+  },
+  "files": [
+    "dist",
+    "DESIGN.md",
+    "README.md"
+  ],
+  "sideEffects": [
+    "*.css",
+    "./dist/index.js"
+  ],
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
     "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "build:js": "vite build",
+    "build:types": "tsc -p tsconfig.build.json",
+    "build:assets": "node scripts/copy-dist-assets.mjs",
+    "build": "npm run build:js && npm run build:types && npm run build:assets",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },

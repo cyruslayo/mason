@@ -1,5 +1,3 @@
-import './tokens/tokens.css';
-
 export * as motion from './tokens/motion';
 export * as audio from './tokens/audio';
 export * from './tokens/audio';
@@ -442,5 +440,8 @@ export const registerCustomElements = (): void => {
     if (!customElements.get(name)) customElements.define(name, ctor);
   }
 };
+
+/** Canonical alias for {@link registerCustomElements}. */
+export const registerAll = registerCustomElements;
 
 registerCustomElements();

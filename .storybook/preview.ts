@@ -1,8 +1,14 @@
 import type { Preview } from '@storybook/html-vite';
 
 import '../src/tokens/tokens.css';
-import '../src/index';
+import { registerAll } from '../src/index';
 import { registerLucideLibrary } from '../src/icons/lucide';
+
+// The package marks `sideEffects` for clean publishing, so a bare
+// `import '../src/index'` would be tree-shaken in the Storybook build. Import
+// the registry entry and call it explicitly to guarantee every <fx-*> element
+// is defined. Idempotent, so a double call is harmless.
+registerAll();
 
 // Serve self-hosted lucide marks from the staticDirs mount (see main.ts).
 registerLucideLibrary('/icons/lucide');

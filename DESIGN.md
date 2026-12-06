@@ -28,6 +28,13 @@ System.
 > `<fx-pagination>`, `<fx-drawer>` and `<fx-chart>`, and progressive native
 > `animation-timeline: scroll()/view()` on `<fx-article-layout>` and `<fx-hero>`.
 > **108 tags** unchanged, **619 stories** (+1). See **Phase 6B** below.
+>
+> **Phase 6C-1 (`v0.7.0-package`)** — the library now publishes a real ESM
+> package: Vite library mode (`dist/index.js`, `gsap` externalized),
+> `tsc --emitDeclarationOnly` declarations (`dist/index.d.ts`, 124 files),
+> copied `dist/tokens.css` and `dist/icon-manifest.json`, and a full `exports`
+> map. Verified against a standalone external consumer (type-check + headless
+> Chrome). See **Installation & Packaging** below.
 
 ---
 
@@ -53,6 +60,56 @@ npm install --include=dev
 `gsap` is a runtime dependency and installs with a plain `npm install`.
 Howler is no longer used — audio is synthesised at runtime, so there are no
 audio assets to load or bundle.
+
+### Installation & Packaging
+
+The library ships as a single ESM bundle plus its type declarations, a standalone
+token sheet, and the icon manifest. Importing the package registers every
+`<fx-*>` element as a side effect, so one import is the whole setup:
+
+```ts
+import 'mason-design-system/tokens.css';
+import {
+  registerAll,      // also runs automatically on import; safe to call again
+  FxButton,
+  FxChart,
+  createSpring,
+  fxTransition,
+  syncAgentState,
+  registerLucideLibrary,
+} from 'mason-design-system';
+
+// Idempotent: every custom element is already defined on module load.
+registerAll();
+
+// Self-host lucide marks, then use `lucide:*` names offline.
+registerLucideLibrary('/icons/lucide');
+```
+
+Optional deep import — the icon manifest, for tooling that needs to validate
+names without loading any SVG:
+
+```ts
+import iconManifest from 'mason-design-system/icons/manifest' with { type: 'json' };
+// iconManifest → { core: string[], brand: string[], lucide: string[] }
+```
+
+The token sheet is a stylesheet, so import it for its side effect
+(`import 'mason-design-system/tokens.css'`) rather than as a module value.
+
+Packaging contract:
+
+| Entry | Path | Notes |
+| --- | --- | --- |
+| ESM bundle | `dist/index.js` | `gsap` is externalized; the consumer's GSAP is reused |
+| Types | `dist/index.d.ts` | emitted by `tsc -p tsconfig.build.json` (no bundler plugin) |
+| Tokens | `dist/tokens.css` | authored source, copied verbatim via `scripts/copy-dist-assets.mjs` |
+| Icon manifest | `dist/icon-manifest.json` | `core` / `brand` / `lucide` name arrays |
+
+`sideEffects` is `["*.css", "./dist/index.js"]` because custom-element
+registration is side-effectful and must never be tree-shaken away. Build with
+`npm run build` (`build:js` → `build:types` → `build:assets`); `dist/` is
+gitignored.
 
 ---
 
