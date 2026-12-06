@@ -1,6 +1,6 @@
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
-import { MARQUEE_MOTION } from '../tokens/motion-5b';
+import { MARQUEE_MOTION } from '../tokens/motion';
 import '../atoms/fx-icon';
 import { parseItems } from './batch-5b-utils';
 

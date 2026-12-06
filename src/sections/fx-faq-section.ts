@@ -2,8 +2,7 @@ import { gsap } from 'gsap';
 
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
-import { faqFilterVars } from '../tokens/motion-5b';
-import { prefersReducedMotion } from '../tokens/motion';
+import { faqFilterVars, prefersReducedMotion } from '../tokens/motion';
 import '../molecules/fx-accordion';
 import '../molecules/fx-accordion-item';
 import '../molecules/fx-search-input';

@@ -2,8 +2,7 @@ import { gsap } from 'gsap';
 
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
-import { FEATURE_GRID_MOTION, featureGridHoverVars } from '../tokens/motion-5b';
-import { prefersReducedMotion } from '../tokens/motion';
+import { FEATURE_GRID_MOTION, featureGridHoverVars, prefersReducedMotion } from '../tokens/motion';
 import '../molecules/fx-featured-icon';
 import '../atoms/fx-badge';
 import '../atoms/fx-icon';

@@ -6,7 +6,7 @@ import { playTick } from '../tokens/audio';
 import {
   ANNOUNCEMENT_MOTION,
   announcementCollapseSeconds,
-} from '../tokens/motion-5a';
+} from '../tokens/motion';
 import '../atoms/fx-badge';
 import '../atoms/fx-close-button';
 import '../atoms/fx-link';

@@ -1,8 +1,7 @@
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
-import { GALLERY_MOTION, galleryPolaroidAngle } from '../tokens/motion-5c';
+import { GALLERY_MOTION, galleryPolaroidAngle, prefersReducedMotion } from '../tokens/motion';
 import '../atoms/fx-badge';
 import '../atoms/fx-icon';
 import '../atoms/fx-icon-button';

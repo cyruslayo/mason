@@ -2,8 +2,7 @@ import { gsap } from 'gsap';
 
 import { FxElement } from '../atoms/base';
 import { playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
-import { ARTICLE_LAYOUT_MOTION, tocIndicatorVars } from '../tokens/motion-5c';
+import { ARTICLE_LAYOUT_MOTION, prefersReducedMotion, tocIndicatorVars } from '../tokens/motion';
 import '../atoms/fx-avatar';
 import '../atoms/fx-badge';
 import '../atoms/fx-copy-button';

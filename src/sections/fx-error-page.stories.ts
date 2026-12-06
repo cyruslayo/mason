@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-import '../sections/batch-5a';
+import '../index';
 import type { FxErrorPage } from '../sections/fx-error-page';
 import '../tokens/tokens.css';
 import { caption, stage, themeMatrix } from '../atoms/story-utils';

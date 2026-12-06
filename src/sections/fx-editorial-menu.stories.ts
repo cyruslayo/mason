@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-import '../sections/batch-5a';
+import '../index';
 import type { FxEditorialMenu } from '../sections/fx-editorial-menu';
 import '../tokens/tokens.css';
 import { caption, stage, themeMatrix } from '../atoms/story-utils';

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-import '../sections/batch-5a';
+import '../index';
 import type { FxAnnouncementBar } from '../sections/fx-announcement-bar';
 import '../tokens/tokens.css';
 import { caption, stage, themeMatrix } from '../atoms/story-utils';

@@ -3,8 +3,7 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
-import { ERROR_PAGE_MOTION, errorEntranceVars } from '../tokens/motion-5a';
+import { ERROR_PAGE_MOTION, errorEntranceVars, prefersReducedMotion } from '../tokens/motion';
 import '../atoms/fx-button';
 import '../molecules/fx-featured-icon';
 

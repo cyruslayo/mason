@@ -1,8 +1,7 @@
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
-import { PRICING_MOTION } from '../tokens/motion-5b';
+import { PRICING_MOTION, prefersReducedMotion } from '../tokens/motion';
 import '../atoms/fx-number-flow';
 import '../atoms/fx-toggle';
 import '../atoms/fx-badge';

@@ -3,8 +3,7 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
-import { FOOTER_MOTION, footerSocialVars } from '../tokens/motion-5a';
+import { FOOTER_MOTION, footerSocialVars, prefersReducedMotion } from '../tokens/motion';
 import '../atoms/fx-divider';
 import '../atoms/fx-icon';
 

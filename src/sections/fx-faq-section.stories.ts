@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-import './batch-5b';
+import '../index';
 import '../tokens/tokens.css';
 import { stage, themeMatrix } from '../atoms/story-utils';
 

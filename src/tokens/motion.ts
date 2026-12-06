@@ -1394,3 +1394,403 @@ export const SPLIT_PANE_MOTION = {
 /** GSAP vars for the divider grip hover / drag scale. */
 export const splitPaneGripVars = (): MotionVars =>
   flat(SPLIT_PANE_MOTION.gripSpring.duration, SPLIT_PANE_MOTION.gripSpring.ease);
+
+/* ================================================================== *
+ * Phase 5 — Batch 5A (Hero & Navigation Sections)
+ *
+ * Folded in from the temporary `motion-5a.ts` sidecar during the Phase 5
+ * post-merge integration pass. Read-only derivations from the codified Tier 0
+ * DNA above: `SPATIAL_SPRING` (170/22) for the large overlay surfaces,
+ * `SPRINGS.tactile` (320/26) for the gliding display links,
+ * `SPRINGS.snappy` (340/22) where a control pops, `ALERT_MOTION` (0.22 s,
+ * `power2.in`) for the dismissible announcement collapse, and
+ * `EASES.outQuart` for content that settles in. No Tier 0 preset is renamed
+ * or re-valued. Reuses the shared `flat()` / `fromSpring()` helpers above.
+ * ================================================================== */
+
+export interface SectionMotionVars {
+  duration: number;
+  ease: string;
+}
+
+/** `<fx-announcement-bar>` — top release banner, collapses before `fx-dismiss`. */
+export const ANNOUNCEMENT_MOTION = {
+  /** Matches `DURATIONS.toastExit` (0.22 s) so dismissal reads as an alert. */
+  collapseDuration: ALERT_MOTION.exitDuration,
+  collapseEase: ALERT_MOTION.exitEase,
+  /** Peak opacity of the top hairline sheen. */
+  sheenOpacity: 0.4,
+  source: 'motion.ts · ALERT_MOTION (0.22 s, power2.in)',
+} as const;
+
+/** Collapse duration; `0` under reduced motion so the state changes instantly. */
+export const announcementCollapseSeconds = (): number =>
+  prefersReducedMotion() ? 0 : ANNOUNCEMENT_MOTION.collapseDuration;
+
+/** GSAP vars for the announcement collapse. */
+export const announcementCollapseVars = (): SectionMotionVars =>
+  flat(ANNOUNCEMENT_MOTION.collapseDuration, ANNOUNCEMENT_MOTION.collapseEase);
+
+/** `<fx-hero>` — staggered kinetic entrance + optional scroll parallax. */
+export const HERO_MOTION = {
+  /** Per-element stagger for eyebrow → headline → sub → actions → media. */
+  stagger: 0.06,
+  /** Entry travel from 16 px below to 0. */
+  travel: 16,
+  /** Whole entry beat (s) driven by easeOutQuart. */
+  duration: 0.5,
+  ease: EASES.outQuart,
+  /** Maximum scroll-linked depth offset on the media frame (px). */
+  parallaxMax: 24,
+  source: 'motion.ts · EASES.outQuart (staggered kinetic entrance)',
+} as const;
+
+export interface HeroEntryVars extends SectionMotionVars {
+  readonly stagger: number;
+  readonly travel: number;
+}
+
+/** GSAP vars for the hero entrance (instant under reduced motion). */
+export const heroEntryVars = (): HeroEntryVars =>
+  prefersReducedMotion()
+    ? { duration: 0.001, ease: 'none', stagger: 0, travel: 0 }
+    : {
+        duration: HERO_MOTION.duration,
+        ease: HERO_MOTION.ease,
+        stagger: HERO_MOTION.stagger,
+        travel: HERO_MOTION.travel,
+      };
+
+/** `<fx-editorial-menu>` — flash-era full-screen overlay built on `<dialog>`. */
+export const EDITORIAL_MENU_MOTION = {
+  /** 170/22 — the shared large-surface spring. */
+  curtainSpring: SPATIAL_SPRING,
+  /** Curtain starts a whisper below full size. */
+  curtainScaleFrom: 0.96,
+  /** Calm 0.46 s reveal. */
+  enterDuration: SPATIAL_SPRING.duration,
+  enterEase: SPATIAL_SPRING.ease,
+  /** Dismissal is deliberately faster than entry. */
+  exitDuration: DURATIONS.dropClose,
+  exitEase: 'power2.in',
+  /** Per-display-link stagger (s). */
+  linkStagger: 0.045,
+  /** Link entry travel from 24 px below to 0. */
+  linkTravel: 24,
+  /** Active link shifts right by 10 px. */
+  linkShift: 10,
+  /** Siblings dim to this opacity while one link is active. */
+  siblingDim: 0.38,
+  /** 320/26 — the tactile gliding-link spring. */
+  linkSpring: SPRINGS.tactile,
+  source: 'SPATIAL_SPRING 170/22 + SPRINGS.tactile 320/26',
+} as const;
+
+/** GSAP vars for the curtain reveal. */
+export const editorialCurtainVars = (): SectionMotionVars =>
+  flat(EDITORIAL_MENU_MOTION.enterDuration, EDITORIAL_MENU_MOTION.enterEase);
+
+/** GSAP vars for the curtain dismissal. */
+export const editorialExitVars = (): SectionMotionVars =>
+  flat(EDITORIAL_MENU_MOTION.exitDuration, EDITORIAL_MENU_MOTION.exitEase);
+
+export interface EditorialLinkVars extends SectionMotionVars {
+  readonly stagger: number;
+  readonly travel: number;
+}
+
+/** GSAP vars for the staggered display-link reveal (instant under reduced). */
+export const editorialLinkVars = (): EditorialLinkVars =>
+  prefersReducedMotion()
+    ? { duration: 0.001, ease: 'none', stagger: 0, travel: 0 }
+    : {
+        duration: EDITORIAL_MENU_MOTION.linkSpring.duration,
+        ease: EDITORIAL_MENU_MOTION.linkSpring.ease,
+        stagger: EDITORIAL_MENU_MOTION.linkStagger,
+        travel: EDITORIAL_MENU_MOTION.linkTravel,
+      };
+
+/** GSAP vars for the active-link glide. */
+export const editorialHoverVars = (): SectionMotionVars =>
+  fromSpring(EDITORIAL_MENU_MOTION.linkSpring);
+
+/** `<fx-footer>` — multi-column site footer, quiet hover crossfades only. */
+export const FOOTER_MOTION = {
+  /** Button hover-out cadence. */
+  hoverDuration: DURATIONS.fast,
+  hoverEase: 'power2.out',
+  /** Social icon lift on hover (px). */
+  socialLift: -2,
+  /** 340/22 — the social lift spring. */
+  socialSpring: SPRINGS.snappy,
+  source: 'motion.ts · DURATIONS.fast + SPRINGS.snappy',
+} as const;
+
+/** GSAP vars for the social-icon hover lift. */
+export const footerSocialVars = (): SectionMotionVars =>
+  fromSpring(FOOTER_MOTION.socialSpring);
+
+/** `<fx-error-page>` — full-bleed 404 / 500 / 403 / maintenance status section. */
+export const ERROR_PAGE_MOTION = {
+  /** 170/22 — the status code settles on the large-surface spring. */
+  entranceSpring: SPATIAL_SPRING,
+  entranceDuration: SPATIAL_SPRING.duration,
+  entranceEase: SPATIAL_SPRING.ease,
+  /** Code starts a whisper compressed. */
+  codeScaleFrom: 0.94,
+  /** Code entry travel (px). */
+  codeTravel: 10,
+  /** Hairline crosshair opacity at rest. */
+  crosshairOpacity: 0.5,
+  source: 'SPATIAL_SPRING 170/22',
+} as const;
+
+/** GSAP vars for the tabular status-code entrance. */
+export const errorEntranceVars = (): SectionMotionVars =>
+  flat(ERROR_PAGE_MOTION.entranceDuration, ERROR_PAGE_MOTION.entranceEase);
+
+/* ================================================================== *
+ * Phase 5 — Batch 5B (Conversion & Social-Proof Sections)
+ *
+ * Folded in from the temporary `motion-5b.ts` sidecar. Every preset is an
+ * additive, read-only derivation from `SPRINGS.snappy`, `SPRINGS.tactile`,
+ * `SPRINGS.shake`, `SPATIAL_SPRING`, `CARD_MOTION`, `DURATIONS` and `EASES`.
+ * No Tier 0 value is renamed or re-valued. Reuses the shared `flat()` /
+ * `fromSpring()` helpers above.
+ * ================================================================== */
+
+/** `<fx-feature-grid>` — Precision Darkroom card lift + pointer sheen. */
+export const FEATURE_GRID_MOTION = {
+  /** Shared interactive micro-lift (CARD_MOTION.lift → -2 px). */
+  lift: CARD_MOTION.lift,
+  /** Radius of the pointer-tracked hairline highlight (px). */
+  sheenRadius: CARD_MOTION.sheenRadius,
+  /** Peak opacity of the highlight. */
+  sheenOpacity: CARD_MOTION.sheenOpacity,
+  /** Fade in / out of the highlight (button hover-out cadence). */
+  sheenFade: CARD_MOTION.sheenFade,
+  /** 340/22 — the press spring reused for the lift. */
+  spring: SPRINGS.snappy,
+  source: 'motion.ts · CARD_MOTION + SPRINGS.snappy',
+} as const;
+
+/** GSAP vars for the feature card lift. */
+export const featureGridHoverVars = (): MotionVars =>
+  fromSpring(FEATURE_GRID_MOTION.spring);
+
+/** `<fx-pricing-table>` — billing toggle + live price roll. */
+export const PRICING_MOTION = {
+  /** Live price roll — the button rebound cadence (0.34 s). */
+  priceRoll: DURATIONS.normal,
+  priceEase: EASES.outQuart,
+  /** 320/26 — the toggle thumb spring (mirrored by `<fx-toggle>`). */
+  toggleSpring: SPRINGS.tactile,
+  /** Highlighted-tier hairline cross-fade. */
+  badgeFade: DURATIONS.fast,
+  source: 'motion.ts · SPRINGS.tactile + DURATIONS.normal',
+} as const;
+
+/** GSAP vars for a live tier price roll. */
+export const pricingPriceVars = (): MotionVars =>
+  flat(PRICING_MOTION.priceRoll, PRICING_MOTION.priceEase);
+
+/** `<fx-testimonial-grid>` — calm reveal of quote cards. */
+export const TESTIMONIAL_MOTION = {
+  /** 170/22 spatial settle for the card reveal. */
+  revealDuration: SPATIAL_SPRING.duration,
+  revealEase: SPATIAL_SPRING.ease,
+  /** Hairline border cross-fade. */
+  borderFade: DURATIONS.fast,
+  source: 'motion.ts · SPATIAL_SPRING',
+} as const;
+
+/** GSAP vars for the testimonial card reveal. */
+export const testimonialRevealVars = (): MotionVars =>
+  flat(TESTIMONIAL_MOTION.revealDuration, TESTIMONIAL_MOTION.revealEase);
+
+/** `<fx-logo-marquee>` — seamless ticker. */
+export const MARQUEE_MOTION = {
+  /** Seconds per loop when `speed` is omitted. */
+  defaultSpeed: 28,
+  /** Minimum loop length so a sparse list never sprints. */
+  minSpeed: 8,
+  /** Hover / focus pause cross-fade (button hover-out cadence). */
+  pauseFade: DURATIONS.fast,
+  source: 'motion.ts · DURATIONS.fast',
+} as const;
+
+/** `<fx-metrics-band>` — scroll-triggered KPI count-up. */
+export const METRICS_MOTION = {
+  /** Count-up length for each value (s). */
+  countDuration: 0.9,
+  countEase: EASES.outQuart,
+  /** Stagger between neighbouring metrics (s). */
+  stagger: 0.06,
+  source: 'motion.ts · EASES.outQuart',
+} as const;
+
+/** `<fx-cta-section>` — focused conversion reveal. */
+export const CTA_MOTION = {
+  /** 170/22 spatial settle. */
+  revealDuration: SPATIAL_SPRING.duration,
+  revealEase: SPATIAL_SPRING.ease,
+  /** Panel lifts 8 px into place. */
+  revealTravel: 8,
+  source: 'motion.ts · SPATIAL_SPRING',
+} as const;
+
+/** GSAP vars for the CTA panel reveal. */
+export const ctaRevealVars = (): MotionVars =>
+  flat(CTA_MOTION.revealDuration, CTA_MOTION.revealEase);
+
+/** `<fx-newsletter-box>` — tactile validation + confirmation. */
+export const NEWSLETTER_MOTION = {
+  /** 450/12 — the damped harmonic error shake. */
+  shake: SPRINGS.shake,
+  /** Success confirmation pop (340/22). */
+  successSpring: SPRINGS.snappy,
+  /** Error text / border cross-fade. */
+  fieldFade: DURATIONS.fast,
+  source: 'motion.ts · SPRINGS.shake + SPRINGS.snappy',
+} as const;
+
+/** GSAP vars for the success confirmation pop. */
+export const newsletterSuccessVars = (): MotionVars =>
+  fromSpring(NEWSLETTER_MOTION.successSpring);
+
+/** `<fx-faq-section>` — live search filtering. */
+export const FAQ_MOTION = {
+  /** Filter item cross-fade (button hover-out cadence). */
+  filterFade: DURATIONS.fast,
+  filterEase: EASES.outQuart,
+  source: 'motion.ts · DURATIONS.fast',
+} as const;
+
+/** GSAP vars for a filtered FAQ item fade. */
+export const faqFilterVars = (): MotionVars =>
+  flat(FAQ_MOTION.filterFade, FAQ_MOTION.filterEase);
+
+/* ================================================================== *
+ * Phase 5 — Batch 5C (Editorial & Interactive Media Sections)
+ *
+ * Folded in from the temporary `motion-5c.ts` sidecar. Every value is a
+ * read-only, additive derivation from `SPRINGS.snappy`, `SPRINGS.tactile`,
+ * `SPATIAL_SPRING`, `CARD_MOTION`, `PAGINATION_MOTION` and `EASES`. No Tier 0
+ * preset is renamed or re-valued. Reuses the shared `flat()` helper above.
+ * ================================================================== */
+
+/** `<fx-blog-grid>` — editorial index with chip filtering + pagination. */
+export const BLOG_GRID_MOTION = {
+  /** 340/22 — the filter chip selected pop. */
+  chipSpring: SPRINGS.snappy,
+  /** 340/22 — card hover lift shares the press spring. */
+  cardSpring: SPRINGS.snappy,
+  /** Cards enter from 10px below on a calm outQuart settle. */
+  cardTravel: 10,
+  cardDuration: 0.36,
+  cardEase: EASES.outQuart,
+  /** Per-card stagger across the grid (s). */
+  cardStagger: 0.04,
+  /** Hover micro-lift, inherited from the Tier 2 card grammar. */
+  lift: CARD_MOTION.lift,
+  source: 'motion.ts · SPRINGS.snappy + CARD_MOTION + EASES.outQuart',
+} as const;
+
+export interface BlogGridCardVars extends MotionVars {
+  readonly stagger: number;
+  readonly travel: number;
+}
+
+/** GSAP vars for the grid card entry (instant under reduced motion). */
+export const blogGridCardVars = (): BlogGridCardVars =>
+  prefersReducedMotion()
+    ? { duration: 0.001, ease: 'none', stagger: 0, travel: 0 }
+    : {
+        duration: BLOG_GRID_MOTION.cardDuration,
+        ease: BLOG_GRID_MOTION.cardEase,
+        stagger: BLOG_GRID_MOTION.cardStagger,
+        travel: BLOG_GRID_MOTION.cardTravel,
+      };
+
+/** `<fx-article-layout>` — reading progress + auto-tracked TOC. */
+export const ARTICLE_LAYOUT_MOTION = {
+  /** 320/26 — the active TOC indicator glides on the tactile spring. */
+  tocSpring: SPRINGS.tactile,
+  tocDuration: SPRINGS.tactile.duration,
+  tocEase: SPRINGS.tactile.ease,
+  /** Reading-progress fill inherits the calm outQuart settle. */
+  progressEase: EASES.outQuart,
+  /** Scroll offset so a jumped heading clears the sticky progress bar (px). */
+  scrollOffset: 92,
+  /** Active-heading detection threshold from the top of the viewport (px). */
+  activeThreshold: 148,
+  source: 'motion.ts · SPRINGS.tactile + EASES.outQuart',
+} as const;
+
+/** GSAP vars for the TOC active-indicator glide. */
+export const tocIndicatorVars = (): MotionVars =>
+  flat(ARTICLE_LAYOUT_MOTION.tocDuration, ARTICLE_LAYOUT_MOTION.tocEase);
+
+/** `<fx-gallery>` — masonry / polaroid / carousel + lightbox. */
+export const GALLERY_MOTION = {
+  /** 340/22 — hover zoom / lift shares the button press spring. */
+  hoverSpring: SPRINGS.snappy,
+  hoverDuration: SPRINGS.snappy.duration,
+  hoverEaseCss: EASES.spring,
+  /** Masonry image zoom factor on hover. */
+  zoom: 1.04,
+  /** Caption reveal travel (px). */
+  captionLift: 6,
+  /** Polaroid straighten / lift travel (px). */
+  polaroidLift: -6,
+  /** Widest resting polaroid angle (deg). */
+  polaroidMaxAngle: 3,
+  /** 170/22 — the lightbox panel reveal. */
+  lightboxSpring: SPATIAL_SPRING,
+  lightboxDuration: SPATIAL_SPRING.duration,
+  lightboxEase: SPATIAL_SPRING.ease,
+  /** Carousel slide settle (ms, CSS scroll behaviour). */
+  carouselSettle: 0.42,
+  source: 'motion.ts · SPRINGS.snappy + SPATIAL_SPRING',
+} as const;
+
+/** GSAP vars for the gallery hover zoom / lift. */
+export const galleryHoverVars = (): MotionVars =>
+  flat(GALLERY_MOTION.hoverDuration, SPRINGS.snappy.ease);
+
+/** Under reduced motion the polaroid rests flat with zero travel. */
+export const galleryPolaroidAngle = (index: number): number => {
+  if (prefersReducedMotion()) return 0;
+  // Deterministic spread across -3..+3 degrees.
+  const span = GALLERY_MOTION.polaroidMaxAngle * 2 + 1;
+  return ((index * 47) % span) - GALLERY_MOTION.polaroidMaxAngle;
+};
+
+/** `<fx-kanban-board>` — pointer + keyboard drag and drop. */
+export const KANBAN_MOTION = {
+  /** 340/22 — the grabbed card lift. */
+  grabSpring: SPRINGS.snappy,
+  grabDuration: SPRINGS.snappy.duration,
+  grabEase: SPRINGS.snappy.ease,
+  /** Grabbed card lift (px) and scale. */
+  grabLift: -3,
+  grabScale: 1.02,
+  /** Floating ghost scale while dragging. */
+  ghostScale: 1.03,
+  /** Column drop highlight crossfade (s). */
+  dropFade: PAGINATION_MOTION.duration * 0.4,
+  /** Post-drop card settle. */
+  dropDuration: 0.28,
+  dropEase: EASES.outQuart,
+  /** Keyboard reorder nudge magnitude for the live announcement. */
+  step: 1,
+  source: 'motion.ts · SPRINGS.snappy + PAGINATION_MOTION + EASES.outQuart',
+} as const;
+
+/** GSAP vars for a grabbed card / post-drop settle. */
+export const kanbanCardVars = (): MotionVars =>
+  flat(KANBAN_MOTION.grabDuration, KANBAN_MOTION.grabEase);
+
+/** GSAP vars for the post-drop settle. */
+export const kanbanDropVars = (): MotionVars =>
+  flat(KANBAN_MOTION.dropDuration, KANBAN_MOTION.dropEase);

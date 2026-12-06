@@ -2,14 +2,14 @@ import { gsap } from 'gsap';
 
 import { FxElement } from '../atoms/base';
 import { playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
 import {
   EDITORIAL_MENU_MOTION,
   editorialCurtainVars,
   editorialExitVars,
   editorialHoverVars,
   editorialLinkVars,
-} from '../tokens/motion-5a';
+  prefersReducedMotion,
+} from '../tokens/motion';
 import '../atoms/fx-close-button';
 
 interface MenuItem {

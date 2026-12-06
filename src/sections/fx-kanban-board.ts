@@ -2,8 +2,7 @@ import { gsap } from 'gsap';
 
 import { FxElement } from '../atoms/base';
 import { playSuccess, playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
-import { KANBAN_MOTION, kanbanCardVars } from '../tokens/motion-5c';
+import { KANBAN_MOTION, kanbanCardVars, prefersReducedMotion } from '../tokens/motion';
 import '../molecules/fx-avatar-group';
 import '../atoms/fx-badge';
 import '../atoms/fx-icon';

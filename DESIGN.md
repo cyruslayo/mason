@@ -662,7 +662,49 @@ travel on the tactile spring so both read as the same connected-progress motion.
 
 ---
 
-## Tier 1 Atoms
+## Extracted Motion DNA — Tier 4 Sections (Phase 5: Batches 5A / 5B / 5C)
+
+Folded in from the temporary `motion-5a / 5b / 5c` sidecars during the Phase 5
+post-merge integration pass; every constant now lives in `src/tokens/motion.ts`
+under the three Phase 5 domain sections. **None** of the seventeen sections ship
+an `.exode` reference of their own, so each preset is an additive, read-only
+derivation from the codified DNA above — no Tier 0/1/2/3 preset is renamed or
+re-valued.
+
+| Preset | Derived from | Carries |
+| --- | --- | --- |
+| `ANNOUNCEMENT_MOTION` | `ALERT_MOTION` (0.22 s, `power2.in`) | height/opacity collapse before `fx-dismiss`, `0.4` top-hairline sheen |
+| `HERO_MOTION` | `EASES.outQuart` | staggered kinetic entrance `0.06 s` per element, `16 px` travel, `24 px` parallax ceiling |
+| `EDITORIAL_MENU_MOTION` | `SPATIAL_SPRING` (170/22) + `SPRINGS.tactile` (320/26) | curtain reveal `0.46 s` (`scale 0.96 → 1`), `0.18 s` exit, `0.045 s` link stagger / `24 px` travel, `10 px` active shift, `0.38` sibling dim |
+| `FOOTER_MOTION` | `DURATIONS.fast` + `SPRINGS.snappy` | `0.20 s` hover crossfade, `-2 px` social lift |
+| `ERROR_PAGE_MOTION` | `SPATIAL_SPRING` (170/22) | status-code entrance `0.46 s` (`scale 0.94 → 1`, `10 px` travel), `0.5` crosshair opacity |
+| `FEATURE_GRID_MOTION` | `CARD_MOTION` + `SPRINGS.snappy` | pointer-sheen radius `180 px` at `0.55` peak, `-2 px` lift, `0.20 s` sheen fade |
+| `PRICING_MOTION` | `SPRINGS.tactile` + `DURATIONS.normal` | live price roll `0.34 s` on `outQuart`, toggle thumb on tactile, `0.20 s` badge fade |
+| `TESTIMONIAL_MOTION` / `CTA_MOTION` | `SPATIAL_SPRING` | calm card/panel reveal `0.46 s`, CTA lifts `8 px`, `0.20 s` border fade |
+| `MARQUEE_MOTION` | `DURATIONS.fast` | `28 s` default loop, `8 s` floor, `0.20 s` hover pause fade |
+| `METRICS_MOTION` | `EASES.outQuart` | KPI count-up `0.9 s`, `0.06 s` neighbour stagger |
+| `NEWSLETTER_MOTION` | `SPRINGS.shake` (450/12) + `SPRINGS.snappy` | damped error shake, success pop on snappy, `0.20 s` field fade |
+| `FAQ_MOTION` | `DURATIONS.fast` + `EASES.outQuart` | filtered-item crossfade `0.20 s` |
+| `BLOG_GRID_MOTION` | `SPRINGS.snappy` + `CARD_MOTION` + `EASES.outQuart` | chip/card pop on snappy, card entry `0.36 s` / `10 px` travel / `0.04 s` stagger, `-2 px` lift |
+| `ARTICLE_LAYOUT_MOTION` | `SPRINGS.tactile` + `EASES.outQuart` | TOC indicator glide `0.34 s` on tactile, progress fill on `outQuart`, `92 px` jump offset, `148 px` active threshold |
+| `GALLERY_MOTION` | `SPRINGS.snappy` + `SPATIAL_SPRING` | hover zoom `1.04` / `-6 px` polaroid lift, `3°` max resting angle (flat under reduced motion), lightbox reveal `0.46 s` |
+| `KANBAN_MOTION` | `SPRINGS.snappy` + `PAGINATION_MOTION` + `EASES.outQuart` | grabbed-card lift `-3 px` / `1.02` scale, `1.03` ghost, drop settle `0.28 s` on `outQuart` |
+
+Each helper (`heroEntryVars`, `editorialLinkVars`, `pricingPriceVars`,
+`blogGridCardVars`, `galleryPolaroidAngle`, `kanbanDropVars`, …) flattens to
+`{ duration, ease }` (or `0` seconds) and collapses to `0.001 s / none` under
+`prefersReducedMotion()`, so state still changes while the travel is removed.
+
+**Sections are large, calm surfaces.** The whole tier leans on
+`SPATIAL_SPRING` (170/22) for anything the size of a panel or a page — hero
+media, menu curtain, error page, testimonial and CTA reveals — and reserves the
+`320/26` tactile spring for the one thing that must feel directly handled: the
+gliding editorial links, the pricing thumb, the TOC indicator and the grabbed
+card. Content that simply arrives (hero stamp, blog cards, KPI counts) settles on
+`outQuart`. No section invents a new physics constant; the tier is a pure
+re-composition of the DNA above.
+
+
 
 Every atom below is exported from and registered by `src/index.ts` (idempotent
 `customElements.define`). **Surfaces** marks where each atom is primarily
@@ -1043,13 +1085,93 @@ palette.
 
 ---
 
+## Tier 4 Sections
+
+Every section below is exported from and registered by `src/index.ts`
+(idempotent `customElements.get`-guarded `define`), composed purely from the
+Tier 1–3 surface. Each was built in its own parallel worktree — Batch 5A (hero &
+navigation), 5B (conversion & social proof) and 5C (editorial & interactive
+media) — and composed through the public attribute API, named slots and
+composed events with **no cross-section imports** (a section may only compose
+Tier 1–3 primitives, never another section).
+
+**Surfaces**: *Blog* (marketing/reading), *Web App* (authenticated product UI),
+*Dashboard* (data-dense telemetry/analytics), *AI* (assistant/conversation).
+
+### Boolean opt-out convention
+
+Every section treats a boolean attribute as **presence-on**. A flag is enabled
+either by its bare presence (`parallax`, `searchable`, `selectable`) or by any
+value other than the string `"false"`. To turn a default-on feature off you must
+write the string form `="false"`:
+
+```html
+<fx-announcement-bar dismissible="false">   <!-- no close button -->
+<fx-pricing-table show-toggle="false">      <!-- no monthly/annual toggle -->
+<fx-gallery lightbox="false">               <!-- plates don't open a lightbox -->
+<fx-kanban-board draggable-cards="false">   <!-- read-only board -->
+<fx-hero parallax="false">                  <!-- no scroll-linked offset -->
+```
+
+A bare `dismissible` (or `dismissible=""`) means **on** — the string `"false"`,
+not emptiness, is the opt-out. This differs from the naive "any attribute
+disables the default" habit, so the showcase and stories always spell the
+opt-out explicitly.
+
+### Tier 4 Sections Inventory
+
+| Tag | Batch | Key attributes | Events | Primary product surfaces |
+| --- | --- | --- | --- | --- |
+| `<fx-announcement-bar>` | 5A | `variant` (`darkroom`/`accent`/`subtle`), `badge`, `message`, `cta-label`, `cta-href`, `dismissible`, `storage-key`; slots default / `action` | `fx-dismiss` `{ variant }` | Blog, Web App — top release banner |
+| `<fx-hero>` | 5A | `layout` (`centered`/`split`/`minimal`), `eyebrow`, `badge`, `badge-message`, `headline`, `subheadline`, `primary-label`/`-href`, `secondary-label`/`-href`, `parallax`, `grid-backdrop`; slots `media` / `proof` | `fx-primary-click`, `fx-secondary-click` | Blog — above-the-fold hero |
+| `<fx-editorial-menu>` | 5A | `brand`, `meta-text`, `items`, `secondary-items`, `open`; slots `trigger` / `aside`; methods `show()` / `hide()` / `toggle()`, getter `isOpen` | `fx-open`, `fx-navigate` `{ id }`, `fx-close` `{ reason }` | Blog — full-screen flash menu (`<dialog>`) |
+| `<fx-footer>` | 5A | `brand`, `tagline`, `copyright`, `columns`, `socials`, `variant` (`columns`/`compact`), `bordered`; slots `newsletter` / `legal` | `fx-navigate` `{ label }` | Blog, Web App — multi-column footer |
+| `<fx-error-page>` | 5A | `code`, `title`, `description`, `primary-label`/`-href`, `secondary-label`/`-href`, `icon`, `compact` | `fx-primary-click`, `fx-secondary-click` | Blog, Web App — 404/500/403/maintenance |
+| `<fx-feature-grid>` | 5B | `eyebrow`, `title`, `description`, `columns` (`2`/`3`/`4`), `variant` (`cards`/`minimal`/`bordered`), `items` | `fx-feature-click` `{ title }` | Blog — capability cards + pointer sheen |
+| `<fx-pricing-table>` | 5B | `eyebrow`, `title`, `description`, `billing` (`monthly`/`annual`), `currency`, `annual-badge`, `show-toggle`, `tiers` | `fx-billing-change` `{ billing }`, `fx-select-tier` `{ id, billing }` | Blog — pricing with live price roll |
+| `<fx-testimonial-grid>` | 5B | `eyebrow`, `title`, `description`, `layout` (`grid`/`masonry`/`featured`), `columns` (`2`/`3`), `items` | — | Blog — quote grid |
+| `<fx-logo-marquee>` | 5B | `label`, `speed`, `direction` (`left`/`right`), `pause-on-hover`, `variant` (`marquee`/`grid`), `items` | — | Blog — trusted-by ticker |
+| `<fx-metrics-band>` | 5B | `eyebrow`, `title`, `variant` (`band`/`cards`/`divided`), `items` | — | Blog, Dashboard — KPI count-up band |
+| `<fx-cta-section>` | 5B | `eyebrow`, `title`, `description`, `primary-label`/`-href`, `secondary-label`/`-href`, `align`, `variant` | — | Blog — focused conversion panel |
+| `<fx-newsletter-box>` | 5B | `eyebrow`, `title`, `description`, `placeholder`, `button-label`, `privacy-note`, `layout` (`inline`/`stacked`), `state` (`idle`/`submitting`/`success`/`error`), `success-message` | `fx-subscribe` `{ email }` | Blog — tactile newsletter form |
+| `<fx-faq-section>` | 5B | `eyebrow`, `title`, `description`, `layout` (`stacked`/`split`), `searchable`, `multiple`, `items` | — | Blog — searchable accordion |
+| `<fx-article-layout>` | 5C | `title`, `subtitle`, `category`, `date`, `read-time`, `author-name`, `author-role`, `author-avatar`, `cover`, `show-toc`, `show-progress`, `headings`; default slot (prose) + `footer` slot | `fx-toc-navigate` `{ id }` | Blog — reading progress + auto TOC |
+| `<fx-blog-grid>` | 5C | `eyebrow`, `title`, `description`, `posts`, `columns` (`2`/`3`), `page-size`, `show-featured`, `show-filters`, `active-category` | `fx-category-change` `{ category }`, `fx-post-select` `{ id, post }` | Blog — filtered editorial index |
+| `<fx-gallery>` | 5C | `items`, `layout` (`masonry`/`polaroid`/`carousel`), `columns` (`2`/`3`/`4`), `lightbox`, `active-index` | `fx-select` `{ index }`, `fx-lightbox-change` `{ open, index }` | Blog — image grid + keyboard lightbox |
+| `<fx-kanban-board>` | 5C | `columns`, `draggable-cards`, `show-add` | `fx-card-move` `{ cardId, fromColumnId, toColumnId, toIndex }`, `fx-card-click` `{ card }`, `fx-add-card` `{ columnId }` | Dashboard, Web App — drag-and-drop board |
+
+### Section count
+
+5 Batch 5A + 8 Batch 5B + 4 Batch 5C = **17 registered Tier 4 section tags**,
+for a library total of **36 atoms + 37 molecules/controls + 17 organisms + 17
+sections = 107 registered custom elements**, all defined idempotently by the
+single `ELEMENTS` registry in `src/index.ts`.
+
+### Section composition
+
+The `Sections/Landing & Editorial Showcase` story composes all three batches into
+one continuous page: a 5A `<fx-announcement-bar>` + `<fx-editorial-menu>` +
+`<fx-hero>` landing stack, the 5B conversion run (logo marquee → metrics band →
+feature grid → testimonials → pricing table → FAQ → newsletter → CTA) closed by
+the 5A `<fx-footer>`, then a 5C editorial stack (blog grid → article layout →
+gallery → kanban board → compact error page). Every image is an inline SVG
+data-URI, so it renders fully offline and identically in both themes.
+
+---
+
 ## Verification
 
 `scratch-tools/verify.mjs` drives the built Storybook in headless Chrome via
 `playwright-core` (system Chrome, no bundled browser). It asserts measured
 pill geometry and mid-flight stretch, top-layer stacking, keyboard selection,
 toast stacking/timers, slider pointer and keyboard input, plus reduced-motion
-and light-theme behaviour. Run it with the static server up:
+and light-theme behaviour. The Phase 5 cross-batch smoke pass (107-tag
+`customElements.get` count, duplicate-story-id detection, and the interactive
+section checks — announcement dismiss, editorial-menu Esc, pricing
+monthly↔annual roll, newsletter validate + submit, blog category filter, gallery
+lightbox open/Esc, kanban `Space → ArrowRight → Space` — plus regression
+spot-checks on the prior showcases) is driven the same way against the
+`Sections/Landing & Editorial Showcase`. Run it with the static server up:
 
 ```bash
 node scratch-tools/serve.mjs storybook-static 7007
