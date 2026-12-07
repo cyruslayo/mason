@@ -1,6 +1,5 @@
 import 'mason/tokens.css';
-import 'mason';
-import { toast, type ChatMessage } from 'mason';
+import { registerAll, registerLucideLibrary, toast, type ChatMessage } from 'mason';
 import { fxTransition } from 'mason/kinetic';
 import {
   createMasonThemeAdapter,
@@ -32,22 +31,37 @@ import {
   masonDashboardCatalog,
   masonEditorialCatalog,
 } from '../../../src/weaver/catalogs';
+import { createBrowserMockFetch } from './browser-mock-fetch';
 import './styles.css';
 
 interface HealthPayload {
   ok: boolean;
-  mode: 'mock' | 'live';
+  mode: 'mock' | 'live' | 'browser-mock';
   provider: string;
   model: string;
   packs: MasonPackName[];
 }
 
-const ACCENT_SWATCHES = [
-  { label: 'Indigo', hex: '#6366f1' },
-  { label: 'Emerald', hex: '#10b981' },
-  { label: 'Vermilion', hex: '#ef4444' },
-  { label: 'Amber', hex: '#f59e0b' },
-] as const;
+const ACCENT_SWATCHES: ReadonlyArray<{ label: string; hex: string; onAccent: string }> = [
+  { label: 'Indigo', hex: '#4f46e5', onAccent: '#ffffff' },
+  { label: 'Emerald', hex: '#047857', onAccent: '#ffffff' },
+  { label: 'Vermilion', hex: '#dc2626', onAccent: '#ffffff' },
+  { label: 'Amber', hex: '#f59e0b', onAccent: '#111214' },
+  { label: 'Cyan', hex: '#0e7490', onAccent: '#ffffff' },
+];
+
+const urlParams = new URLSearchParams(window.location.search);
+const isStaticBuild = import.meta.env.VITE_STUDIO_STATIC === 'true';
+const forceBrowserMode = isStaticBuild || urlParams.get('mode') === 'browser';
+const rawDelay = urlParams.get('delay');
+const parsedDelay = rawDelay !== null ? Number(rawDelay) : Number.NaN;
+const browserDelayMs = Number.isFinite(parsedDelay) && parsedDelay >= 0 ? parsedDelay : 90;
+
+registerAll();
+registerLucideLibrary(isStaticBuild ? '../icons/lucide' : './icons/lucide');
+
+const browserMockFetch = createBrowserMockFetch({ delayMs: browserDelayMs });
+let backendFetch: typeof globalThis.fetch = forceBrowserMode ? browserMockFetch : globalThis.fetch;
 
 const PACK_PROMPTS: Readonly<Record<MasonPackName, ReadonlyArray<{ label: string; prompt: string }>>> = {
   dashboard: [
@@ -116,6 +130,9 @@ if (!appRoot) {
 let activePack: MasonPackName = 'dashboard';
 let activeThemeMode: 'dark' | 'light' = 'dark';
 let activeAccent: string = ACCENT_SWATCHES[0].hex;
+let activeOnAccent: string = ACCENT_SWATCHES[0].onAccent;
+document.documentElement.style.setProperty('--fx-accent', activeAccent);
+document.documentElement.style.setProperty('--fx-on-accent', activeOnAccent);
 let activeSurfaceId: string | null = null;
 let activeMount: MasonMount | null = null;
 let activeAbortController: AbortController | null = null;
@@ -149,26 +166,50 @@ const packGroup = el('fx-button-group', {
   ]),
 });
 
-const swatchGroup = el('div', { class: 'swatch-group', 'aria-label': 'OKLCH Accent Swatches' });
-const swatchButtons = ACCENT_SWATCHES.map((swatch, idx) => {
-  const btn = el('button', {
-    type: 'button',
-    class: 'swatch-btn',
-    title: `${swatch.label} (${swatch.hex})`,
-    'aria-label': `Accent ${swatch.label}`,
-    'data-hex': swatch.hex,
-    'data-active': idx === 0 ? 'true' : 'false',
-  });
-  btn.style.backgroundColor = swatch.hex;
-  return btn;
-});
-swatchGroup.append(...swatchButtons);
+const swatchButtons: HTMLButtonElement[] = [];
 
-const themeToggleBtn = el('fx-button', { size: 'sm', variant: 'secondary' }, 'Light Mode');
+function createSwatchGroup(): HTMLDivElement {
+  const group = el('div', { class: 'swatch-group', role: 'group', 'aria-label': 'OKLCH Accent Swatches' });
+  for (const swatch of ACCENT_SWATCHES) {
+    const btn = el('button', {
+      type: 'button',
+      class: 'swatch-btn',
+      title: `${swatch.label} (${swatch.hex})`,
+      'aria-label': `Accent ${swatch.label}`,
+      'aria-pressed': swatch.hex === activeAccent ? 'true' : 'false',
+      'data-hex': swatch.hex,
+      'data-on-accent': swatch.onAccent,
+      'data-active': swatch.hex === activeAccent ? 'true' : 'false',
+    });
+    const dot = el('span', { class: 'swatch-dot', 'aria-hidden': 'true' });
+    dot.style.backgroundColor = swatch.hex;
+    btn.append(dot);
+    swatchButtons.push(btn);
+    group.append(btn);
+  }
+  return group;
+}
+
+const swatchGroup = createSwatchGroup();
+
+const themeToggleBtn = el('fx-button', { size: 'sm', variant: 'secondary', 'aria-pressed': 'true' }, 'Light Mode');
 const paletteBtn = el('fx-button', { size: 'sm', variant: 'ghost', title: 'Open Command Palette' }, '⌘K');
 
-navControls.append(packGroup, swatchGroup, themeToggleBtn, paletteBtn);
+const navLinks = el('div', { class: 'studio-nav-links' });
+const explorerLink = el('a', { class: 'studio-nav-link', href: '../' }, '← Explorer');
+const storybookLink = el('a', { class: 'studio-nav-link', href: '../storybook/' }, 'Storybook ↗');
+navLinks.append(explorerLink, storybookLink);
+
+navControls.append(packGroup, swatchGroup, themeToggleBtn, paletteBtn, navLinks);
 navbar.append(brandWrap, navControls);
+
+const mobileUtilityBar = el('div', { class: 'mobile-utility-bar' });
+const mobileSwatchGroup = createSwatchGroup();
+const mobileNavLinks = el('div', { class: 'studio-nav-links' });
+const mobileExplorerLink = el('a', { class: 'studio-nav-link', href: '../' }, '← Explorer');
+const mobileStorybookLink = el('a', { class: 'studio-nav-link', href: '../storybook/' }, 'Storybook ↗');
+mobileNavLinks.append(mobileExplorerLink, mobileStorybookLink);
+mobileUtilityBar.append(mobileSwatchGroup, mobileNavLinks);
 
 // 2. Main <fx-split-pane>
 const splitPane = el('fx-split-pane', {
@@ -281,7 +322,7 @@ const commandPalette = el('fx-command-palette', {
 });
 const toastStack = el('fx-toast-stack', { position: 'bottom-right' });
 
-shell.append(navbar, splitPane, commandPalette, toastStack);
+shell.append(navbar, mobileUtilityBar, splitPane, commandPalette, toastStack);
 appRoot.append(shell);
 
 // Helpers for UI updates
@@ -327,6 +368,8 @@ function applyThemeToSurfaceHost() {
   for (const [prop, val] of Object.entries(adapted.customProperties)) {
     surfaceHost.style.setProperty(prop, val);
   }
+  surfaceHost.style.setProperty('--fx-accent', activeAccent);
+  surfaceHost.style.setProperty('--fx-on-accent', activeOnAccent);
   surfaceHost.setAttribute('data-theme', activeThemeMode);
 }
 
@@ -453,7 +496,7 @@ const studioFetch: typeof globalThis.fetch = async (input, init) => {
       surfaceId: `studio-${activePack}`,
       theme: { mode: activeThemeMode, primaryColor: activeAccent, radius: 'md' },
     };
-    return globalThis.fetch(input, {
+    return backendFetch(input, {
       ...init,
       body: JSON.stringify(enrichedBody),
     });
@@ -463,7 +506,7 @@ const studioFetch: typeof globalThis.fetch = async (input, init) => {
     const baseBody = typeof init.body === 'string' ? JSON.parse(init.body) : {};
     const sid = baseBody?.message?.action?.surfaceId ?? activeSurfaceId;
     const surfaceDataModel = sid ? masonRuntime.runtime.getSurface(sid)?.dataModel ?? {} : {};
-    const res = await globalThis.fetch(input, {
+    const res = await backendFetch(input, {
       ...init,
       body: JSON.stringify({
         ...baseBody,
@@ -533,16 +576,23 @@ function toggleThemeMode() {
     activeThemeMode = activeThemeMode === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', activeThemeMode);
     themeToggleBtn.textContent = activeThemeMode === 'dark' ? 'Light Mode' : 'Dark Mode';
+    themeToggleBtn.setAttribute('aria-pressed', activeThemeMode === 'dark' ? 'true' : 'false');
     applyThemeToSurfaceHost();
   });
 }
 
-function setAccentColor(hex: string) {
+function setAccentColor(hex: string, onAccent?: string) {
+  const matched = ACCENT_SWATCHES.find((s) => s.hex === hex);
+  const resolvedOnAccent = onAccent ?? matched?.onAccent ?? '#ffffff';
   void fxTransition(() => {
     activeAccent = hex;
+    activeOnAccent = resolvedOnAccent;
     document.documentElement.style.setProperty('--fx-accent', hex);
+    document.documentElement.style.setProperty('--fx-on-accent', resolvedOnAccent);
     for (const btn of swatchButtons) {
-      btn.setAttribute('data-active', btn.getAttribute('data-hex') === hex ? 'true' : 'false');
+      const isMatch = btn.getAttribute('data-hex') === hex;
+      btn.setAttribute('data-active', isMatch ? 'true' : 'false');
+      btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
     }
     applyThemeToSurfaceHost();
   });
@@ -671,7 +721,8 @@ packGroup.addEventListener('fx-change', (evt) => {
 for (const btn of swatchButtons) {
   btn.addEventListener('click', () => {
     const hex = btn.getAttribute('data-hex');
-    if (hex) setAccentColor(hex);
+    const onAccent = btn.getAttribute('data-on-accent') ?? undefined;
+    if (hex) setAccentColor(hex, onAccent);
   });
 }
 
@@ -738,6 +789,8 @@ commandPalette.setAttribute(
     { id: 'run-demo', label: 'Stream Quick Demo for Active Pack', group: 'Agent', shortcut: 'R' },
     { id: 'replay-trace', label: 'Replay & Verify Weaver Trace', group: 'Diagnostics', shortcut: 'V' },
     { id: 'reset-stage', label: 'Reset Live A2UI Stage', group: 'Stage' },
+    { id: 'nav-explorer', label: '← Back to Component Explorer', group: 'Navigation' },
+    { id: 'nav-storybook', label: 'Open Full Storybook ↗', group: 'Navigation' },
   ]),
 );
 
@@ -769,28 +822,57 @@ commandPalette.addEventListener('fx-select', (evt) => {
     case 'reset-stage':
       resetStage();
       break;
+    case 'nav-explorer':
+      window.location.href = '../';
+      break;
+    case 'nav-storybook':
+      window.open('../storybook/', '_blank', 'noopener');
+      break;
   }
 });
 
-// Initial setup & health check
+// Responsive split-pane orientation
+const compactMedia = window.matchMedia('(max-width: 860px)');
+const syncSplitOrientation = () => {
+  splitPane.setAttribute('orientation', compactMedia.matches ? 'vertical' : 'horizontal');
+};
+syncSplitOrientation();
+compactMedia.addEventListener('change', syncSplitOrientation);
+
+// Initial setup & automatic mode selection
 renderQuickChips();
 refreshPromptDiagnostics();
 
-void (async () => {
-  try {
-    const res = await globalThis.fetch('/api/health');
-    if (!res.ok) return;
-    const health = (await res.json()) as HealthPayload;
-    if (health.mode === 'live') {
-      modeBadge.textContent = `Live: ${health.provider}`;
-      modeBadge.setAttribute('variant', 'success');
-    } else {
-      modeBadge.textContent = 'Mock Stream';
-      modeBadge.setAttribute('variant', 'accent');
+function activateBrowserMockMode(reason: string) {
+  backendFetch = browserMockFetch;
+  modeBadge.textContent = 'Browser Mock';
+  modeBadge.setAttribute('variant', 'accent');
+  modeBadge.title =
+    'Deterministic in-browser A2UI v0.9.1 SSE stream. Clone the repo and run `npm run studio:server` to connect live LLM keys.';
+  appendStreamLog('HEALTH', `mode=browser-mock (${reason}) delay=${browserDelayMs}ms`);
+}
+
+if (forceBrowserMode) {
+  activateBrowserMockMode(isStaticBuild ? 'static-pages' : 'query-override');
+} else {
+  void (async () => {
+    try {
+      const res = await globalThis.fetch('/api/health', { signal: AbortSignal.timeout(1500) });
+      if (!res.ok) {
+        activateBrowserMockMode(`http-${res.status}`);
+        return;
+      }
+      const health = (await res.json()) as HealthPayload;
+      if (health.mode === 'live') {
+        modeBadge.textContent = `Live: ${health.provider}`;
+        modeBadge.setAttribute('variant', 'success');
+      } else {
+        modeBadge.textContent = 'Mock Stream';
+        modeBadge.setAttribute('variant', 'accent');
+      }
+      appendStreamLog('HEALTH', `mode=${health.mode} provider=${health.provider} model=${health.model}`);
+    } catch {
+      activateBrowserMockMode('server-unreachable-fallback');
     }
-    appendStreamLog('HEALTH', `mode=${health.mode} provider=${health.provider} model=${health.model}`);
-  } catch {
-    modeBadge.textContent = 'Server Offline';
-    modeBadge.setAttribute('variant', 'danger');
-  }
-})();
+  })();
+}

@@ -85,7 +85,8 @@
     "build-storybook": "storybook build",
     "site:dev": "vite --config site/vite.config.ts",
     "site:build": "vite build --config site/vite.config.ts",
-    "build:pages": "npm run site:build && npm run build-storybook && node scripts/build-pages.mjs",
+    "studio:build": "vite build --config examples/agent-studio/vite.config.ts",
+    "build:pages": "npm run site:build && npm run studio:build && npm run build-storybook && node scripts/build-pages.mjs",
     "studio:server": "node examples/agent-studio/server/server.mjs",
     "studio:dev": "vite --config examples/agent-studio/vite.config.ts"
   },

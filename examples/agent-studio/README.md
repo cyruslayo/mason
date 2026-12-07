@@ -4,16 +4,26 @@ Live agentic reference application connecting **`mason/weaver` (`v1.1.0`)** and 
 
 ## Architecture
 
+- **Shared Scenarios (`examples/agent-studio/shared/`):**
+  - `mock-scenarios.mjs`: Browser-safe, deterministic A2UI v0.9.1 envelope generators and action-reply handlers shared identically between Node (`server/mock-agent.mjs`) and the in-browser SSE transport (`src/browser-mock-fetch.ts`).
 - **Backend (`examples/agent-studio/server/`):**
   - `server.mjs`: Pure-Node `http.createServer` exposing `GET /api/health`, `POST /api/chat` (`text/event-stream`), and `POST /api/action` (`text/event-stream`).
-  - `mock-agent.mjs`: Deterministic, zero-key A2UI v0.9.1 SSE streamer for all three Mason packs (`dashboard`, `core`, `editorial`) plus interactive action round-trips (`approve_item`, `approve`, `request_changes`, `subscribe_newsletter`, `select_tier`, `start_trial`).
+  - `mock-agent.mjs`: Thin Node wrapper over `../shared/mock-scenarios.mjs` honoring `MOCK_DELAY_MS`.
   - `llm-provider.mjs`: Pluggable live LLM streaming adapter supporting OpenAI (and OpenAI-compatible endpoints via `LLM_BASE_URL`), Google Gemini, and Anthropic Claude. Uses `generateA2UIV091Prompt()` (`mode: "create"` on first turn, `"edit"` on follow-ups), strips Markdown code fences via `JsonlDecoder`, validates every envelope against a server-side `WeaverRuntime`, and performs a 1-shot self-repair retry using `describeWeaverError()` on validation failure.
   - `catalogs.mjs`: Pure-Node mirror of Mason's three A2UI catalogs, theme schema, and golden examples.
 - **Frontend (`examples/agent-studio/src/`):**
   - Dogfoods `<fx-navbar>`, `<fx-split-pane>`, `<fx-chat-thread>`, `<fx-button-group>`, `<fx-tabs>`, `<fx-chip>`, `<fx-copy-button>`, `<fx-shader-surface>`, `<fx-command-palette>`, `<fx-empty-state>`, and `<fx-toast-stack>` with zero HTML sinks.
   - Connects `createMasonWebRuntime()` + `createA2UITransportSession()` + `createBrowserA2UIHttpSseTransport()` + `createWeaverTraceRecorder()` + `replayWeaverTrace()`.
 
-## Running in Zero-Key Mock Mode
+## Browser-Only Mock Mode (Static / GitHub Pages)
+
+Agent Studio builds statically via `npm run studio:build` into `dist-studio/` and deploys at `/mason/studio/` inside `dist-pages/`:
+
+- When `VITE_STUDIO_STATIC=true` (production `vite build`) or `?mode=browser` is present, Studio boots directly into `createBrowserMockFetch()` with **zero** `/api/health` network requests.
+- In local `npm run studio:dev`, Studio probes `/api/health` first and automatically falls back to `Browser Mock` if `server.mjs` is not running.
+- Pass `?delay=30` (ms, default `90`) to tune mock SSE pacing.
+
+## Running in Zero-Key Local Server Mode
 
 Start the backend (port `6120`) and Vite dev server (port `6121`, proxying `/api/*` to `6120`) in two terminals:
 

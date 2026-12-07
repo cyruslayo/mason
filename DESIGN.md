@@ -50,6 +50,13 @@ System.
 > instant accent sync; added `<fx-hero heading-level="1|2">` and centered copy
 > alignment; added `<fx-command-palette>` focus restoration, `<fx-search-input>`
 > `:focus-within` ring, and `<fx-icon-button aria-pressed>` forwarding.
+>
+> **Agent Studio Browser Mock Mode (`/mason/studio/`)** — `examples/agent-studio/`
+> now shares browser-safe A2UI v0.9.1 scenarios (`shared/mock-scenarios.mjs`)
+> with an in-browser `ReadableStream` SSE adapter (`src/browser-mock-fetch.ts`),
+> booting directly in static GitHub Pages builds (`VITE_STUDIO_STATIC=true`,
+> `?mode=browser`, `?delay=ms`) with zero `/api/health` 404s and clean subpath
+> Lucide icon resolution.
 
 ---
 

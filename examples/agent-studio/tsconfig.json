@@ -7,5 +7,5 @@
       "mason/kinetic": ["../../src/entries/kinetic.ts"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "shared/mock-scenarios.d.mts"]
 }

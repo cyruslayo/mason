@@ -449,7 +449,7 @@ body {
   white-space: nowrap;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1020px) {
   .explorer-nav-actions {
     flex-wrap: nowrap;
     gap: 8px;

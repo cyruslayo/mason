@@ -111,6 +111,14 @@ palette.setAttribute(
       keywords: 'icons lucide glyphs svg',
     },
     {
+      id: 'route:studio',
+      label: 'Open Agent Studio (Live A2UI Demo)',
+      group: 'Navigation',
+      description: 'Interactive browser-mock A2UI v0.9.1 SSE studio at ./studio/',
+      icon: 'sparkles',
+      keywords: 'studio agent a2ui sse weaver demo',
+    },
+    {
       id: 'route:storybook',
       label: 'Open Full Storybook',
       group: 'Navigation',
@@ -134,6 +142,7 @@ palette.addEventListener('fx-select', (ev: Event) => {
   const id = detail?.item?.id ?? '';
   if (id === 'route:overview') navigateTo('overview');
   else if (id === 'route:icons') navigateTo('icons');
+  else if (id === 'route:studio') window.location.href = './studio/';
   else if (id === 'route:storybook') window.open('./storybook/', '_blank', 'noopener');
   else if (id.startsWith('tag:')) navigateTo(id.slice(4));
 });
@@ -265,13 +274,18 @@ const toggleTheme = (): void => {
 themeBtn.addEventListener('click', toggleTheme);
 mobileThemeBtn.addEventListener('click', toggleTheme);
 
-// Storybook link
+// Agent Studio + Storybook links
+const studioNavLink = document.createElement('a');
+studioNavLink.className = 'storybook-nav-link';
+studioNavLink.href = './studio/';
+studioNavLink.textContent = 'Agent Studio ↗';
+
 const sbNavLink = document.createElement('a');
 sbNavLink.className = 'storybook-nav-link';
 sbNavLink.href = './storybook/';
 sbNavLink.textContent = 'Storybook ↗';
 
-navActions.append(searchBtn, swatchBar, themeBtn, sbNavLink);
+navActions.append(searchBtn, swatchBar, themeBtn, studioNavLink, sbNavLink);
 navbar.append(brandLink, navActions);
 
 // Shell + Sidebar + Main
@@ -318,11 +332,15 @@ sidebarMobileUtils.slot = 'footer';
 sidebarMobileUtils.className = 'sidebar-mobile-utils';
 const mobileSwatchBar = createSwatchGroup();
 syncSwatchState();
+const mobileStudioLink = document.createElement('a');
+mobileStudioLink.className = 'storybook-nav-link';
+mobileStudioLink.href = './studio/';
+mobileStudioLink.textContent = 'Agent Studio ↗';
 const mobileSbLink = document.createElement('a');
 mobileSbLink.className = 'storybook-nav-link';
 mobileSbLink.href = './storybook/';
 mobileSbLink.textContent = 'Storybook ↗';
-sidebarMobileUtils.append(mobileSwatchBar, mobileThemeBtn, mobileSbLink);
+sidebarMobileUtils.append(mobileSwatchBar, mobileThemeBtn, mobileStudioLink, mobileSbLink);
 sidebar.append(sidebarMobileUtils);
 
 const main = document.createElement('main');
@@ -389,6 +407,13 @@ const renderOverview = (): void => {
   exploreBtn.textContent = 'Explore Components';
   exploreBtn.addEventListener('click', () => navigateTo('fx-button'));
 
+  const studioHeroBtn = document.createElement('fx-button');
+  studioHeroBtn.setAttribute('variant', 'secondary');
+  studioHeroBtn.textContent = 'Agent Studio ↗';
+  studioHeroBtn.addEventListener('click', () => {
+    window.location.href = './studio/';
+  });
+
   const sbBtn = document.createElement('fx-button');
   sbBtn.setAttribute('variant', 'secondary');
   sbBtn.textContent = 'Open Full Storybook ↗';
@@ -399,7 +424,7 @@ const renderOverview = (): void => {
   iconsBtn.textContent = 'Browse 2,590 Icons';
   iconsBtn.addEventListener('click', () => navigateTo('icons'));
 
-  actions.append(exploreBtn, sbBtn, iconsBtn);
+  actions.append(exploreBtn, studioHeroBtn, sbBtn, iconsBtn);
 
   const stats = document.createElement('div');
   stats.className = 'overview-stats';

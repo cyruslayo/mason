@@ -1,8 +1,12 @@
 import path from 'node:path';
 import { defineConfig } from 'vite';
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  base: './',
   root: path.resolve(__dirname),
+  define: {
+    'import.meta.env.VITE_STUDIO_STATIC': JSON.stringify(command === 'build' ? 'true' : 'false'),
+  },
   resolve: {
     alias: {
       'mason/tokens.css': path.resolve(__dirname, '../../src/tokens/tokens.css'),
@@ -10,6 +14,10 @@ export default defineConfig({
       'mason/kinetic': path.resolve(__dirname, '../../src/entries/kinetic.ts'),
       mason: path.resolve(__dirname, '../../src/index.ts'),
     },
+  },
+  build: {
+    outDir: path.resolve(__dirname, '../../dist-studio'),
+    emptyOutDir: true,
   },
   server: {
     host: '127.0.0.1',
@@ -36,4 +44,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));
