@@ -163,3 +163,60 @@ export const LightDark: Story = {
       return holder;
     }),
 };
+
+export const MobileAppHeader: Story = {
+  render: () => {
+    const wrapper = stage({ align: 'stretch', gap: '14px' });
+    wrapper.style.maxWidth = 'none';
+
+    const log = document.createElement('p');
+    log.textContent = 'fx-back: —';
+    log.style.margin = '0';
+    log.style.fontFamily = 'var(--fx-font-mono)';
+    log.style.fontSize = '0.6875rem';
+    log.style.color = 'var(--fx-ink-muted)';
+
+    let backCount = 0;
+
+    const matrix = themeMatrix(() => {
+      const frame = document.createElement('div');
+      frame.style.cssText =
+        'width:390px;max-width:100%;border:1px solid var(--fx-border-strong);border-radius:14px;overflow:hidden;background:var(--fx-surface);';
+
+      const navbar = document.createElement('fx-navbar') as FxNavbar;
+      navbar.setAttribute('back-button', '');
+      navbar.setAttribute('back-label', 'Go back');
+      navbar.setAttribute('page-title', 'Deployment Pipeline & Rollback Settings');
+      navbar.setAttribute('safe-area', '');
+      navbar.setAttribute('bordered', '');
+
+      const actions = document.createElement('div');
+      actions.slot = 'actions';
+      actions.style.cssText = 'display:flex;align-items:center;gap:4px;';
+      const more = document.createElement('fx-icon-button');
+      more.setAttribute('label', 'More options');
+      more.setAttribute('variant', 'ghost');
+      const moreIcon = document.createElement('fx-icon');
+      moreIcon.setAttribute('name', 'more-horizontal');
+      moreIcon.setAttribute('size', 'md');
+      more.append(moreIcon);
+      actions.append(more);
+      navbar.append(actions);
+
+      navbar.addEventListener('fx-back', () => {
+        backCount += 1;
+        log.textContent = `fx-back: triggered (${backCount})`;
+      });
+
+      frame.append(navbar);
+      return frame;
+    });
+
+    wrapper.append(
+      caption('mobile app header · back-button (44x44) · page-title ellipsis · safe-area'),
+      matrix,
+      log,
+    );
+    return wrapper;
+  },
+};

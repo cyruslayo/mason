@@ -74,6 +74,40 @@ const styles = `
       backdrop-filter ${NAVBAR_MOTION.transitionDuration}s ${NAVBAR_MOTION.transitionEase};
   }
 
+  :host([safe-area]) .bar {
+    padding-top: env(safe-area-inset-top, 0px);
+    height: calc(var(--fx-navbar-height, 56px) + env(safe-area-inset-top, 0px));
+  }
+
+  :host([page-title]) .bar {
+    gap: 10px;
+  }
+
+  .back-button {
+    flex: none;
+    margin-left: -6px;
+  }
+
+  .back-button::part(button) {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .page-title {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--fx-text-md, 0.9375rem);
+    font-weight: var(--fx-weight-semibold, 600);
+    color: var(--fx-ink);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: var(--fx-tracking-tight, -0.011em);
+  }
+
   :host([sticky]) .bar {
     position: sticky;
     top: 0;
@@ -261,8 +295,10 @@ const styles = `
 
 const content = `
   <div class="bar" part="bar">
+    <fx-icon-button class="back-button" part="back-button" variant="ghost" label="Back" hidden><fx-icon name="arrow-left" size="md" aria-hidden="true"></fx-icon></fx-icon-button>
     <span class="brand" part="brand"><slot name="brand"></slot></span>
     <nav class="links" part="links" aria-label="Primary"></nav>
+    <div class="page-title" part="page-title" hidden></div>
     <div class="center" part="center" data-empty><slot></slot></div>
     <div class="actions" part="actions" data-empty><slot name="actions"></slot></div>
     <fx-icon-button class="mobile-trigger" part="mobile-trigger" label="Open menu"
@@ -282,17 +318,61 @@ export class FxNavbar extends FxElement {
       'mobile-breakpoint',
       'brand-label',
       'scrolled',
+      'back-button',
+      'back-label',
+      'page-title',
+      'safe-area',
     ];
   }
 
   private bar!: HTMLElement;
+  private backButtonEl!: HTMLElement;
   private brandSlot!: HTMLSlotElement;
   private links!: HTMLElement;
+  private pageTitleEl!: HTMLElement;
   private center!: HTMLElement;
   private centerSlot!: HTMLSlotElement;
   private actions!: HTMLElement;
   private actionsSlot!: HTMLSlotElement;
   private mobileTrigger!: HTMLElement;
+
+  get pageTitle(): string {
+    return this.getAttribute('page-title') ?? '';
+  }
+
+  set pageTitle(value: string) {
+    const next = String(value ?? '');
+    if (next) this.setAttribute('page-title', next);
+    else this.removeAttribute('page-title');
+  }
+
+  get backButton(): boolean {
+    return this.hasAttribute('back-button') && this.getAttribute('back-button') !== 'false';
+  }
+
+  set backButton(value: boolean) {
+    if (value) this.setAttribute('back-button', '');
+    else this.removeAttribute('back-button');
+  }
+
+  get backLabel(): string {
+    return this.getAttribute('back-label')?.trim() || 'Back';
+  }
+
+  set backLabel(value: string) {
+    const next = String(value ?? '').trim();
+    if (next) this.setAttribute('back-label', next);
+    else this.removeAttribute('back-label');
+  }
+
+  get safeArea(): boolean {
+    return this.hasAttribute('safe-area') && this.getAttribute('safe-area') !== 'false';
+  }
+
+  set safeArea(value: boolean) {
+    if (value) this.setAttribute('safe-area', '');
+    else this.removeAttribute('safe-area');
+  }
 
   private drawer: FxDrawer | null = null;
   private drawerList: HTMLUListElement | null = null;
@@ -312,14 +392,17 @@ export class FxNavbar extends FxElement {
 
   protected init(): void {
     this.bar = this.query<HTMLElement>('.bar');
+    this.backButtonEl = this.query<HTMLElement>('.back-button');
     this.brandSlot = this.query<HTMLSlotElement>('slot[name="brand"]');
     this.links = this.query<HTMLElement>('.links');
+    this.pageTitleEl = this.query<HTMLElement>('.page-title');
     this.center = this.query<HTMLElement>('.center');
     this.centerSlot = this.query<HTMLSlotElement>('.center > slot');
     this.actions = this.query<HTMLElement>('.actions');
     this.actionsSlot = this.query<HTMLSlotElement>('slot[name="actions"]');
     this.mobileTrigger = this.query<HTMLElement>('.mobile-trigger');
 
+    this.backButtonEl.addEventListener('click', this.onBackClick);
     this.links.addEventListener('click', this.onLinksClick as EventListener);
     this.centerSlot.addEventListener('slotchange', this.refreshCenter);
     this.actionsSlot.addEventListener('slotchange', this.refreshActions);
@@ -355,6 +438,14 @@ export class FxNavbar extends FxElement {
       this.renderDrawer();
     }
 
+    const showBack = this.backButton;
+    this.backButtonEl.hidden = !showBack;
+    this.backButtonEl.setAttribute('label', this.backLabel);
+
+    const pt = this.pageTitle.trim();
+    this.pageTitleEl.textContent = pt;
+    this.pageTitleEl.hidden = pt.length === 0;
+
     if (!this.didInit) {
       this.didInit = true;
       this.evaluateScroll();
@@ -371,11 +462,17 @@ export class FxNavbar extends FxElement {
   }
 
   private syncLayout(): void {
+    const hasPageTitle = this.pageTitle.trim().length > 0;
     const width = this.clientWidth;
-    if (width === 0) return;
+    if (width === 0) {
+      if (hasPageTitle && this.items.length === 0) {
+        this.links.hidden = true;
+      }
+      return;
+    }
     // Below the breakpoint, inline links collapse into the drawer trigger.
     const nextNarrow = width < this.breakpoint();
-    this.links.hidden = nextNarrow && this.items.length > 0;
+    this.links.hidden = (nextNarrow && this.items.length > 0) || (hasPageTitle && this.items.length === 0);
     this.toggleAttribute('data-narrow', nextNarrow);
   }
 
@@ -504,6 +601,16 @@ export class FxNavbar extends FxElement {
   /* ---------------------------------------------------------------- *
    * Events
    * ---------------------------------------------------------------- */
+
+  private onBackClick = (): void => {
+    playTick();
+    this.dispatchEvent(
+      new CustomEvent('fx-back', {
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  };
 
   private onLinksClick = (event: MouseEvent): void => {
     const node = event
