@@ -7,7 +7,9 @@ export * from './icons';
 import { FxCheckbox } from '../atoms/fx-checkbox';
 import { FxChip } from '../atoms/fx-chip';
 import { FxCloseButton } from '../atoms/fx-close-button';
+import { FxCopyButton } from '../atoms/fx-copy-button';
 import { FxIcon } from '../atoms/fx-icon';
+import { FxInput } from '../atoms/fx-input';
 import { FxKbd } from '../atoms/fx-kbd';
 import { FxLink } from '../atoms/fx-link';
 import { FxNumberFlow } from '../atoms/fx-number-flow';
@@ -18,6 +20,7 @@ import { FxBreadcrumb } from '../molecules/fx-breadcrumb';
 import { FxCalendar } from '../molecules/fx-calendar';
 import { FxDatePicker } from '../molecules/fx-date-picker';
 import { FxEmptyState } from '../molecules/fx-empty-state';
+import { FxFeaturedIcon } from '../molecules/fx-featured-icon';
 import { FxMenu } from '../molecules/fx-menu';
 import { FxMultiSelect } from '../molecules/fx-multi-select';
 import { FxPagination } from '../molecules/fx-pagination';
@@ -49,6 +52,26 @@ import { FxDialog } from '../molecules/fx-dialog';
 import { FxDrawer } from '../molecules/fx-drawer';
 import { FxButton } from '../atoms/fx-button';
 import { FxIconButton } from '../atoms/fx-icon-button';
+import { FxPopover } from '../molecules/fx-popover';
+import type { PopoverPlacement, PopoverTriggerMode } from '../molecules/fx-popover';
+import { FxSelect } from '../molecules/fx-select';
+import type { SelectMobileSheet, SelectOption, SelectSize } from '../molecules/fx-select';
+import { FxConfirmDialog, confirmDialog } from '../molecules/fx-confirm-dialog';
+import type { ConfirmDialogOptions, ConfirmDialogVariant } from '../molecules/fx-confirm-dialog';
+import { FxDescriptionList } from '../molecules/fx-description-list';
+import type {
+  DescriptionBadgeVariant,
+  DescriptionListItem,
+  DescriptionListLayout,
+} from '../molecules/fx-description-list';
+import { FxBulkBar } from '../molecules/fx-bulk-bar';
+import type {
+  BulkBarAction,
+  BulkBarActionVariant,
+  BulkBarPosition,
+} from '../molecules/fx-bulk-bar';
+import { FxTreeView } from '../organisms/fx-tree-view';
+import type { TreeNode, TreeSelectionMode } from '../organisms/fx-tree-view';
 
 export {
   FxNavbar,
@@ -74,8 +97,33 @@ export {
   FxDrawer,
   FxButton,
   FxIconButton,
+  FxPopover,
+  FxSelect,
+  FxConfirmDialog,
+  confirmDialog,
+  FxDescriptionList,
+  FxBulkBar,
+  FxTreeView,
 };
-export type { ToastOptions, ToastHandle };
+export type {
+  ToastOptions,
+  ToastHandle,
+  PopoverPlacement,
+  PopoverTriggerMode,
+  SelectMobileSheet,
+  SelectOption,
+  SelectSize,
+  ConfirmDialogOptions,
+  ConfirmDialogVariant,
+  DescriptionBadgeVariant,
+  DescriptionListItem,
+  DescriptionListLayout,
+  BulkBarAction,
+  BulkBarActionVariant,
+  BulkBarPosition,
+  TreeNode,
+  TreeSelectionMode,
+};
 
 const DASHBOARD_TRANSITIVE_DEPS: ReadonlyArray<readonly [string, CustomElementConstructor]> = [
   ['fx-breadcrumb', FxBreadcrumb],
@@ -83,9 +131,12 @@ const DASHBOARD_TRANSITIVE_DEPS: ReadonlyArray<readonly [string, CustomElementCo
   ['fx-checkbox', FxCheckbox],
   ['fx-chip', FxChip],
   ['fx-close-button', FxCloseButton],
+  ['fx-copy-button', FxCopyButton],
   ['fx-date-picker', FxDatePicker],
   ['fx-empty-state', FxEmptyState],
+  ['fx-featured-icon', FxFeaturedIcon],
   ['fx-icon', FxIcon],
+  ['fx-input', FxInput],
   ['fx-kbd', FxKbd],
   ['fx-link', FxLink],
   ['fx-menu', FxMenu],
@@ -121,9 +172,15 @@ export const DASHBOARD_ELEMENTS: ReadonlyArray<readonly [string, CustomElementCo
   ['fx-drawer', FxDrawer],
   ['fx-button', FxButton],
   ['fx-icon-button', FxIconButton],
+  ['fx-popover', FxPopover],
+  ['fx-select', FxSelect],
+  ['fx-confirm-dialog', FxConfirmDialog],
+  ['fx-description-list', FxDescriptionList],
+  ['fx-bulk-bar', FxBulkBar],
+  ['fx-tree-view', FxTreeView],
 ];
 
-/** Registers the 22 curated dashboard components plus their 18 transitive Shadow DOM dependencies. */
+/** Registers the 28 curated dashboard components plus their 21 transitive Shadow DOM dependencies. */
 export const registerDashboard = (): void => {
   defineElements([...DASHBOARD_TRANSITIVE_DEPS, ...DASHBOARD_ELEMENTS]);
 };
@@ -154,5 +211,11 @@ declare global {
     'fx-drawer': FxDrawer;
     'fx-button': FxButton;
     'fx-icon-button': FxIconButton;
+    'fx-popover': FxPopover;
+    'fx-select': FxSelect;
+    'fx-confirm-dialog': FxConfirmDialog;
+    'fx-description-list': FxDescriptionList;
+    'fx-bulk-bar': FxBulkBar;
+    'fx-tree-view': FxTreeView;
   }
 }

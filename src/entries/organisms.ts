@@ -51,6 +51,8 @@ import type { AppShellMode, ShowBottomNav } from '../organisms/fx-app-shell';
 import { FxBottomNav } from '../organisms/fx-bottom-nav';
 import type { BottomNavItem } from '../organisms/fx-bottom-nav';
 import { FxCarousel } from '../organisms/fx-carousel';
+import { FxTreeView } from '../organisms/fx-tree-view';
+import type { TreeNode, TreeSelectionMode } from '../organisms/fx-tree-view';
 
 export {
   FxCommandPalette,
@@ -73,8 +75,9 @@ export {
   FxAppShell,
   FxBottomNav,
   FxCarousel,
+  FxTreeView,
 };
-export type { ChatMessage, AppShellMode, ShowBottomNav, BottomNavItem };
+export type { ChatMessage, AppShellMode, ShowBottomNav, BottomNavItem, TreeNode, TreeSelectionMode };
 
 const ORGANISM_TRANSITIVE_DEPS: ReadonlyArray<readonly [string, CustomElementConstructor]> = [
   ['fx-avatar', FxAvatar],
@@ -125,9 +128,10 @@ export const ORGANISM_ELEMENTS: ReadonlyArray<readonly [string, CustomElementCon
   ['fx-app-shell', FxAppShell],
   ['fx-bottom-nav', FxBottomNav],
   ['fx-carousel', FxCarousel],
+  ['fx-tree-view', FxTreeView],
 ];
 
-/** Registers all 20 Tier 3 Organism tags plus their 25 transitive dependencies. */
+/** Registers all 21 Tier 3 Organism tags plus their 25 transitive dependencies. */
 export const registerOrganisms = (): void => {
   defineElements([...ORGANISM_TRANSITIVE_DEPS, ...ORGANISM_ELEMENTS]);
 };
@@ -156,5 +160,6 @@ declare global {
     'fx-app-shell': FxAppShell;
     'fx-bottom-nav': FxBottomNav;
     'fx-carousel': FxCarousel;
+    'fx-tree-view': FxTreeView;
   }
 }

@@ -88,8 +88,22 @@ test('dist/atoms/index.js excludes molecule, organism, and section tags', () => 
   }
 });
 
-test('dist/dashboard/index.js excludes heavy unrelated organisms and sections', () => {
+test('dist/dashboard/index.js includes Phase 8 desktop tags and excludes heavy unrelated organisms and sections', () => {
   const closure = collectClosure('dashboard/index.js');
+  for (const required of [
+    'fx-popover',
+    'fx-select',
+    'fx-confirm-dialog',
+    'fx-description-list',
+    'fx-bulk-bar',
+    'fx-tree-view',
+  ]) {
+    assert.equal(
+      closure.combinedCode.includes(required),
+      true,
+      `dashboard closure is missing ${required}`,
+    );
+  }
   for (const forbidden of [
     'fx-video-player',
     'fx-qr-code',
@@ -97,6 +111,7 @@ test('dist/dashboard/index.js excludes heavy unrelated organisms and sections', 
     'fx-kanban-board',
     'fx-gallery',
     'fx-hero',
+    'fx-shader-surface',
   ]) {
     assert.equal(
       closure.combinedCode.includes(forbidden),

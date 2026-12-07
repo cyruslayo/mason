@@ -6,6 +6,8 @@
  * components never hard-code timing.
  */
 
+import { gsap } from 'gsap';
+
 import type { SpringValueOptions } from './physics';
 
 export interface SpringPreset {
@@ -2001,3 +2003,123 @@ export const pullRefreshSpringOptions = (
   restVelocity: 0.5,
   ...overrides,
 });
+
+/* ================================================================== *
+ * Phase 8 — Desktop Overlays, Trees & Bulk Actions
+ *
+ * Folded in from the temporary `motion-8a.ts` and `motion-8b.ts` sidecars
+ * during the v1.3.0 post-merge integration pass.
+ * ================================================================== */
+
+export const POPOVER_MOTION = {
+  offset: 6,
+  scaleFrom: 0.96,
+  enterSpring: SPRINGS.snappy,
+  exitDuration: DURATIONS.fast,
+  exitEase: EASES.outQuart,
+  source: 'motion.ts · SPRINGS.snappy + DURATIONS.fast',
+} as const;
+
+export const popoverEnterVars = (): { duration: number; ease: string } =>
+  reducedVars(POPOVER_MOTION.enterSpring.duration, POPOVER_MOTION.enterSpring.ease);
+
+export const popoverExitVars = (): { duration: number; ease: string } =>
+  reducedVars(POPOVER_MOTION.exitDuration, POPOVER_MOTION.exitEase);
+
+export const SELECT_MOTION = {
+  desktop: POPOVER_MOTION,
+  sheetSpring: PHASE7_PHYSICS.spatial,
+  sheetEnterDuration: 0.36,
+  sheetEnterEase: EASES.outQuart,
+  sheetExitDuration: DURATIONS.fast,
+  sheetExitEase: EASES.outQuart,
+  mobileBreakpoint: 640,
+  source: 'motion.ts · POPOVER_MOTION + SPRING_PHYSICS.spatial',
+} as const;
+
+export const selectDesktopEnterVars = (): { duration: number; ease: string } =>
+  popoverEnterVars();
+
+export const selectDesktopExitVars = (): { duration: number; ease: string } =>
+  popoverExitVars();
+
+export const selectSheetEnterVars = (): { duration: number; ease: string } =>
+  reducedVars(SELECT_MOTION.sheetEnterDuration, SELECT_MOTION.sheetEnterEase);
+
+export const selectSheetExitVars = (): { duration: number; ease: string } =>
+  reducedVars(SELECT_MOTION.sheetExitDuration, SELECT_MOTION.sheetExitEase);
+
+export const CONFIRM_DIALOG_MOTION = {
+  scaleFrom: 0.95,
+  enterSpring: SPRINGS.snappy,
+  exitDuration: DURATIONS.fast,
+  exitEase: EASES.outQuart,
+  backdropBlur: 6,
+  shakeDistance: 8,
+  shakeSpring: SPRINGS.shake,
+  source: 'motion.ts · SPRINGS.snappy + SPRINGS.shake',
+} as const;
+
+export const confirmEnterVars = (): { duration: number; ease: string } =>
+  reducedVars(CONFIRM_DIALOG_MOTION.enterSpring.duration, CONFIRM_DIALOG_MOTION.enterSpring.ease);
+
+export const confirmExitVars = (): { duration: number; ease: string } =>
+  reducedVars(CONFIRM_DIALOG_MOTION.exitDuration, CONFIRM_DIALOG_MOTION.exitEase);
+
+/**
+ * Subtle damped horizontal shake for invalid/blocked confirm actions.
+ * Collapses to an instant no-op under `prefers-reduced-motion`.
+ */
+export const shakeConfirmAction = (target: Element): void => {
+  gsap.killTweensOf(target);
+  if (prefersReducedMotion()) {
+    gsap.set(target, { x: 0 });
+    return;
+  }
+  const d = CONFIRM_DIALOG_MOTION.shakeDistance;
+  gsap.fromTo(
+    target,
+    { x: 0 },
+    {
+      keyframes: [
+        { x: d, duration: 0.05, ease: 'power2.out' },
+        { x: -d * 0.75, duration: 0.06, ease: 'power2.inOut' },
+        { x: d * 0.45, duration: 0.065, ease: 'power2.inOut' },
+        { x: -d * 0.2, duration: 0.07, ease: 'power2.inOut' },
+        { x: 0, duration: 0.08, ease: 'power2.out' },
+      ],
+      overwrite: 'auto',
+      onComplete: () => gsap.set(target, { x: 0 }),
+    },
+  );
+};
+
+export const BULK_BAR_MOTION = {
+  spring: PHASE7_PHYSICS.tactile,
+  springPreset: SPRINGS.tactile,
+  enterY: 20,
+  exitDuration: DURATIONS.fast,
+  exitEase: EASES.outQuart,
+  source: 'motion.ts + physics.ts · SPRING_PHYSICS.tactile (320/26)',
+} as const;
+
+export const TREE_VIEW_MOTION = {
+  chevronRotateDeg: 90,
+  chevronDuration: DURATIONS.fast,
+  chevronEase: EASES.outQuart,
+  branchDuration: DURATIONS.normal,
+  branchEase: EASES.outQuart,
+  source: 'motion.ts · DURATIONS.fast / DURATIONS.normal + EASES.outQuart',
+} as const;
+
+/** GSAP vars for the bulk bar exit envelope. */
+export const bulkBarExitVars = (): { duration: number; ease: string } =>
+  reducedVars(BULK_BAR_MOTION.exitDuration, BULK_BAR_MOTION.exitEase);
+
+/** GSAP vars for the tree chevron 90deg rotation. */
+export const treeChevronVars = (): { duration: number; ease: string } =>
+  reducedVars(TREE_VIEW_MOTION.chevronDuration, TREE_VIEW_MOTION.chevronEase);
+
+/** GSAP vars for nested tree branch expand/collapse. */
+export const treeBranchVars = (): { duration: number; ease: string } =>
+  reducedVars(TREE_VIEW_MOTION.branchDuration, TREE_VIEW_MOTION.branchEase);

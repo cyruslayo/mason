@@ -4,15 +4,15 @@ import { FxElement } from '../atoms/base';
 import { nextUid, setAttr } from '../atoms/form-utils';
 import '../atoms/fx-icon';
 import { playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
 import {
   POPOVER_MOTION,
   SELECT_MOTION,
+  prefersReducedMotion,
   selectDesktopEnterVars,
   selectDesktopExitVars,
   selectSheetEnterVars,
   selectSheetExitVars,
-} from '../tokens/motion-8a';
+} from '../tokens/motion';
 
 export interface SelectOption {
   value: string;

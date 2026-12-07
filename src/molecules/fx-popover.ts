@@ -3,12 +3,12 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { nextUid, setAttr } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
 import {
   POPOVER_MOTION,
   popoverEnterVars,
   popoverExitVars,
-} from '../tokens/motion-8a';
+  prefersReducedMotion,
+} from '../tokens/motion';
 
 export type PopoverPlacement =
   | 'bottom-start'

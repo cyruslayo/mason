@@ -550,3 +550,55 @@ body {
     display: none;
   }
 }
+
+.templates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+  min-width: 0;
+}
+
+.template-card-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.template-card-title {
+  margin: 0;
+  font-size: var(--fx-text-lg);
+  letter-spacing: var(--fx-tracking-tight);
+}
+
+.template-card-summary {
+  margin: 0;
+  color: var(--fx-ink-muted);
+  font-size: var(--fx-text-sm);
+  line-height: 1.5;
+}
+
+.template-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.template-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.template-stage {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}

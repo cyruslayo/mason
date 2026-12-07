@@ -22,12 +22,12 @@ export const TIER_META: Record<Tier, { label: string; icon: string; summary: str
   'Molecules & Controls': {
     label: 'Molecules & Controls',
     icon: 'lucide:boxes',
-    summary: '42 composed controls: touch lists, swipe rows, action sheets, pickers, dialogs, and cards.',
+    summary: '47 composed controls: popovers, selects, confirm dialogs, bulk bars, lists, and cards.',
   },
   Organisms: {
     label: 'Organisms',
     icon: 'lucide:layout-dashboard',
-    summary: '20 workspace organisms: adaptive app shells, bottom nav, carousels, charts, and tables.',
+    summary: '21 workspace organisms: tree views, adaptive app shells, bottom nav, charts, and tables.',
   },
   Sections: {
     label: 'Sections',

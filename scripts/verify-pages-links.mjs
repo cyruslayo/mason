@@ -34,9 +34,15 @@ for (const file of previewFiles) {
   }
 }
 
-assert.equal(storybookIds.length, 117, `Expected 117 storybookId entries, found ${storybookIds.length}`);
+assert.equal(storybookIds.length, 123, `Expected 123 component storybookId entries, found ${storybookIds.length}`);
 const missingIds = storybookIds.filter((id) => !sbEntries.has(id));
-assert.deepEqual(missingIds, [], `Dead storybookId links found: ${missingIds.join(', ')}`);
+assert.deepEqual(missingIds, [], `Dead component storybookId links found: ${missingIds.join(', ')}`);
+
+const templatesRaw = fs.readFileSync(path.join(root, 'site/src/templates.ts'), 'utf8');
+const templateIds = [...templatesRaw.matchAll(/storybookId:\s*'([^']+)'/g)].map((m) => m[1]);
+assert.equal(templateIds.length, 5, `Expected 5 template storybookId entries, found ${templateIds.length}`);
+const missingTemplateIds = templateIds.filter((id) => !sbEntries.has(id));
+assert.deepEqual(missingTemplateIds, [], `Dead template storybookId links found: ${missingTemplateIds.join(', ')}`);
 
 const explorerLucide = fs.readdirSync(path.join(distPages, 'icons/lucide')).filter((f) => f.endsWith('.svg'));
 const storybookLucide = fs
@@ -47,5 +53,5 @@ assert.ok(explorerLucide.length >= 2500, `Expected >= 2500 Explorer Lucide SVGs,
 assert.ok(storybookLucide.length >= 2500, `Expected >= 2500 Storybook Lucide SVGs, found ${storybookLucide.length}`);
 
 console.log(
-  `verify-pages-links OK: ${storybookIds.length}/117 storybookIds verified | Lucide SVGs: ${explorerLucide.length} (Explorer) + ${storybookLucide.length} (Storybook)`,
+  `verify-pages-links OK: ${storybookIds.length}/123 component storybookIds + ${templateIds.length}/5 template storybookIds verified | Lucide SVGs: ${explorerLucide.length} (Explorer) + ${storybookLucide.length} (Storybook)`,
 );

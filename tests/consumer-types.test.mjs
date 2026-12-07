@@ -59,13 +59,30 @@ test('external TypeScript consumer passes strict + skipLibCheck: false across al
 
     fs.writeFileSync(
       path.join(tmpDir, 'index.ts'),
-      `import 'mason-design-system';
+      `import {
+  confirmDialog as rootConfirmDialog,
+  FxPopover as RootPopover,
+  FxSelect as RootSelect,
+  FxConfirmDialog as RootConfirmDialog,
+  FxDescriptionList as RootDescriptionList,
+  FxBulkBar as RootBulkBar,
+  FxTreeView as RootTreeView,
+} from 'mason-design-system';
 import { createSpring } from 'mason-design-system/kinetic';
 import { registerLucideLibrary } from 'mason-design-system/icons';
 import { FxButton } from 'mason-design-system/atoms';
 import { FxCard } from 'mason-design-system/molecules';
 import { FxChart } from 'mason-design-system/organisms';
-import { FxStatCard } from 'mason-design-system/dashboard';
+import {
+  FxStatCard,
+  FxPopover,
+  FxSelect,
+  FxConfirmDialog,
+  confirmDialog,
+  FxDescriptionList,
+  FxBulkBar,
+  FxTreeView,
+} from 'mason-design-system/dashboard';
 import {
   FxAppShell,
   FxBottomNav,
@@ -90,10 +107,16 @@ const swipeRow: FxSwipeRow = document.createElement('fx-swipe-row');
 const actionSheet: FxActionSheet = document.createElement('fx-action-sheet');
 const ptr: FxPullToRefresh = document.createElement('fx-pull-to-refresh');
 const carousel: FxCarousel = document.createElement('fx-carousel');
+const popover: FxPopover = document.createElement('fx-popover');
+const selectEl: FxSelect = document.createElement('fx-select');
+const confirmEl: FxConfirmDialog = document.createElement('fx-confirm-dialog');
+const descList: FxDescriptionList = document.createElement('fx-description-list');
+const bulkBar: FxBulkBar = document.createElement('fx-bulk-bar');
+const treeView: FxTreeView = document.createElement('fx-tree-view');
 const prompt = getMasonPrompt('dashboard');
 const mobilePrompt = getMasonPrompt('mobile');
 
-void [createSpring, registerLucideLibrary, FxCard, FxStatCard, createMasonWebRuntime, MASON_CATALOGS, btn, chart, shader, kanban, appShell, bottomNav, fab, swipeRow, actionSheet, ptr, carousel, prompt, mobilePrompt];
+void [createSpring, registerLucideLibrary, FxCard, FxStatCard, createMasonWebRuntime, MASON_CATALOGS, btn, chart, shader, kanban, appShell, bottomNav, fab, swipeRow, actionSheet, ptr, carousel, popover, selectEl, confirmEl, descList, bulkBar, treeView, confirmDialog, rootConfirmDialog, RootPopover, RootSelect, RootConfirmDialog, RootDescriptionList, RootBulkBar, RootTreeView, prompt, mobilePrompt];
 `,
     );
 

@@ -1,4 +1,4 @@
-import { toast } from 'mason';
+import { confirmDialog, toast, type FxBulkBar, type FxSelect } from 'mason';
 import type { ComponentSpec } from './catalog-types';
 import { DEMO_AVATAR_A, DEMO_AVATAR_B, DEMO_AVATAR_C, DEMO_POSTER } from './demo-assets';
 
@@ -1018,6 +1018,178 @@ export const MOLECULE_SPECS: ComponentSpec[] = [
       }
       ptr.append(list);
       wrap.append(btn, ptr);
+      stage.append(wrap);
+    },
+  },
+  {
+    tag: 'fx-popover',
+    title: 'Popover',
+    tier: 'Molecules & Controls',
+    category: 'Overlays',
+    summary: 'Anchored interactive popover with smart viewport flip, optional arrow, and Esc/outside dismiss.',
+    subpath: 'mason/dashboard',
+    storybookId: 'molecules-popover--default',
+    htmlSnippet: '<fx-popover heading="Quick Edit" arrow><fx-button slot="trigger">Open Popover</fx-button><p>Popover body</p></fx-popover>',
+    mount(stage) {
+      const pop = document.createElement('fx-popover');
+      pop.setAttribute('heading', 'Quick Edit');
+      pop.setAttribute('placement', 'bottom-start');
+      pop.setAttribute('arrow', '');
+
+      const trigger = document.createElement('fx-button');
+      trigger.setAttribute('slot', 'trigger');
+      trigger.setAttribute('variant', 'secondary');
+      trigger.textContent = 'Open Popover';
+
+      const body = document.createElement('div');
+      body.style.cssText = 'display:flex;flex-direction:column;gap:10px;min-width:210px;';
+      const input = document.createElement('fx-input');
+      input.setAttribute('label', 'Environment');
+      input.setAttribute('value', 'production');
+      const save = document.createElement('fx-button');
+      save.setAttribute('variant', 'primary');
+      save.setAttribute('size', 'sm');
+      save.textContent = 'Apply';
+      save.addEventListener('click', () => {
+        pop.removeAttribute('open');
+        toast.show({ title: 'Popover saved', variant: 'success' });
+      });
+      body.append(input, save);
+
+      pop.append(trigger, body);
+      stage.append(pop);
+    },
+  },
+  {
+    tag: 'fx-select',
+    title: 'Select',
+    tier: 'Molecules & Controls',
+    category: 'Forms & Pickers',
+    summary: 'Single-select dropdown with grouped options, descriptions, icons, and adaptive mobile bottom sheet.',
+    subpath: 'mason/dashboard',
+    storybookId: 'molecules-select--default',
+    htmlSnippet: '<fx-select label="Model" placeholder="Choose a model..."></fx-select>',
+    mount(stage) {
+      const sel = document.createElement('fx-select') as FxSelect;
+      sel.setAttribute('label', 'AI Model');
+      sel.setAttribute('placeholder', 'Select model...');
+      sel.setAttribute('value', 'gemini-pro');
+      sel.style.width = 'min(320px, 100%)';
+      sel.options = [
+        { value: 'gemini-pro', label: 'Gemini Pro', description: 'Long-context reasoning', group: 'Google' },
+        { value: 'gemini-flash', label: 'Gemini Flash', description: 'Low-latency execution', group: 'Google' },
+        { value: 'sonnet', label: 'Claude Sonnet', description: 'Balanced speed & quality', group: 'Anthropic' },
+      ];
+      stage.append(sel);
+    },
+  },
+  {
+    tag: 'fx-confirm-dialog',
+    title: 'Confirm Dialog',
+    tier: 'Molecules & Controls',
+    category: 'Overlays',
+    summary: 'Promise-based confirmation dialog (`confirmDialog()`) with danger/warning variants and type-to-confirm guard.',
+    subpath: 'mason/dashboard',
+    storybookId: 'molecules-confirm-dialog--default',
+    htmlSnippet: '<fx-confirm-dialog heading="Delete workspace" variant="danger" confirm-text="DELETE"></fx-confirm-dialog>',
+    mount(stage) {
+      const rowWrap = row();
+      const defaultBtn = document.createElement('fx-button');
+      defaultBtn.setAttribute('variant', 'secondary');
+      defaultBtn.textContent = 'Open Confirm';
+      defaultBtn.addEventListener('click', async () => {
+        const ok = await confirmDialog({
+          heading: 'Publish release v1.3.0?',
+          message: 'All 123 components and 5 templates will be tagged.',
+          confirmLabel: 'Publish',
+        });
+        toast.show({ title: ok ? 'Confirmed' : 'Cancelled', variant: ok ? 'success' : 'info' });
+      });
+
+      const dangerBtn = document.createElement('fx-button');
+      dangerBtn.setAttribute('variant', 'danger');
+      dangerBtn.textContent = 'Danger (Type DELETE)';
+      dangerBtn.addEventListener('click', async () => {
+        const ok = await confirmDialog({
+          heading: 'Delete workspace',
+          message: 'Type DELETE to confirm permanent removal.',
+          variant: 'danger',
+          confirmText: 'DELETE',
+          confirmLabel: 'Delete forever',
+        });
+        toast.show({ title: ok ? 'Deleted' : 'Cancelled', variant: ok ? 'danger' : 'info' });
+      });
+
+      rowWrap.append(defaultBtn, dangerBtn);
+      stage.append(rowWrap);
+    },
+  },
+  {
+    tag: 'fx-description-list',
+    title: 'Description List',
+    tier: 'Molecules & Controls',
+    category: 'Data Display',
+    summary: 'Structured key-value metadata grid with horizontal/vertical layouts, badges, links, and copyable values.',
+    subpath: 'mason/dashboard',
+    storybookId: 'molecules-descriptionlist--default',
+    htmlSnippet: '<fx-description-list bordered columns="2"></fx-description-list>',
+    mount(stage) {
+      const dl = document.createElement('fx-description-list');
+      dl.setAttribute('bordered', '');
+      dl.setAttribute('columns', '2');
+      dl.style.width = '100%';
+      dl.setAttribute(
+        'items',
+        JSON.stringify([
+          { term: 'Release', value: 'v1.3.0', badge: 'Latest', badgeVariant: 'success' },
+          { term: 'API Key', value: 'msn_live_98a4f2c1e0b7', mono: true, copyable: true },
+          { term: 'Registry', value: '123 custom elements' },
+          { term: 'Docs', value: 'mason.dev', href: '#/overview' },
+        ]),
+      );
+      stage.append(dl);
+    },
+  },
+  {
+    tag: 'fx-bulk-bar',
+    title: 'Bulk Bar',
+    tier: 'Molecules & Controls',
+    category: 'Data Display',
+    summary: 'Floating or inline multi-select action bar with spring entrance, live item count, and clear/action events.',
+    subpath: 'mason/dashboard',
+    storybookId: 'molecules-bulkbar--default',
+    htmlSnippet: '<fx-bulk-bar position="inline" count="3"></fx-bulk-bar>',
+    mount(stage) {
+      const wrap = document.createElement('div');
+      wrap.style.cssText =
+        'width:100%;max-width:100%;min-width:0;display:flex;flex-direction:column;gap:12px;';
+
+      const bar = document.createElement('fx-bulk-bar') as FxBulkBar;
+      bar.position = 'inline';
+      bar.count = 3;
+      bar.actions = [
+        { id: 'assign', label: 'Assign', icon: 'user', variant: 'accent' },
+        { id: 'export', label: 'Export', icon: 'download' },
+        { id: 'delete', label: 'Delete', icon: 'trash', variant: 'danger' },
+      ];
+
+      const resetBtn = document.createElement('fx-button');
+      resetBtn.setAttribute('size', 'sm');
+      resetBtn.setAttribute('variant', 'secondary');
+      resetBtn.textContent = 'Toggle Selection (3)';
+      resetBtn.addEventListener('click', () => {
+        bar.count = bar.count > 0 ? 0 : 3;
+      });
+
+      bar.addEventListener('fx-clear', () => {
+        bar.count = 0;
+      });
+      bar.addEventListener('fx-action', (ev) => {
+        const id = (ev as CustomEvent<{ actionId?: string }>).detail?.actionId ?? 'action';
+        toast.show({ title: `Bulk action: ${id}`, variant: 'info' });
+      });
+
+      wrap.append(resetBtn, bar);
       stage.append(wrap);
     },
   },

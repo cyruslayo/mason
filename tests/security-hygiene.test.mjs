@@ -18,9 +18,10 @@ function walkFiles(dir, exts) {
   return out;
 }
 
-test('zero HTML sinks (innerHTML, outerHTML, insertAdjacentHTML, eval, new Function) in weaver, site, and studio', () => {
+test('zero HTML sinks (innerHTML, outerHTML, insertAdjacentHTML, eval, new Function) in weaver, templates, site, and studio', () => {
   const dirs = [
     path.join(root, 'src', 'weaver'),
+    path.join(root, 'src', 'templates'),
     path.join(root, 'site', 'src'),
     path.join(root, 'examples', 'agent-studio', 'src'),
   ];

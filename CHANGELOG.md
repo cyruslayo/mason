@@ -2,6 +2,20 @@
 
 All notable changes to `mason-design-system` are documented in this file.
 
+## [1.3.0] - 2026-12-07
+
+### Added
+- **6 Desktop Power Components (123 total tags):**
+  - Molecules: `<fx-popover>`, `<fx-select>` (with adaptive mobile bottom sheet), `<fx-confirm-dialog>` + Promise-based `confirmDialog()` helper, `<fx-description-list>`, and `<fx-bulk-bar>`.
+  - Organism: `<fx-tree-view>` (WAI-ARIA hierarchical tree with keyboard navigation, multi-select, filter highlight, and lazy loading).
+- **Upgraded `<fx-date-picker mode="range" presets>`:** Range selection mode with built-in date presets and `fx-range-change` event.
+- **5 Copy-Ready Full Page Templates:** `SaaS App Shell`, `Mobile PWA`, `Workspace Settings`, `Auth & Onboarding`, and `AI Agent Workspace` in Storybook (`Templates/Page Templates`) and Mason Component Explorer (`#/templates` and `#/templates/<slug>`).
+- **Updated `mason-design-system/dashboard`:** Curated 28-component operational slice (+ 21 transitive Shadow DOM dependencies) including all 6 Phase 8 components while excluding unrelated heavy tags.
+
+### Changed
+- Consolidated Batch 8A & 8B motion sidecars into `src/tokens/motion.ts` under **Phase 8 — Desktop Overlays, Trees & Bulk Actions**, and removed temporary batch registration shims.
+- Updated Explorer (`site/src/`), `tests/bundle-closure.test.mjs`, `tests/consumer-types.test.mjs`, `tests/security-hygiene.test.mjs`, and `scripts/verify-pages-links.mjs` for 123/123 components and 5/5 page templates.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

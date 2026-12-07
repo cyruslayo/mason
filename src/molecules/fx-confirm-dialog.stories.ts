@@ -2,10 +2,10 @@ import type { Meta, StoryObj } from '@storybook/html-vite';
 
 import '../tokens/tokens.css';
 import { caption, stage, themeMatrix } from '../atoms/story-utils';
-import { registerBatch8A } from './batch-8a';
+import { registerAll } from '../index';
 import { confirmDialog, type ConfirmDialogVariant, type FxConfirmDialog } from './fx-confirm-dialog';
 
-registerBatch8A();
+registerAll();
 
 interface ConfirmDialogArgs {
   heading: string;

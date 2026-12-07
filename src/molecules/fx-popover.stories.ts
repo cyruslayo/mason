@@ -2,9 +2,9 @@ import type { Meta, StoryObj } from '@storybook/html-vite';
 
 import '../tokens/tokens.css';
 import { caption, row, stage, themeMatrix } from '../atoms/story-utils';
-import { registerBatch8A } from './batch-8a';
+import { registerAll } from '../index';
 
-registerBatch8A();
+registerAll();
 
 interface PopoverArgs {
   heading: string;

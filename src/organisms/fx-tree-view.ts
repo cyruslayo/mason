@@ -3,8 +3,12 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
-import { TREE_VIEW_MOTION, treeBranchVars, treeChevronVars } from '../tokens/motion-8b';
+import {
+  TREE_VIEW_MOTION,
+  prefersReducedMotion,
+  treeBranchVars,
+  treeChevronVars,
+} from '../tokens/motion';
 import '../atoms/fx-badge';
 import '../atoms/fx-icon';
 import '../atoms/fx-spinner';

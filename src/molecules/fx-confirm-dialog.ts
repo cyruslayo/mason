@@ -6,13 +6,13 @@ import '../atoms/fx-icon';
 import '../atoms/fx-input';
 import './fx-featured-icon';
 import { playError, playTick } from '../tokens/audio';
-import { prefersReducedMotion } from '../tokens/motion';
 import {
   CONFIRM_DIALOG_MOTION,
   confirmEnterVars,
   confirmExitVars,
+  prefersReducedMotion,
   shakeConfirmAction,
-} from '../tokens/motion-8a';
+} from '../tokens/motion';
 
 export type ConfirmDialogVariant = 'default' | 'danger' | 'warning';
 

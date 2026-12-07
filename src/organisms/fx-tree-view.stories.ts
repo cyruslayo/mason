@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-import { registerBatch8B } from './batch-8b';
+import { registerAll } from '../index';
 import type { FxTreeView, TreeNode } from './fx-tree-view';
 import '../tokens/tokens.css';
 import { caption, stage, themeMatrix } from '../atoms/story-utils';
 
-registerBatch8B();
+registerAll();
 
 const FILE_TREE: TreeNode[] = [
   {

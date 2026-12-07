@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-import { registerBatch8B } from '../organisms/batch-8b';
+import { registerAll } from '../index';
 import type { DescriptionListItem, FxDescriptionList } from './fx-description-list';
 import '../tokens/tokens.css';
 import { caption, stage, themeMatrix } from '../atoms/story-utils';
 
-registerBatch8B();
+registerAll();
 
 const ORDER_ITEMS: DescriptionListItem[] = [
   { term: 'Order ID', value: 'ORD-2026-88412', mono: true, copyable: true },

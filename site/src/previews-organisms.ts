@@ -1,3 +1,4 @@
+import type { FxTreeView } from 'mason';
 import type { ComponentSpec } from './catalog-types';
 import { DEMO_AVATAR_A, DEMO_AVATAR_B } from './demo-assets';
 
@@ -582,6 +583,38 @@ export const ORGANISM_SPECS: ComponentSpec[] = [
         car.append(card);
       }
       stage.append(car);
+    },
+  },
+  {
+    tag: 'fx-tree-view',
+    title: 'Tree View',
+    tier: 'Organisms',
+    category: 'Navigation & Data',
+    summary: 'Hierarchical WAI-ARIA tree with keyboard navigation, multi-select, filter highlight, and lazy loading.',
+    subpath: 'mason/dashboard',
+    storybookId: 'organisms-treeview--default',
+    htmlSnippet: '<fx-tree-view label="Files" selection-mode="single"></fx-tree-view>',
+    mount(stage) {
+      const tree = document.createElement('fx-tree-view') as FxTreeView;
+      tree.setAttribute('label', 'Project Explorer');
+      tree.style.width = 'min(420px, 100%)';
+      tree.nodes = [
+        {
+          id: 'src',
+          label: 'src',
+          icon: 'folder',
+          badge: '3',
+          children: [
+            { id: 'atoms', label: 'atoms (38)', icon: 'atom' },
+            { id: 'molecules', label: 'molecules (47)', icon: 'boxes' },
+            { id: 'organisms', label: 'organisms (21)', icon: 'layout' },
+          ],
+        },
+        { id: 'readme', label: 'README.md', icon: 'file-text' },
+      ];
+      tree.expandedIds = ['src'];
+      tree.selectedIds = ['molecules'];
+      stage.append(tree);
     },
   },
 ];

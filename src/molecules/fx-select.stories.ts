@@ -2,10 +2,10 @@ import type { Meta, StoryObj } from '@storybook/html-vite';
 
 import '../tokens/tokens.css';
 import { caption, setFlag, stage, themeMatrix } from '../atoms/story-utils';
-import { registerBatch8A } from './batch-8a';
+import { registerAll } from '../index';
 import type { FxSelect, SelectOption } from './fx-select';
 
-registerBatch8A();
+registerAll();
 
 const MODELS: SelectOption[] = [
   { value: 'sonnet', label: 'Claude Sonnet', description: 'Balanced speed & reasoning', group: 'Anthropic' },

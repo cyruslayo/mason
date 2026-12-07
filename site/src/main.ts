@@ -5,6 +5,7 @@ import { fxTransition, registerAll, registerLucideLibrary, toast } from 'mason';
 import iconManifest from 'mason/icons/manifest';
 
 import { BY_TAG, BY_TIER, CATALOG, TIER_META, TIER_ORDER, type ComponentMeta } from './catalog';
+import { PAGE_TEMPLATES, TEMPLATE_BY_SLUG, type PageTemplateMeta } from './templates';
 
 registerAll();
 registerLucideLibrary();
@@ -22,12 +23,21 @@ const AGENT_STATES = ['idle', 'thinking', 'streaming', 'updated', 'needs-approva
 type Route =
   | { kind: 'overview' }
   | { kind: 'icons' }
+  | { kind: 'templates' }
+  | { kind: 'template'; template: PageTemplateMeta }
   | { kind: 'component'; meta: ComponentMeta };
 
 const parseRoute = (): Route => {
   const raw = window.location.hash.replace(/^#\/?/, '').trim();
   if (!raw || raw === 'overview') return { kind: 'overview' };
   if (raw === 'icons') return { kind: 'icons' };
+  if (raw === 'templates') return { kind: 'templates' };
+  if (raw.startsWith('templates/')) {
+    const slug = raw.slice('templates/'.length);
+    const template = TEMPLATE_BY_SLUG.get(slug);
+    if (template) return { kind: 'template', template };
+    return { kind: 'templates' };
+  }
   const meta = BY_TAG.get(raw);
   if (meta) return { kind: 'component', meta };
   return { kind: 'overview' };
@@ -54,6 +64,13 @@ const buildSidebarItems = (filterQuery: string) => {
       badge: String(
         iconManifest.core.length + iconManifest.brand.length + iconManifest.lucide.length,
       ),
+    },
+    {
+      id: 'templates',
+      label: 'Page Templates',
+      icon: 'layout',
+      href: '#/templates',
+      badge: String(PAGE_TEMPLATES.length),
     },
   ];
 
@@ -90,7 +107,7 @@ toastStack.setAttribute('position', 'bottom-right');
 // Command palette
 const palette = document.createElement('fx-command-palette');
 palette.setAttribute('hotkey', 'k');
-palette.setAttribute('placeholder', 'Search 117 components, icons, or Storybook...');
+palette.setAttribute('placeholder', 'Search 123 components, 5 templates, or icons...');
 palette.setAttribute(
   'items',
   JSON.stringify([
@@ -102,6 +119,22 @@ palette.setAttribute(
       icon: 'home',
       keywords: 'home start summary',
     },
+    {
+      id: 'route:templates',
+      label: 'Page Templates (5)',
+      group: 'Navigation',
+      description: 'Copy-ready full page compositions for SaaS, Mobile PWA, Settings, Auth & AI',
+      icon: 'layout',
+      keywords: 'templates pages saas mobile settings auth ai workspace',
+    },
+    ...PAGE_TEMPLATES.map((t) => ({
+      id: `template:${t.slug}`,
+      label: `${t.title} (Template)`,
+      group: 'Page Templates',
+      description: t.summary,
+      icon: 'layout',
+      keywords: `${t.slug} ${t.title} ${t.category} ${t.tags.join(' ')}`,
+    })),
     {
       id: 'route:icons',
       label: 'Icon Library (2,590)',
@@ -142,6 +175,8 @@ palette.addEventListener('fx-select', (ev: Event) => {
   const id = detail?.item?.id ?? '';
   if (id === 'route:overview') navigateTo('overview');
   else if (id === 'route:icons') navigateTo('icons');
+  else if (id === 'route:templates') navigateTo('templates');
+  else if (id.startsWith('template:')) navigateTo(`templates/${id.slice(9)}`);
   else if (id === 'route:studio') window.location.href = './studio/';
   else if (id === 'route:storybook') window.open('./storybook/', '_blank', 'noopener');
   else if (id.startsWith('tag:')) navigateTo(id.slice(4));
@@ -166,7 +201,7 @@ brandText.textContent = 'Mason';
 
 const versionBadge = document.createElement('fx-badge');
 versionBadge.setAttribute('variant', 'accent');
-versionBadge.textContent = 'v1.2.0';
+versionBadge.textContent = 'v1.3.0';
 
 brandLink.append(brandIcon, brandText, versionBadge);
 
@@ -332,7 +367,7 @@ sidebar.addEventListener('fx-navigate', (ev: Event) => {
     closeMobileDrawer();
   } else if (detail?.item?.id) {
     const id = detail.item.id;
-    if (id === 'overview' || id === 'icons' || BY_TAG.has(id)) {
+    if (id === 'overview' || id === 'icons' || id === 'templates' || BY_TAG.has(id)) {
       navigateTo(id);
       closeMobileDrawer();
     }
@@ -428,7 +463,7 @@ const renderOverview = (): void => {
   const b1 = document.createElement('fx-badge');
   b1.setAttribute('variant', 'accent');
   b1.setAttribute('dot', '');
-  b1.textContent = 'Mason v1.2.0';
+  b1.textContent = 'Mason v1.3.0';
   const b2 = document.createElement('fx-badge');
   b2.setAttribute('variant', 'neutral');
   b2.textContent = 'Zero Runtime Deps';
@@ -441,7 +476,7 @@ const renderOverview = (): void => {
   const subtitle = document.createElement('p');
   subtitle.className = 'overview-subtitle';
   subtitle.textContent =
-    'Explore all 117 framework-free <fx-*> Custom Elements, 2,590 self-hosted icons, OKLCH optical theming, and A2UI agent-state primitives — or jump straight into the full Storybook.';
+    'Explore all 123 framework-free <fx-*> Custom Elements, 5 copy-ready Page Templates, 2,590 self-hosted icons, OKLCH optical theming, and A2UI agent-state primitives.';
 
   const actions = document.createElement('div');
   actions.className = 'overview-actions';
@@ -451,6 +486,11 @@ const renderOverview = (): void => {
   exploreBtn.setAttribute('magnetic', '');
   exploreBtn.textContent = 'Explore Components';
   exploreBtn.addEventListener('click', () => navigateTo('fx-button'));
+
+  const templatesBtn = document.createElement('fx-button');
+  templatesBtn.setAttribute('variant', 'secondary');
+  templatesBtn.textContent = 'Browse 5 Templates';
+  templatesBtn.addEventListener('click', () => navigateTo('templates'));
 
   const studioHeroBtn = document.createElement('fx-button');
   studioHeroBtn.setAttribute('variant', 'secondary');
@@ -469,15 +509,15 @@ const renderOverview = (): void => {
   iconsBtn.textContent = 'Browse 2,590 Icons';
   iconsBtn.addEventListener('click', () => navigateTo('icons'));
 
-  actions.append(exploreBtn, studioHeroBtn, sbBtn, iconsBtn);
+  actions.append(exploreBtn, templatesBtn, studioHeroBtn, sbBtn, iconsBtn);
 
   const stats = document.createElement('div');
   stats.className = 'overview-stats';
   for (const [val, lbl] of [
-    ['117', 'Components'],
-    ['2,590', 'Offline Icons'],
+    ['123', 'Components'],
+    ['5', 'Page Templates'],
+    ['2,590', 'Icons'],
     ['11', 'Subpath Exports'],
-    ['A2UI v0.9.1', 'Agent State Grammar'],
   ]) {
     const pill = document.createElement('div');
     pill.className = 'stat-pill';
@@ -498,7 +538,7 @@ const renderOverview = (): void => {
   sectionHeader.setAttribute('eyebrow', 'Architecture');
   sectionHeader.setAttribute('title', '4 Atomic Tiers');
   sectionHeader.setAttribute('description', 'Every tile below mounts live <fx-*> primitives from this build.');
-  sectionHeader.setAttribute('badge', '117 elements');
+  sectionHeader.setAttribute('badge', '123 elements');
 
   const bento = document.createElement('fx-bento-grid');
   bento.className = 'tier-bento';
@@ -555,8 +595,8 @@ const renderOverview = (): void => {
               name: 'Tags',
               data: [
                 { label: 'Atoms', value: 38 },
-                { label: 'Mol', value: 42 },
-                { label: 'Org', value: 20 },
+                { label: 'Mol', value: 47 },
+                { label: 'Org', value: 21 },
                 { label: 'Sec', value: 17 },
               ],
             },
@@ -943,11 +983,249 @@ const renderIcons = (): void => {
   main.append(header, toolbar, grid);
 };
 
+const renderTemplatesGallery = (): void => {
+  document.title = 'Page Templates (5) — Mason Explorer';
+  sidebar.setAttribute('active', 'templates');
+
+  const header = document.createElement('fx-page-header');
+  header.setAttribute('eyebrow', 'Copy-Ready Compositions');
+  header.setAttribute('title', 'Page Templates');
+  header.setAttribute(
+    'description',
+    '5 full-page compositions combining Mason v1.3.0 Desktop Power Primitives, Mobile PWA gestures, and A2UI agent surfaces.',
+  );
+  header.setAttribute('badge', '5 templates');
+  header.setAttribute('badge-variant', 'accent');
+  header.setAttribute('bordered', '');
+
+  const grid = document.createElement('div');
+  grid.className = 'templates-grid';
+
+  for (const tpl of PAGE_TEMPLATES) {
+    const card = document.createElement('fx-card');
+    card.className = 'template-card';
+
+    const inner = document.createElement('div');
+    inner.className = 'template-card-inner';
+
+    const topRow = document.createElement('div');
+    topRow.className = 'detail-badges';
+    const catBadge = document.createElement('fx-badge');
+    catBadge.setAttribute('variant', 'accent');
+    catBadge.textContent = tpl.category;
+    const subBadge = document.createElement('fx-badge');
+    subBadge.setAttribute('variant', 'neutral');
+    subBadge.textContent = tpl.subpath;
+    topRow.append(catBadge, subBadge);
+
+    const h2 = document.createElement('h2');
+    h2.className = 'template-card-title';
+    h2.textContent = tpl.title;
+
+    const desc = document.createElement('p');
+    desc.className = 'template-card-summary';
+    desc.textContent = tpl.summary;
+
+    const tagRow = document.createElement('div');
+    tagRow.className = 'template-tags';
+    for (const tag of tpl.tags.slice(0, 6)) {
+      const b = document.createElement('fx-badge');
+      b.setAttribute('variant', 'neutral');
+      b.textContent = `<${tag}>`;
+      tagRow.append(b);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'template-card-actions';
+
+    const openBtn = document.createElement('fx-button');
+    openBtn.setAttribute('variant', 'primary');
+    openBtn.setAttribute('size', 'sm');
+    openBtn.textContent = 'Open Template →';
+    openBtn.addEventListener('click', () => navigateTo(`templates/${tpl.slug}`));
+
+    const sbLink = document.createElement('a');
+    sbLink.className = 'storybook-nav-link';
+    sbLink.href = `./storybook/?path=/story/${tpl.storybookId}`;
+    sbLink.target = '_blank';
+    sbLink.rel = 'noopener';
+    sbLink.textContent = 'Open in Storybook ↗';
+
+    actions.append(openBtn, sbLink);
+    inner.append(topRow, h2, desc, tagRow, actions);
+    card.append(inner);
+    grid.append(card);
+  }
+
+  main.append(header, grid);
+};
+
+const renderTemplateDetail = (tpl: PageTemplateMeta): void => {
+  document.title = `${tpl.title} — Mason Page Templates`;
+  sidebar.setAttribute('active', 'templates');
+
+  const header = document.createElement('div');
+  header.className = 'detail-header';
+
+  const titleWrap = document.createElement('div');
+  titleWrap.className = 'detail-title-wrap';
+
+  const badges = document.createElement('div');
+  badges.className = 'detail-badges';
+  const catBadge = document.createElement('fx-badge');
+  catBadge.setAttribute('variant', 'neutral');
+  catBadge.textContent = tpl.category;
+  const subBadge = document.createElement('fx-badge');
+  subBadge.setAttribute('variant', 'accent');
+  subBadge.textContent = tpl.subpath;
+  const slugCode = document.createElement('fx-code');
+  slugCode.setAttribute('copyable', '');
+  slugCode.textContent = `#/templates/${tpl.slug}`;
+  badges.append(catBadge, subBadge, slugCode);
+
+  const h1 = document.createElement('h1');
+  h1.className = 'detail-title';
+  h1.textContent = tpl.title;
+
+  const summary = document.createElement('p');
+  summary.className = 'detail-summary';
+  summary.textContent = tpl.summary;
+
+  titleWrap.append(badges, h1, summary);
+
+  const sbLink = document.createElement('a');
+  sbLink.className = 'storybook-nav-link';
+  sbLink.href = `./storybook/?path=/story/${tpl.storybookId}`;
+  sbLink.target = '_blank';
+  sbLink.rel = 'noopener';
+  sbLink.textContent = 'Open in Storybook ↗';
+
+  header.append(titleWrap, sbLink);
+
+  const toolbar = document.createElement('div');
+  toolbar.className = 'stage-toolbar';
+
+  const vpGroupWrap = document.createElement('div');
+  vpGroupWrap.className = 'stage-toolbar-group';
+  const vpLabel = document.createElement('span');
+  vpLabel.className = 'toolbar-label';
+  vpLabel.textContent = 'Viewport';
+
+  const vpGroup = document.createElement('fx-button-group');
+  vpGroup.setAttribute('selection', 'single');
+  vpGroup.setAttribute('size', 'sm');
+  vpGroup.setAttribute('value', 'full');
+  vpGroup.setAttribute(
+    'items',
+    JSON.stringify([
+      { value: 'full', label: 'Full' },
+      { value: '768px', label: '768px' },
+      { value: '390px', label: '390px' },
+    ]),
+  );
+  vpGroupWrap.append(vpLabel, vpGroup);
+
+  const backBtn = document.createElement('fx-button');
+  backBtn.setAttribute('variant', 'ghost');
+  backBtn.setAttribute('size', 'sm');
+  backBtn.textContent = '← All 5 Templates';
+  backBtn.addEventListener('click', () => navigateTo('templates'));
+
+  toolbar.append(vpGroupWrap, backBtn);
+
+  const stageOuter = document.createElement('div');
+  stageOuter.className = 'preview-stage-outer';
+  const stageFrame = document.createElement('div');
+  stageFrame.className = 'preview-stage-frame';
+  const stageSurface = document.createElement('fx-surface');
+  stageSurface.className = 'preview-stage-surface';
+  stageSurface.setAttribute('elevation', '1');
+  stageSurface.setAttribute('radius', 'lg');
+  stageSurface.setAttribute('bordered', '');
+  const stageInner = document.createElement('div');
+  stageInner.className = 'preview-stage-inner';
+  stageSurface.append(stageInner);
+  stageFrame.append(stageSurface);
+  stageOuter.append(stageFrame);
+
+  tpl.mount(stageInner);
+
+  vpGroup.addEventListener('fx-change', (ev: Event) => {
+    const val = (ev as CustomEvent<{ value?: string }>).detail?.value ?? 'full';
+    stageFrame.style.maxWidth = val === 'full' ? '100%' : val;
+  });
+
+  const codePanel = document.createElement('div');
+  codePanel.className = 'code-panel';
+  const codeTabs = document.createElement('fx-tabs');
+  codeTabs.setAttribute('variant', 'segmented');
+  codeTabs.setAttribute('value', 'html');
+  codeTabs.setAttribute(
+    'items',
+    JSON.stringify([
+      { value: 'html', label: 'HTML' },
+      { value: 'esm', label: 'ESM Starter' },
+    ]),
+  );
+
+  const codeBody = document.createElement('div');
+  codeBody.className = 'code-panel-body';
+  const htmlBlock = document.createElement('fx-code-block');
+  htmlBlock.setAttribute('language', 'html');
+  htmlBlock.setAttribute('filename', `${tpl.slug}.html`);
+  htmlBlock.setAttribute('line-numbers', '');
+  htmlBlock.setAttribute('code', tpl.htmlSnippet);
+
+  const esmBlock = document.createElement('fx-code-block');
+  esmBlock.setAttribute('language', 'ts');
+  esmBlock.setAttribute('filename', 'main.ts');
+  esmBlock.setAttribute('line-numbers', '');
+  esmBlock.setAttribute('code', tpl.esmSnippet);
+  esmBlock.hidden = true;
+
+  codeTabs.addEventListener('fx-change', (ev: Event) => {
+    const val = (ev as CustomEvent<{ value?: string }>).detail?.value ?? 'html';
+    htmlBlock.hidden = val !== 'html';
+    esmBlock.hidden = val !== 'esm';
+  });
+
+  codeBody.append(htmlBlock, esmBlock);
+  codePanel.append(codeTabs, codeBody);
+
+  const idx = PAGE_TEMPLATES.findIndex((t) => t.slug === tpl.slug);
+  const prev = idx > 0 ? PAGE_TEMPLATES[idx - 1] : null;
+  const next = idx < PAGE_TEMPLATES.length - 1 ? PAGE_TEMPLATES[idx + 1] : null;
+  const footerNav = document.createElement('div');
+  footerNav.className = 'detail-footer-nav';
+
+  if (prev) {
+    const prevBtn = document.createElement('fx-button');
+    prevBtn.setAttribute('variant', 'ghost');
+    prevBtn.textContent = `← ${prev.title}`;
+    prevBtn.addEventListener('click', () => navigateTo(`templates/${prev.slug}`));
+    footerNav.append(prevBtn);
+  } else {
+    footerNav.append(document.createElement('span'));
+  }
+
+  if (next) {
+    const nextBtn = document.createElement('fx-button');
+    nextBtn.setAttribute('variant', 'ghost');
+    nextBtn.textContent = `${next.title} →`;
+    nextBtn.addEventListener('click', () => navigateTo(`templates/${next.slug}`));
+    footerNav.append(nextBtn);
+  }
+
+  main.append(header, toolbar, stageOuter, codePanel, footerNav);
+};
+
 function renderRoute(): void {
   clearMain();
   const route = parseRoute();
   if (route.kind === 'overview') renderOverview();
   else if (route.kind === 'icons') renderIcons();
+  else if (route.kind === 'templates') renderTemplatesGallery();
+  else if (route.kind === 'template') renderTemplateDetail(route.template);
   else renderComponentDetail(route.meta);
 }
 

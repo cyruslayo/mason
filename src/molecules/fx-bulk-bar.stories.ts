@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-import { registerBatch8B } from '../organisms/batch-8b';
+import { registerAll } from '../index';
 import type { BulkBarAction, FxBulkBar } from './fx-bulk-bar';
 import '../tokens/tokens.css';
 import { caption, stage, themeMatrix } from '../atoms/story-utils';
 
-registerBatch8B();
+registerAll();
 
 const DEFAULT_ACTIONS: BulkBarAction[] = [
   { id: 'assign', label: 'Assign', icon: 'user', variant: 'accent' },

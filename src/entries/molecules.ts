@@ -9,6 +9,7 @@ import { FxColorSwatch } from '../atoms/fx-color-swatch';
 import { FxCopyButton } from '../atoms/fx-copy-button';
 import { FxIcon } from '../atoms/fx-icon';
 import { FxIconButton } from '../atoms/fx-icon-button';
+import { FxInput } from '../atoms/fx-input';
 import { FxKbd } from '../atoms/fx-kbd';
 import { FxLink } from '../atoms/fx-link';
 import { FxNumberFlow } from '../atoms/fx-number-flow';
@@ -62,6 +63,24 @@ import type { SwipeAction, SwipeActionVariant } from '../molecules/fx-swipe-row'
 import { FxActionSheet } from '../molecules/fx-action-sheet';
 import type { ActionSheetItem } from '../molecules/fx-action-sheet';
 import { FxPullToRefresh } from '../molecules/fx-pull-to-refresh';
+import { FxPopover } from '../molecules/fx-popover';
+import type { PopoverPlacement, PopoverTriggerMode } from '../molecules/fx-popover';
+import { FxSelect } from '../molecules/fx-select';
+import type { SelectMobileSheet, SelectOption, SelectSize } from '../molecules/fx-select';
+import { FxConfirmDialog, confirmDialog } from '../molecules/fx-confirm-dialog';
+import type { ConfirmDialogOptions, ConfirmDialogVariant } from '../molecules/fx-confirm-dialog';
+import { FxDescriptionList } from '../molecules/fx-description-list';
+import type {
+  DescriptionBadgeVariant,
+  DescriptionListItem,
+  DescriptionListLayout,
+} from '../molecules/fx-description-list';
+import { FxBulkBar } from '../molecules/fx-bulk-bar';
+import type {
+  BulkBarAction,
+  BulkBarActionVariant,
+  BulkBarPosition,
+} from '../molecules/fx-bulk-bar';
 
 export {
   FxTabs,
@@ -107,8 +126,33 @@ export {
   FxSwipeRow,
   FxActionSheet,
   FxPullToRefresh,
+  FxPopover,
+  FxSelect,
+  FxConfirmDialog,
+  confirmDialog,
+  FxDescriptionList,
+  FxBulkBar,
 };
-export type { ToastOptions, ToastHandle, SwipeAction, SwipeActionVariant, ActionSheetItem };
+export type {
+  ToastOptions,
+  ToastHandle,
+  SwipeAction,
+  SwipeActionVariant,
+  ActionSheetItem,
+  PopoverPlacement,
+  PopoverTriggerMode,
+  SelectMobileSheet,
+  SelectOption,
+  SelectSize,
+  ConfirmDialogOptions,
+  ConfirmDialogVariant,
+  DescriptionBadgeVariant,
+  DescriptionListItem,
+  DescriptionListLayout,
+  BulkBarAction,
+  BulkBarActionVariant,
+  BulkBarPosition,
+};
 
 const MOLECULE_TRANSITIVE_DEPS: ReadonlyArray<readonly [string, CustomElementConstructor]> = [
   ['fx-avatar', FxAvatar],
@@ -119,6 +163,7 @@ const MOLECULE_TRANSITIVE_DEPS: ReadonlyArray<readonly [string, CustomElementCon
   ['fx-copy-button', FxCopyButton],
   ['fx-icon', FxIcon],
   ['fx-icon-button', FxIconButton],
+  ['fx-input', FxInput],
   ['fx-kbd', FxKbd],
   ['fx-link', FxLink],
   ['fx-number-flow', FxNumberFlow],
@@ -170,9 +215,14 @@ export const MOLECULE_ELEMENTS: ReadonlyArray<readonly [string, CustomElementCon
   ['fx-swipe-row', FxSwipeRow],
   ['fx-action-sheet', FxActionSheet],
   ['fx-pull-to-refresh', FxPullToRefresh],
+  ['fx-popover', FxPopover],
+  ['fx-select', FxSelect],
+  ['fx-confirm-dialog', FxConfirmDialog],
+  ['fx-description-list', FxDescriptionList],
+  ['fx-bulk-bar', FxBulkBar],
 ];
 
-/** Registers all 42 Tier 2 Molecule/Control tags plus their 14 transitive Atom dependencies. */
+/** Registers all 47 Tier 2 Molecule/Control tags plus their 15 transitive Atom dependencies. */
 export const registerMolecules = (): void => {
   defineElements([...MOLECULE_TRANSITIVE_DEPS, ...MOLECULE_ELEMENTS]);
 };
@@ -223,5 +273,10 @@ declare global {
     'fx-swipe-row': FxSwipeRow;
     'fx-action-sheet': FxActionSheet;
     'fx-pull-to-refresh': FxPullToRefresh;
+    'fx-popover': FxPopover;
+    'fx-select': FxSelect;
+    'fx-confirm-dialog': FxConfirmDialog;
+    'fx-description-list': FxDescriptionList;
+    'fx-bulk-bar': FxBulkBar;
   }
 }
