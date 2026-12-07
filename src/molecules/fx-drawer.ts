@@ -4,6 +4,7 @@ import { FxElement } from '../atoms/base';
 import { nextUid } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
 import { DRAWER_MOTION, prefersReducedMotion, spatialVars } from '../tokens/motion';
+import { DRAWER_DETENT_MOTION, drawerDetentSpringOptions } from '../tokens/motion-7b';
 import { SpringValue } from '../tokens/physics';
 import '../atoms/fx-close-button';
 
@@ -13,11 +14,29 @@ interface DragSample {
   t: number;
 }
 
-type DrawerSide = 'right' | 'left' | 'bottom';
+type DrawerSide = 'right' | 'left' | 'top' | 'bottom';
 type DrawerSize = 'sm' | 'md' | 'lg';
 
-const SIDES: readonly DrawerSide[] = ['right', 'left', 'bottom'];
+const SIDES: readonly DrawerSide[] = ['right', 'left', 'top', 'bottom'];
 const SIZES: readonly DrawerSize[] = ['sm', 'md', 'lg'];
+
+const deepActiveElement = (): HTMLElement | null => {
+  if (typeof document === 'undefined') return null;
+  let active: Element | null = document.activeElement;
+  while (active && active.shadowRoot && active.shadowRoot.activeElement) {
+    active = active.shadowRoot.activeElement;
+  }
+  return active instanceof HTMLElement ? active : null;
+};
+
+const parseDetents = (raw: string | null): number[] => {
+  if (!raw) return [];
+  const values = raw
+    .split(',')
+    .map((part) => Number.parseFloat(part.trim()))
+    .filter((num) => Number.isFinite(num) && num > 0.15 && num <= 0.98);
+  return Array.from(new Set(values)).sort((a, b) => a - b);
+};
 
 const styles = `
   :host {
@@ -25,11 +44,16 @@ const styles = `
   }
 
   :host([hidden]) {
-    display: none;
+    display: none !important;
+  }
+
+  [hidden] {
+    display: none !important;
   }
 
   .dialog {
     --_w: 400px;
+    --_kb-offset: 0px;
 
     position: fixed;
     inset: 0;
@@ -59,6 +83,15 @@ const styles = `
     animation: fx-drawer-backdrop-out 220ms ease forwards;
   }
 
+  :host([modal="false"]) .dialog {
+    pointer-events: none;
+    z-index: 40;
+  }
+
+  :host([modal="false"]) .dialog::backdrop {
+    display: none;
+  }
+
   @keyframes fx-drawer-backdrop-in {
     from { opacity: 0; backdrop-filter: blur(0px); }
     to { opacity: 1; backdrop-filter: blur(4px); }
@@ -82,7 +115,8 @@ const styles = `
     box-shadow: var(--fx-shadow-md, -12px 0 32px rgba(0, 0, 0, 0.4));
     overflow: hidden;
     font-family: var(--fx-font-sans, system-ui, sans-serif);
-    will-change: transform;
+    pointer-events: auto;
+    will-change: transform, height;
   }
 
   :host([side="left"]) .panel {
@@ -93,26 +127,44 @@ const styles = `
     box-shadow: var(--fx-shadow-md, 12px 0 32px rgba(0, 0, 0, 0.4));
   }
 
-  :host([side="bottom"]) .panel {
-    top: auto;
+  :host([side="top"]) .panel {
+    top: 0;
     right: 0;
-    bottom: 0;
+    bottom: auto;
     left: 0;
     width: 100%;
     height: auto;
     max-height: 85vh;
+    border-left: 0;
+    border-bottom: 1px solid var(--fx-border-strong);
+    border-radius: 0 0 var(--fx-radius-lg, 16px) var(--fx-radius-lg, 16px);
+    box-shadow: var(--fx-shadow-md, 0 12px 32px rgba(0, 0, 0, 0.4));
+  }
+
+  :host([side="bottom"]) .panel {
+    top: auto;
+    right: 0;
+    bottom: var(--_kb-offset, 0px);
+    left: 0;
+    width: 100%;
+    height: auto;
+    max-height: 98vh;
     border-left: 0;
     border-top: 1px solid var(--fx-border-strong);
     border-radius: var(--fx-radius-lg, 16px) var(--fx-radius-lg, 16px) 0 0;
     box-shadow: var(--fx-shadow-md, 0 -12px 32px rgba(0, 0, 0, 0.4));
   }
 
+  :host([side="bottom"]:not([detents])) .panel {
+    max-height: 85vh;
+  }
+
   .handle {
     display: none;
     align-items: center;
     justify-content: center;
-    height: 22px;
-    padding-top: 8px;
+    min-height: 28px;
+    padding: 10px 0 4px;
     cursor: grab;
     touch-action: none;
     -webkit-tap-highlight-color: transparent;
@@ -145,10 +197,6 @@ const styles = `
     padding-top: 6px;
   }
 
-  .header[hidden] {
-    display: none;
-  }
-
   .title {
     flex: 1;
     min-width: 0;
@@ -165,6 +213,8 @@ const styles = `
   }
 
   .body {
+    flex: 1;
+    min-height: 0;
     padding: 2px 20px 20px;
     overflow-y: auto;
     color: var(--fx-ink-muted);
@@ -180,10 +230,6 @@ const styles = `
     gap: 8px;
     padding: 14px 20px 18px;
     border-top: 1px solid var(--fx-border);
-  }
-
-  .footer[hidden] {
-    display: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -221,7 +267,16 @@ export class FxDrawer extends FxElement {
   static override readonly delegatesFocus: boolean = false;
 
   static get observedAttributes(): string[] {
-    return ['open', 'side', 'title', 'size', 'dismissible'];
+    return [
+      'open',
+      'side',
+      'title',
+      'size',
+      'dismissible',
+      'detents',
+      'active-detent',
+      'modal',
+    ];
   }
 
   private dialog!: HTMLDialogElement;
@@ -238,17 +293,22 @@ export class FxDrawer extends FxElement {
   private closing = false;
   private didInit = false;
 
+  private previousFocus: HTMLElement | null = null;
+
   private dragging = false;
   private dragStartY = 0;
   private dragStartTime = 0;
   private dragOffset = 0;
+  private dragStartHeight = 0;
+  private dragDownOffset = 0;
 
-  /* Recent (y, timestamp) samples + a spatial SpringValue so an under-threshold
-     release springs back with the real release velocity conserved, while a fast
-     flick or past-threshold drag dismisses along the fling trajectory. */
+  /* Recent (y, timestamp) samples + spatial SpringValue instances so drag
+     releases conserve velocity for both single-height dismiss and multi-detent snaps. */
   private dragSamples: DragSample[] = [];
   private dragSpring: SpringValue | null = null;
+  private detentSpring: SpringValue | null = null;
   private dragHeight = 1;
+  private viewportListening = false;
 
   protected styles(): string {
     return styles;
@@ -296,6 +356,61 @@ export class FxDrawer extends FxElement {
     return this.isOpenState;
   }
 
+  public get activeDetent(): number {
+    const detents = this.detentList();
+    if (detents.length === 0) return 0;
+    return this.clampDetentIndex(this.readActiveDetentAttr(), detents.length);
+  }
+
+  public snapToDetent(index: number): void {
+    const detents = this.detentList();
+    if (detents.length === 0 || this.safeSide() !== 'bottom') return;
+
+    const clamped = this.clampDetentIndex(index, detents.length);
+    const prev = this.activeDetent;
+    if (this.getAttribute('active-detent') !== String(clamped)) {
+      this.setAttribute('active-detent', String(clamped));
+    }
+
+    if (this.isOpenState && !this.closing) {
+      this.animateToDetent(clamped, 0);
+    }
+
+    if (clamped !== prev) {
+      this.emitDetentChange(clamped, detents[clamped]);
+    }
+  }
+
+  private detentList(): number[] {
+    return parseDetents(this.getAttribute('detents'));
+  }
+
+  private readActiveDetentAttr(): number {
+    const raw = this.getAttribute('active-detent');
+    const parsed = raw === null ? 0 : Number.parseInt(raw, 10);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  private clampDetentIndex(index: number, count: number): number {
+    if (count <= 0) return 0;
+    return Math.min(count - 1, Math.max(0, Math.round(index)));
+  }
+
+  private viewportHeight(): number {
+    if (typeof window === 'undefined') return 800;
+    return window.visualViewport?.height ?? window.innerHeight ?? 800;
+  }
+
+  private detentHeightPx(index: number, detents: number[]): number {
+    const clamped = this.clampDetentIndex(index, detents.length);
+    const fraction = detents[clamped] ?? 0.5;
+    return Math.round(this.viewportHeight() * fraction);
+  }
+
+  private isModal(): boolean {
+    return this.getAttribute('modal') !== 'false';
+  }
+
   private isDismissible(): boolean {
     return this.getAttribute('dismissible') !== 'false';
   }
@@ -330,6 +445,17 @@ export class FxDrawer extends FxElement {
     const size = this.safeSize();
     if (this.getAttribute('size') !== size) this.setAttribute('size', size);
 
+    const detents = this.detentList();
+    if (this.isOpenState && !this.closing && side === 'bottom' && detents.length > 0 && !this.dragging) {
+      const idx = this.activeDetent;
+      if (this.getAttribute('active-detent') !== String(idx)) {
+        this.setAttribute('active-detent', String(idx));
+      }
+      this.animateToDetent(idx, 0);
+    } else if (side !== 'bottom' || detents.length === 0) {
+      this.panel.style.height = '';
+    }
+
     const want = this.flag('open');
 
     if (!this.didInit) {
@@ -355,24 +481,42 @@ export class FxDrawer extends FxElement {
     this.isOpenState = true;
     this.dragging = false;
     this.dragOffset = 0;
+    this.dragDownOffset = 0;
+    this.previousFocus = deepActiveElement();
     this.dialog.removeAttribute('data-closing');
 
+    const modal = this.isModal();
     try {
-      if (!this.dialog.open) this.dialog.showModal();
+      if (!this.dialog.open) {
+        if (modal) this.dialog.showModal();
+        else this.dialog.show();
+      }
     } catch {
       this.dialog.setAttribute('open', '');
     }
+
+    const side = this.safeSide();
+    const detents = this.detentList();
+    if (side === 'bottom' && detents.length > 0) {
+      const idx = this.activeDetent;
+      this.panel.style.height = `${this.detentHeightPx(idx, detents)}px`;
+    } else {
+      this.panel.style.height = '';
+    }
+
+    this.attachViewportListeners();
 
     gsap.killTweensOf(this.panel);
 
     if (!animate || prefersReducedMotion()) {
       gsap.set(this.panel, { xPercent: 0, yPercent: 0, x: 0, y: 0 });
     } else {
-      const side = this.safeSide();
       const from =
         side === 'bottom'
           ? { yPercent: 100, xPercent: 0 }
-          : { xPercent: side === 'right' ? 100 : -100, yPercent: 0 };
+          : side === 'top'
+            ? { yPercent: -100, xPercent: 0 }
+            : { xPercent: side === 'right' ? 100 : -100, yPercent: 0 };
 
       gsap.fromTo(
         this.panel,
@@ -394,14 +538,56 @@ export class FxDrawer extends FxElement {
     );
   }
 
+  private animateToDetent(index: number, initialVelocityPxPerSec: number): void {
+    const detents = this.detentList();
+    if (detents.length === 0) return;
+
+    const targetPx = this.detentHeightPx(index, detents);
+    const currentPx = this.panel.offsetHeight || targetPx;
+
+    this.panel.style.transform = '';
+
+    if (prefersReducedMotion()) {
+      this.detentSpring?.destroy();
+      this.detentSpring = null;
+      this.panel.style.height = `${targetPx}px`;
+      return;
+    }
+
+    this.detentSpring?.destroy();
+    this.detentSpring = new SpringValue(
+      currentPx,
+      drawerDetentSpringOptions({
+        onUpdate: (h) => {
+          if (this.panel && this.isOpenState && !this.closing) {
+            this.panel.style.height = `${Math.max(80, h).toFixed(2)}px`;
+          }
+        },
+      }),
+    );
+    this.detentSpring.snap(currentPx);
+    this.detentSpring.setTarget(targetPx, initialVelocityPxPerSec);
+  }
+
+  private emitDetentChange(index: number, detent: number): void {
+    this.dispatchEvent(
+      new CustomEvent('fx-detent-change', {
+        detail: { index, detent },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
   private requestClose(reason: string, drag: boolean): void {
     if (!this.isOpenState || this.closing) return;
     this.closing = true;
     this.dialog.dataset.closing = '';
 
-    // Hand control of y from the drag spring to the GSAP exit.
     this.dragSpring?.destroy();
     this.dragSpring = null;
+    this.detentSpring?.destroy();
+    this.detentSpring = null;
 
     const finish = (): void => this.finishClose(reason);
 
@@ -425,7 +611,11 @@ export class FxDrawer extends FxElement {
 
     const side = this.safeSide();
     const to =
-      side === 'bottom' ? { yPercent: 100 } : { xPercent: side === 'right' ? 100 : -100 };
+      side === 'bottom'
+        ? { yPercent: 100 }
+        : side === 'top'
+          ? { yPercent: -100 }
+          : { xPercent: side === 'right' ? 100 : -100 };
 
     gsap.to(this.panel, {
       ...to,
@@ -455,10 +645,23 @@ export class FxDrawer extends FxElement {
     this.closing = false;
     this.isOpenState = false;
     this.dialog.removeAttribute('data-closing');
+    this.detachViewportListeners();
+    this.dialog.style.removeProperty('--_kb-offset');
+    this.panel.style.height = '';
     gsap.set(this.panel, { clearProps: 'transform' });
 
     if (this.dialog.open) this.dialog.close();
     if (this.hasAttribute('open')) this.removeAttribute('open');
+
+    const restore = this.previousFocus;
+    this.previousFocus = null;
+    if (restore && restore.isConnected) {
+      try {
+        restore.focus({ preventScroll: true });
+      } catch {
+        // Ignore if element is no longer focusable.
+      }
+    }
 
     this.dispatchEvent(
       new CustomEvent('fx-close', {
@@ -468,6 +671,32 @@ export class FxDrawer extends FxElement {
       }),
     );
   }
+
+  private attachViewportListeners(): void {
+    if (this.viewportListening || this.safeSide() !== 'bottom') return;
+    if (typeof window === 'undefined' || !window.visualViewport) return;
+    this.viewportListening = true;
+    window.visualViewport.addEventListener('resize', this.onViewportChange);
+    window.visualViewport.addEventListener('scroll', this.onViewportChange);
+    this.onViewportChange();
+  }
+
+  private detachViewportListeners(): void {
+    if (!this.viewportListening) return;
+    this.viewportListening = false;
+    if (typeof window !== 'undefined' && window.visualViewport) {
+      window.visualViewport.removeEventListener('resize', this.onViewportChange);
+      window.visualViewport.removeEventListener('scroll', this.onViewportChange);
+    }
+  }
+
+  private onViewportChange = (): void => {
+    if (!this.isOpenState || this.safeSide() !== 'bottom') return;
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const offset = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    this.dialog.style.setProperty('--_kb-offset', `${offset}px`);
+  };
 
   private onCloseClick = (event: Event): void => {
     event.stopPropagation();
@@ -480,6 +709,7 @@ export class FxDrawer extends FxElement {
   };
 
   private onBackdropClick = (event: MouseEvent): void => {
+    if (!this.isModal()) return;
     if (event.target === this.dialog && this.isDismissible()) {
       this.requestClose('backdrop', false);
     }
@@ -488,6 +718,7 @@ export class FxDrawer extends FxElement {
   private onNativeClose = (): void => {
     if (this.isOpenState && !this.closing) {
       this.isOpenState = false;
+      this.detachViewportListeners();
       if (this.hasAttribute('open')) this.removeAttribute('open');
     }
   };
@@ -495,6 +726,9 @@ export class FxDrawer extends FxElement {
   disconnectedCallback(): void {
     this.dragSpring?.destroy();
     this.dragSpring = null;
+    this.detentSpring?.destroy();
+    this.detentSpring = null;
+    this.detachViewportListeners();
     this.dragging = false;
   }
 
@@ -503,10 +737,15 @@ export class FxDrawer extends FxElement {
 
     this.dragging = true;
     this.dragOffset = 0;
+    this.dragDownOffset = 0;
     this.dragStartY = event.clientY;
     this.dragStartTime = performance.now();
     this.dragHeight = this.panel.offsetHeight || 1;
+    this.dragStartHeight = this.dragHeight;
     this.dragSamples = [{ y: event.clientY, t: this.dragStartTime }];
+
+    this.detentSpring?.destroy();
+    this.detentSpring = null;
 
     try {
       this.handle.setPointerCapture(event.pointerId);
@@ -514,20 +753,22 @@ export class FxDrawer extends FxElement {
       // Pointer already released; the move/up handlers will no-op.
     }
 
-    // A live spring owns y from here on; destroy any prior one cleanly.
-    this.dragSpring?.destroy();
-    this.dragSpring = new SpringValue(0, {
-      preset: 'spatial',
-      restDelta: 0.5,
-      restVelocity: 0.5,
-      onUpdate: (value) => {
-        if (this.panel) this.panel.style.transform = `translateY(${Math.max(0, value).toFixed(2)}px)`;
-      },
-      onRest: () => {
-        // Springing back to rest — clear the inline transform once settled.
-        if (this.panel && this.dragSpring?.target === 0) this.panel.style.transform = '';
-      },
-    });
+    const detents = this.detentList();
+    if (detents.length === 0) {
+      // Legacy single-height bottom-sheet drag-to-dismiss.
+      this.dragSpring?.destroy();
+      this.dragSpring = new SpringValue(0, {
+        preset: 'spatial',
+        restDelta: 0.5,
+        restVelocity: 0.5,
+        onUpdate: (value) => {
+          if (this.panel) this.panel.style.transform = `translateY(${Math.max(0, value).toFixed(2)}px)`;
+        },
+        onRest: () => {
+          if (this.panel && this.dragSpring?.target === 0) this.panel.style.transform = '';
+        },
+      });
+    }
 
     gsap.killTweensOf(this.panel);
   };
@@ -535,40 +776,68 @@ export class FxDrawer extends FxElement {
   private onPointerMove = (event: PointerEvent): void => {
     if (!this.dragging) return;
     const now = performance.now();
-    const offset = Math.max(0, event.clientY - this.dragStartY);
-    this.dragOffset = offset;
+    const rawDelta = event.clientY - this.dragStartY;
 
-    // Keep a short trailing sample window (~90ms) for a stable release velocity.
     this.dragSamples.push({ y: event.clientY, t: now });
     while (this.dragSamples.length > 2 && now - this.dragSamples[0].t > 90) {
       this.dragSamples.shift();
     }
 
+    const detents = this.detentList();
+    if (detents.length > 0) {
+      const minH = this.detentHeightPx(0, detents);
+      const maxH = this.detentHeightPx(detents.length - 1, detents);
+      const targetH = this.dragStartHeight - rawDelta;
+
+      if (targetH >= minH) {
+        const clampedH =
+          targetH > maxH ? maxH + (targetH - maxH) * 0.25 : targetH;
+        this.dragDownOffset = 0;
+        this.panel.style.height = `${clampedH.toFixed(2)}px`;
+        this.panel.style.transform = '';
+      } else {
+        const overDown = minH - targetH;
+        const downPx = this.isDismissible() ? overDown : overDown * 0.25;
+        this.dragDownOffset = downPx;
+        this.panel.style.height = `${minH}px`;
+        this.panel.style.transform = `translateY(${downPx.toFixed(2)}px)`;
+      }
+      return;
+    }
+
+    const offset = Math.max(0, rawDelta);
+    this.dragOffset = offset;
     this.panel.style.transform = `translateY(${offset.toFixed(2)}px)`;
   };
 
-  /** Real downward release velocity in px/s from the trailing sample window. */
-  private releaseVelocity(): number {
+  /** Signed release velocity in px/s (+ downward, - upward). */
+  private signedReleaseVelocity(): number {
     if (this.dragSamples.length < 2) return 0;
     const first = this.dragSamples[0];
     const last = this.dragSamples[this.dragSamples.length - 1];
     const dt = (last.t - first.t) / 1000;
     if (dt <= 0) return 0;
-    return Math.max(0, (last.y - first.y) / dt);
-  };
+    return (last.y - first.y) / dt;
+  }
 
   private onPointerUp = (): void => {
     if (!this.dragging) return;
     this.dragging = false;
 
+    const detents = this.detentList();
+    if (detents.length > 0) {
+      this.handleDetentPointerUp(detents);
+      return;
+    }
+
     const height = this.dragHeight || this.panel.offsetHeight || 1;
-    const velocity = this.releaseVelocity();
-    // DRAWER_MOTION.flickVelocity is authored in px/ms; compare in px/s.
+    const velocity = Math.max(0, this.signedReleaseVelocity());
     const flickPxPerSec = DRAWER_MOTION.flickVelocity * 1000;
 
     const shouldDismiss =
-      this.dragOffset > height * DRAWER_MOTION.dragDismissRatio ||
-      velocity > flickPxPerSec;
+      this.isDismissible() &&
+      (this.dragOffset > height * DRAWER_MOTION.dragDismissRatio ||
+        velocity > flickPxPerSec);
 
     if (shouldDismiss) {
       this.dragSpring?.destroy();
@@ -584,12 +853,71 @@ export class FxDrawer extends FxElement {
       return;
     }
 
-    // Under threshold: spring back to rest, conserving the real release velocity
-    // (still travelling in the release direction) so it decelerates and returns
-    // rather than snapping to rest.
     this.dragSpring.snap(this.dragOffset);
     this.dragSpring.setTarget(0, velocity);
   };
+
+  private handleDetentPointerUp(detents: number[]): void {
+    const velocity = this.signedReleaseVelocity();
+    const flickThreshold = DRAWER_DETENT_MOTION.flickVelocity * 1000;
+    const currentIdx = this.activeDetent;
+    const minH = this.detentHeightPx(0, detents);
+
+    if (velocity < -flickThreshold) {
+      const nextIdx = Math.min(detents.length - 1, currentIdx + 1);
+      this.commitDetentDrag(nextIdx, detents, -velocity);
+      return;
+    }
+
+    if (velocity > flickThreshold) {
+      if (currentIdx > 0) {
+        this.commitDetentDrag(currentIdx - 1, detents, -velocity);
+        return;
+      }
+      if (this.isDismissible()) {
+        this.requestClose('drag', true);
+        return;
+      }
+      this.commitDetentDrag(0, detents, 0);
+      return;
+    }
+
+    if (
+      this.dragDownOffset > minH * DRAWER_DETENT_MOTION.dragDismissRatio &&
+      this.isDismissible()
+    ) {
+      this.requestClose('drag', true);
+      return;
+    }
+
+    const currentFrac = (this.panel.offsetHeight || minH) / Math.max(1, this.viewportHeight());
+    let closestIdx = 0;
+    let closestDist = Infinity;
+    detents.forEach((d, i) => {
+      const dist = Math.abs(d - currentFrac);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = i;
+      }
+    });
+
+    this.commitDetentDrag(closestIdx, detents, -velocity);
+  }
+
+  private commitDetentDrag(
+    nextIdx: number,
+    detents: number[],
+    heightVelocityPxPerSec: number,
+  ): void {
+    const prev = this.activeDetent;
+    if (this.getAttribute('active-detent') !== String(nextIdx)) {
+      this.setAttribute('active-detent', String(nextIdx));
+    }
+    this.animateToDetent(nextIdx, heightVelocityPxPerSec);
+    if (nextIdx !== prev) {
+      this.emitDetentChange(nextIdx, detents[nextIdx]);
+    }
+  }
 }
 
 if (!customElements.get('fx-drawer')) {
