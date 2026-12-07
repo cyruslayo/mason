@@ -12,7 +12,7 @@ import { caption, stage } from '../atoms/story-utils';
 
 // Standalone-safe: the preview also registers this, but the story must resolve
 // `lucide:*` even when mounted in isolation.
-registerLucideLibrary('/icons/lucide');
+registerLucideLibrary();
 
 type TabKey = 'core' | 'brand' | 'lucide';
 

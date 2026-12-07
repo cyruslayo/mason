@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "mason": ["../src/index.ts"],
+      "mason/tokens.css": ["../src/tokens/tokens.css"],
+      "mason/icons/manifest": ["../src/icons/icon-manifest.json"],
+      "mason/kinetic": ["../src/entries/kinetic.ts"],
+      "mason/icons": ["../src/entries/icons.ts"]
+    }
+  },
+  "include": ["src"]
+}

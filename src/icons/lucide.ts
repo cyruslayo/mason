@@ -24,11 +24,38 @@ export const normalizeLucideSvg = (svg: SVGSVGElement): void => {
 };
 
 /**
- * Register the `'lucide'` library. `basePath` is where the `icons/` directory
- * is served; Storybook mounts it at `/icons/lucide`.
+ * Resolve the Lucide `icons/` base path.
+ *
+ * - Explicit absolute URLs (`http://`, `https://`, or `/...`) are preserved
+ *   (trailing slashes stripped) for 100% backward compatibility.
+ * - Omitted or relative paths (e.g. `./icons/lucide`) resolve against
+ *   `document.baseURI` in the browser so non-root subpaths like `/mason/` and
+ *   `/mason/storybook/` work automatically, falling back to `'/icons/lucide'`
+ *   in SSR/Node.
  */
-export const registerLucideLibrary = (basePath = '/icons/lucide'): void => {
-  const base = basePath.replace(/\/+$/, '');
+export const resolveLucideBasePath = (basePath?: string): string => {
+  if (
+    basePath &&
+    (basePath.startsWith('http://') ||
+      basePath.startsWith('https://') ||
+      basePath.startsWith('/'))
+  ) {
+    return basePath.replace(/\/+$/, '');
+  }
+
+  if (typeof document !== 'undefined' && document.baseURI) {
+    return new URL(basePath ?? './icons/lucide', document.baseURI).href.replace(/\/+$/, '');
+  }
+
+  return (basePath ?? '/icons/lucide').replace(/\/+$/, '');
+};
+
+/**
+ * Register the `'lucide'` library. `basePath` is where the `icons/` directory
+ * is served; omitting it resolves `./icons/lucide` relative to `document.baseURI`.
+ */
+export const registerLucideLibrary = (basePath?: string): void => {
+  const base = resolveLucideBasePath(basePath);
   registerIconLibrary('lucide', {
     resolver: (name: string) => `${base}/${name}.svg`,
     mutator: normalizeLucideSvg,

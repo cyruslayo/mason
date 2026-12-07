@@ -10,8 +10,8 @@ import { registerLucideLibrary } from '../src/icons/lucide';
 // is defined. Idempotent, so a double call is harmless.
 registerAll();
 
-// Serve self-hosted lucide marks from the staticDirs mount (see main.ts).
-registerLucideLibrary('/icons/lucide');
+// Serve self-hosted lucide marks relative to document.baseURI (works at / and /mason/storybook/).
+registerLucideLibrary();
 
 const withTheme = (Story: () => HTMLElement, context: { globals: { theme?: string } }) => {
   const theme = context.globals.theme ?? 'dark';

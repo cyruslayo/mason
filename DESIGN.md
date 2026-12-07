@@ -1726,3 +1726,25 @@ Zero-Key Mock Streaming (`server/mock-agent.mjs`) and Live LLM Streaming
 server-side `WeaverRuntime` validation and 1-shot `describeWeaverError()`
 self-repair), while `tsconfig.build.json` excludes `examples/**` so `dist/`
 and Storybook output remain isolated.
+
+---
+
+## Mason Component Explorer & GitHub Pages (`site/`)
+
+`site/` is the branded **Mason Component Explorer** dogfooding our own `<fx-*>`
+Web Components (`<fx-navbar>`, `<fx-sidebar>`, `<fx-command-palette>`,
+`<fx-shader-surface>`, `<fx-bento-grid>`, `<fx-tabs>`, `<fx-code-block>`,
+`<fx-toast-stack>`) across all **108 registered tags** and **2,590 icons**.
+
+- **Subpath-safe icons:** `registerLucideLibrary()` (`src/icons/lucide.ts`)
+  resolves `./icons/lucide` against `document.baseURI` when omitted or relative
+  so both `/` and nested subpaths (`/mason/`, `/mason/storybook/`) resolve
+  offline SVGs cleanly.
+- **Local dev & build:**
+  - `npm run site:dev` — starts Vite on `http://127.0.0.1:6122`
+  - `npm run site:build` — builds self-contained Explorer to `dist-site/`
+  - `npm run build:pages` — builds `dist-site/` + `storybook-static/` and
+    assembles `dist-pages/` (`./` Explorer + `./storybook/` Storybook + `.nojekyll`)
+- **CI deployment:** `.github/workflows/pages.yml` builds and deploys
+  `dist-pages/` to GitHub Pages on every push to `main`. `tsconfig.build.json`
+  excludes `site/**` so `dist/` library artifacts stay completely isolated.

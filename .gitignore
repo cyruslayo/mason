@@ -25,4 +25,6 @@ dist-ssr
 
 *storybook.log
 storybook-static
+dist-site
+dist-pages
 scratch-tools/

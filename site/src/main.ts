@@ -1,0 +1,841 @@
+import 'mason/tokens.css';
+import './styles.css';
+
+import { fxTransition, registerAll, registerLucideLibrary, toast } from 'mason';
+import iconManifest from 'mason/icons/manifest';
+
+import { BY_TAG, BY_TIER, CATALOG, TIER_META, TIER_ORDER, type ComponentMeta } from './catalog';
+
+registerAll();
+registerLucideLibrary();
+
+const ACCENTS: ReadonlyArray<{ hex: string; label: string }> = [
+  { hex: '#6366f1', label: 'Indigo' },
+  { hex: '#10b981', label: 'Emerald' },
+  { hex: '#ef4444', label: 'Vermilion' },
+  { hex: '#f59e0b', label: 'Amber' },
+  { hex: '#06b6d4', label: 'Cyan' },
+];
+
+const AGENT_STATES = ['idle', 'thinking', 'streaming', 'updated', 'needs-approval'] as const;
+
+type Route =
+  | { kind: 'overview' }
+  | { kind: 'icons' }
+  | { kind: 'component'; meta: ComponentMeta };
+
+const parseRoute = (): Route => {
+  const raw = window.location.hash.replace(/^#\/?/, '').trim();
+  if (!raw || raw === 'overview') return { kind: 'overview' };
+  if (raw === 'icons') return { kind: 'icons' };
+  const meta = BY_TAG.get(raw);
+  if (meta) return { kind: 'component', meta };
+  return { kind: 'overview' };
+};
+
+const navigateTo = (hashPath: string): void => {
+  const target = hashPath.startsWith('#') ? hashPath : `#/${hashPath}`;
+  if (window.location.hash === target) {
+    renderRoute();
+  } else {
+    window.location.hash = target;
+  }
+};
+
+const buildSidebarItems = (filterQuery: string) => {
+  const q = filterQuery.trim().toLowerCase();
+  const baseItems: Array<Record<string, unknown>> = [
+    { id: 'overview', label: 'Overview', icon: 'home', href: '#/overview' },
+    {
+      id: 'icons',
+      label: 'Icon Library',
+      icon: 'sparkles',
+      href: '#/icons',
+      badge: String(
+        iconManifest.core.length + iconManifest.brand.length + iconManifest.lucide.length,
+      ),
+    },
+  ];
+
+  for (const tier of TIER_ORDER) {
+    const matches = BY_TIER[tier].filter(
+      (c) =>
+        !q ||
+        c.tag.toLowerCase().includes(q) ||
+        c.title.toLowerCase().includes(q) ||
+        c.category.toLowerCase().includes(q),
+    );
+    if (matches.length === 0) continue;
+    baseItems.push({
+      id: `tier-${tier}`,
+      label: `${tier} (${BY_TIER[tier].length})`,
+      icon: tier === 'Atoms' ? 'atom' : tier === 'Sections' ? 'layout' : 'layers',
+      children: matches.map((c) => ({
+        id: c.tag,
+        label: c.title,
+        href: `#/${c.tag}`,
+      })),
+    });
+  }
+  return baseItems;
+};
+
+const appRoot = document.getElementById('app');
+if (!appRoot) throw new Error('#app mount missing');
+
+// Toast stack
+const toastStack = document.createElement('fx-toast-stack');
+toastStack.setAttribute('position', 'bottom-right');
+
+// Command palette
+const palette = document.createElement('fx-command-palette');
+palette.setAttribute('hotkey', 'k');
+palette.setAttribute('placeholder', 'Search 108 components, icons, or Storybook...');
+palette.setAttribute(
+  'items',
+  JSON.stringify([
+    {
+      id: 'route:overview',
+      label: 'Overview',
+      group: 'Navigation',
+      description: 'Explorer home & 4-tier bento showcase',
+      icon: 'home',
+      keywords: 'home start summary',
+    },
+    {
+      id: 'route:icons',
+      label: 'Icon Library (2,590)',
+      group: 'Navigation',
+      description: 'Browse 77 Core, 7 Brand, and 2,506 Lucide SVGs',
+      icon: 'sparkles',
+      keywords: 'icons lucide glyphs svg',
+    },
+    {
+      id: 'route:storybook',
+      label: 'Open Full Storybook',
+      group: 'Navigation',
+      description: 'Launch 732 Storybook entries at ./storybook/',
+      icon: 'external-link',
+      keywords: 'storybook docs',
+    },
+    ...CATALOG.map((c) => ({
+      id: `tag:${c.tag}`,
+      label: `${c.title} (<${c.tag}>)`,
+      group: c.tier,
+      description: c.summary,
+      icon: 'box',
+      keywords: `${c.tag} ${c.title} ${c.tier} ${c.category} ${c.subpath}`,
+    })),
+  ]),
+);
+
+palette.addEventListener('fx-select', (ev: Event) => {
+  const detail = (ev as CustomEvent<{ item?: { id?: string } }>).detail;
+  const id = detail?.item?.id ?? '';
+  if (id === 'route:overview') navigateTo('overview');
+  else if (id === 'route:icons') navigateTo('icons');
+  else if (id === 'route:storybook') window.open('./storybook/', '_blank', 'noopener');
+  else if (id.startsWith('tag:')) navigateTo(id.slice(4));
+});
+
+// Top Navbar
+const navbar = document.createElement('fx-navbar');
+navbar.setAttribute('sticky', '');
+navbar.setAttribute('bordered', '');
+
+const brandLink = document.createElement('a');
+brandLink.slot = 'brand';
+brandLink.href = '#/overview';
+brandLink.className = 'explorer-brand';
+
+const brandIcon = document.createElement('fx-icon');
+brandIcon.setAttribute('name', 'lucide:sparkles');
+brandIcon.setAttribute('size', 'md');
+
+const brandText = document.createElement('span');
+brandText.textContent = 'Mason';
+
+const versionBadge = document.createElement('fx-badge');
+versionBadge.setAttribute('variant', 'accent');
+versionBadge.textContent = 'v1.1.0';
+
+brandLink.append(brandIcon, brandText, versionBadge);
+
+const navActions = document.createElement('div');
+navActions.slot = 'actions';
+navActions.className = 'explorer-nav-actions';
+
+const searchBtn = document.createElement('button');
+searchBtn.type = 'button';
+searchBtn.className = 'search-trigger';
+searchBtn.setAttribute('aria-label', 'Open command palette');
+const searchIcon = document.createElement('fx-icon');
+searchIcon.setAttribute('name', 'search');
+searchIcon.setAttribute('size', 'sm');
+const searchText = document.createElement('span');
+searchText.textContent = 'Search';
+const searchKbd = document.createElement('fx-kbd');
+searchKbd.setAttribute('size', 'sm');
+searchKbd.textContent = '⌘K';
+searchBtn.append(searchIcon, searchText, searchKbd);
+searchBtn.addEventListener('click', () => palette.setAttribute('open', ''));
+
+// Accent swatches
+const swatchBar = document.createElement('div');
+swatchBar.className = 'accent-swatches';
+swatchBar.setAttribute('role', 'group');
+swatchBar.setAttribute('aria-label', 'Accent color');
+
+let activeAccent = ACCENTS[0].hex;
+const swatchButtons: HTMLButtonElement[] = [];
+
+const syncSwatchState = (): void => {
+  for (const btn of swatchButtons) {
+    btn.setAttribute('aria-pressed', btn.dataset.hex === activeAccent ? 'true' : 'false');
+  }
+};
+
+for (const { hex, label } of ACCENTS) {
+  const sw = document.createElement('button');
+  sw.type = 'button';
+  sw.className = 'accent-swatch';
+  sw.dataset.hex = hex;
+  sw.style.background = hex;
+  sw.title = `${label} (${hex})`;
+  sw.setAttribute('aria-label', `Accent ${label}`);
+  sw.addEventListener('click', () => {
+    activeAccent = hex;
+    fxTransition(() => {
+      document.documentElement.style.setProperty('--fx-accent', hex);
+      syncSwatchState();
+    });
+  });
+  swatchButtons.push(sw);
+  swatchBar.append(sw);
+}
+syncSwatchState();
+
+// Theme toggle
+const themeBtn = document.createElement('fx-icon-button');
+themeBtn.setAttribute('variant', 'secondary');
+themeBtn.setAttribute('size', 'sm');
+themeBtn.setAttribute('label', 'Toggle theme');
+const themeIcon = document.createElement('fx-icon');
+themeIcon.setAttribute('name', 'lucide:sun');
+themeIcon.setAttribute('size', 'sm');
+themeBtn.append(themeIcon);
+
+const syncThemeIcon = (): void => {
+  const isDark = (document.documentElement.dataset.theme ?? 'dark') === 'dark';
+  themeIcon.setAttribute('name', isDark ? 'lucide:sun' : 'lucide:moon');
+};
+syncThemeIcon();
+
+themeBtn.addEventListener('click', () => {
+  const next = (document.documentElement.dataset.theme ?? 'dark') === 'dark' ? 'light' : 'dark';
+  fxTransition(() => {
+    document.documentElement.dataset.theme = next;
+    syncThemeIcon();
+  });
+});
+
+// Storybook link
+const sbNavLink = document.createElement('a');
+sbNavLink.className = 'storybook-nav-link';
+sbNavLink.href = './storybook/';
+sbNavLink.textContent = 'Storybook ↗';
+
+navActions.append(searchBtn, swatchBar, themeBtn, sbNavLink);
+navbar.append(brandLink, navActions);
+
+// Shell + Sidebar + Main
+const shell = document.createElement('div');
+shell.className = 'explorer-shell';
+
+const sidebar = document.createElement('fx-sidebar');
+sidebar.className = 'explorer-sidebar';
+sidebar.setAttribute('collapsible', '');
+sidebar.setAttribute('items', JSON.stringify(buildSidebarItems('')));
+
+const sidebarFilterWrap = document.createElement('div');
+sidebarFilterWrap.slot = 'header';
+sidebarFilterWrap.className = 'sidebar-filter';
+const sidebarSearch = document.createElement('fx-search-input');
+sidebarSearch.setAttribute('placeholder', 'Filter components...');
+sidebarSearch.setAttribute('clearable', '');
+sidebarFilterWrap.append(sidebarSearch);
+sidebar.append(sidebarFilterWrap);
+
+sidebarSearch.addEventListener('fx-input', (ev: Event) => {
+  const value = (ev as CustomEvent<{ value?: string }>).detail?.value ?? '';
+  sidebar.setAttribute('items', JSON.stringify(buildSidebarItems(value)));
+});
+sidebarSearch.addEventListener('fx-clear', () => {
+  sidebar.setAttribute('items', JSON.stringify(buildSidebarItems('')));
+});
+
+sidebar.addEventListener('fx-navigate', (ev: Event) => {
+  const detail = (ev as CustomEvent<{ item?: { id?: string; href?: string } }>).detail;
+  const href = detail?.item?.href;
+  if (href) {
+    navigateTo(href);
+  } else if (detail?.item?.id) {
+    const id = detail.item.id;
+    if (id === 'overview' || id === 'icons' || BY_TAG.has(id)) {
+      navigateTo(id);
+    }
+  }
+});
+
+const main = document.createElement('main');
+main.className = 'explorer-main';
+
+shell.append(sidebar, main);
+appRoot.append(navbar, shell, palette, toastStack);
+
+let activeCleanup: (() => void) | null = null;
+
+const clearMain = (): void => {
+  if (activeCleanup) {
+    activeCleanup();
+    activeCleanup = null;
+  }
+  main.replaceChildren();
+};
+
+const renderOverview = (): void => {
+  document.title = 'Mason — Component Explorer';
+  sidebar.setAttribute('active', 'overview');
+
+  const hero = document.createElement('fx-shader-surface');
+  hero.className = 'overview-hero';
+  hero.setAttribute('variant', 'aurora-pulse');
+  hero.setAttribute('interactive', '');
+  hero.setAttribute('radius', 'lg');
+
+  const heroInner = document.createElement('div');
+  heroInner.className = 'overview-hero-inner';
+
+  const eyebrow = document.createElement('div');
+  eyebrow.className = 'overview-eyebrow';
+  const b1 = document.createElement('fx-badge');
+  b1.setAttribute('variant', 'accent');
+  b1.setAttribute('dot', '');
+  b1.textContent = 'Mason v1.1.0';
+  const b2 = document.createElement('fx-badge');
+  b2.setAttribute('variant', 'neutral');
+  b2.textContent = 'Zero Runtime Deps';
+  eyebrow.append(b1, b2);
+
+  const title = document.createElement('h1');
+  title.className = 'overview-title';
+  title.textContent = 'Precision Darkroom + Kinetic Web Components';
+
+  const subtitle = document.createElement('p');
+  subtitle.className = 'overview-subtitle';
+  subtitle.textContent =
+    'Explore all 108 framework-free <fx-*> Custom Elements, 2,590 self-hosted icons, OKLCH optical theming, and A2UI agent-state primitives — or jump straight into the full 732-entry Storybook.';
+
+  const actions = document.createElement('div');
+  actions.className = 'overview-actions';
+
+  const exploreBtn = document.createElement('fx-button');
+  exploreBtn.setAttribute('variant', 'primary');
+  exploreBtn.setAttribute('magnetic', '');
+  exploreBtn.textContent = 'Explore Components';
+  exploreBtn.addEventListener('click', () => navigateTo('fx-button'));
+
+  const sbBtn = document.createElement('fx-button');
+  sbBtn.setAttribute('variant', 'secondary');
+  sbBtn.textContent = 'Open Full Storybook ↗';
+  sbBtn.addEventListener('click', () => window.open('./storybook/', '_blank', 'noopener'));
+
+  const iconsBtn = document.createElement('fx-button');
+  iconsBtn.setAttribute('variant', 'ghost');
+  iconsBtn.textContent = 'Browse 2,590 Icons';
+  iconsBtn.addEventListener('click', () => navigateTo('icons'));
+
+  actions.append(exploreBtn, sbBtn, iconsBtn);
+
+  const stats = document.createElement('div');
+  stats.className = 'overview-stats';
+  for (const [val, lbl] of [
+    ['108', 'Registered Tags'],
+    ['2,590', 'Offline Icons'],
+    ['9', 'Subpath Exports'],
+    ['A2UI v0.9.1', 'Agent State Grammar'],
+  ]) {
+    const pill = document.createElement('div');
+    pill.className = 'stat-pill';
+    const v = document.createElement('span');
+    v.className = 'stat-pill-value';
+    v.textContent = val;
+    const l = document.createElement('span');
+    l.className = 'stat-pill-label';
+    l.textContent = lbl;
+    pill.append(v, l);
+    stats.append(pill);
+  }
+
+  heroInner.append(eyebrow, title, subtitle, actions, stats);
+  hero.append(heroInner);
+
+  const sectionHeader = document.createElement('fx-section-header');
+  sectionHeader.setAttribute('eyebrow', 'Architecture');
+  sectionHeader.setAttribute('title', '4 Atomic Tiers');
+  sectionHeader.setAttribute('description', 'Every tile below mounts live <fx-*> primitives from this build.');
+  sectionHeader.setAttribute('badge', '108 elements');
+
+  const bento = document.createElement('fx-bento-grid');
+  bento.className = 'tier-bento';
+  bento.setAttribute('columns', '2');
+  bento.setAttribute('spotlight', '');
+
+  const tileConfigs: Array<{
+    tier: (typeof TIER_ORDER)[number];
+    firstTag: string;
+    buildPreview: () => HTMLElement;
+  }> = [
+    {
+      tier: 'Atoms',
+      firstTag: 'fx-button',
+      buildPreview: () => {
+        const sc = document.createElement('fx-stat-card');
+        sc.setAttribute('label', 'Atom Primitives');
+        sc.setAttribute('value', '37');
+        sc.setAttribute('delta', '77.6 kB gz');
+        sc.setAttribute('trend', 'up');
+        return sc;
+      },
+    },
+    {
+      tier: 'Molecules & Controls',
+      firstTag: 'fx-tabs',
+      buildPreview: () => {
+        const tabs = document.createElement('fx-tabs');
+        tabs.setAttribute('variant', 'segmented');
+        tabs.setAttribute('value', 'tokens');
+        tabs.setAttribute(
+          'items',
+          JSON.stringify([
+            { value: 'tokens', label: 'Tokens' },
+            { value: 'springs', label: 'Springs' },
+            { value: 'a2ui', label: 'A2UI' },
+          ]),
+        );
+        return tabs;
+      },
+    },
+    {
+      tier: 'Organisms',
+      firstTag: 'fx-chart',
+      buildPreview: () => {
+        const chart = document.createElement('fx-chart');
+        chart.setAttribute('type', 'bar');
+        chart.setAttribute('height', '140');
+        chart.setAttribute('show-grid', '');
+        chart.setAttribute(
+          'series',
+          JSON.stringify([
+            {
+              name: 'Tags',
+              data: [
+                { label: 'Atoms', value: 37 },
+                { label: 'Mol', value: 37 },
+                { label: 'Org', value: 17 },
+                { label: 'Sec', value: 17 },
+              ],
+            },
+          ]),
+        );
+        return chart;
+      },
+    },
+    {
+      tier: 'Sections',
+      firstTag: 'fx-hero',
+      buildPreview: () => {
+        const pc = document.createElement('fx-payment-card');
+        pc.setAttribute('holder', 'MASON UI');
+        pc.setAttribute('number', '4242 0108 2026 1100');
+        pc.setAttribute('expiry', '12/29');
+        pc.setAttribute('masked', '');
+        return pc;
+      },
+    },
+  ];
+
+  for (const cfg of tileConfigs) {
+    const info = TIER_META[cfg.tier];
+    const tile = document.createElement('fx-bento-tile');
+    tile.setAttribute('eyebrow', `${BY_TIER[cfg.tier].length} components`);
+    tile.setAttribute('title', info.label);
+    tile.setAttribute('description', info.summary);
+    tile.setAttribute('interactive', '');
+
+    const preview = document.createElement('div');
+    preview.className = 'tile-preview';
+    preview.append(cfg.buildPreview());
+
+    const linkRow = document.createElement('div');
+    linkRow.className = 'tile-link-row';
+    const openBtn = document.createElement('fx-button');
+    openBtn.setAttribute('size', 'sm');
+    openBtn.setAttribute('variant', 'secondary');
+    openBtn.textContent = `Browse ${info.label} →`;
+    openBtn.addEventListener('click', () => navigateTo(cfg.firstTag));
+    linkRow.append(openBtn);
+    preview.append(linkRow);
+
+    tile.append(preview);
+    bento.append(tile);
+  }
+
+  main.append(hero, sectionHeader, bento);
+};
+
+const renderComponentDetail = (meta: ComponentMeta): void => {
+  document.title = `${meta.title} (<${meta.tag}>) — Mason Explorer`;
+  sidebar.setAttribute('active', meta.tag);
+
+  // Header
+  const header = document.createElement('div');
+  header.className = 'detail-header';
+
+  const titleWrap = document.createElement('div');
+  titleWrap.className = 'detail-title-wrap';
+
+  const badges = document.createElement('div');
+  badges.className = 'detail-badges';
+  const tierBadge = document.createElement('fx-badge');
+  tierBadge.setAttribute('variant', 'neutral');
+  tierBadge.textContent = meta.tier;
+  const subBadge = document.createElement('fx-badge');
+  subBadge.setAttribute('variant', 'accent');
+  subBadge.textContent = meta.subpath;
+  const tagCode = document.createElement('fx-code');
+  tagCode.setAttribute('copyable', '');
+  tagCode.textContent = `<${meta.tag}>`;
+  badges.append(tierBadge, subBadge, tagCode);
+
+  const h1 = document.createElement('h1');
+  h1.className = 'detail-title';
+  h1.textContent = meta.title;
+
+  const summary = document.createElement('p');
+  summary.className = 'detail-summary';
+  summary.textContent = meta.summary;
+
+  titleWrap.append(badges, h1, summary);
+
+  const sbLink = document.createElement('a');
+  sbLink.className = 'storybook-nav-link';
+  sbLink.href = `./storybook/?path=/story/${meta.storybookId}`;
+  sbLink.target = '_blank';
+  sbLink.rel = 'noopener';
+  sbLink.textContent = 'Open in Storybook ↗';
+
+  header.append(titleWrap, sbLink);
+
+  // Stage toolbar
+  const toolbar = document.createElement('div');
+  toolbar.className = 'stage-toolbar';
+
+  const vpGroupWrap = document.createElement('div');
+  vpGroupWrap.className = 'stage-toolbar-group';
+  const vpLabel = document.createElement('span');
+  vpLabel.className = 'toolbar-label';
+  vpLabel.textContent = 'Viewport';
+
+  const vpGroup = document.createElement('fx-button-group');
+  vpGroup.setAttribute('selection', 'single');
+  vpGroup.setAttribute('size', 'sm');
+  vpGroup.setAttribute('value', 'full');
+  vpGroup.setAttribute(
+    'items',
+    JSON.stringify([
+      { value: 'full', label: 'Full' },
+      { value: '768px', label: '768px' },
+      { value: '390px', label: '390px' },
+    ]),
+  );
+  vpGroupWrap.append(vpLabel, vpGroup);
+  toolbar.append(vpGroupWrap);
+
+  // Preview frame
+  const stageOuter = document.createElement('div');
+  stageOuter.className = 'preview-stage-outer';
+
+  const stageFrame = document.createElement('div');
+  stageFrame.className = 'preview-stage-frame';
+
+  const stageSurface = document.createElement('fx-surface');
+  stageSurface.className = 'preview-stage-surface';
+  stageSurface.setAttribute('elevation', '1');
+  stageSurface.setAttribute('radius', 'lg');
+  stageSurface.setAttribute('bordered', '');
+
+  const stageInner = document.createElement('div');
+  stageInner.className = 'preview-stage-inner';
+  stageSurface.append(stageInner);
+  stageFrame.append(stageSurface);
+  stageOuter.append(stageFrame);
+
+  const cleanup = meta.mount(stageInner);
+  if (typeof cleanup === 'function') {
+    activeCleanup = cleanup;
+  }
+
+  vpGroup.addEventListener('fx-change', (ev: Event) => {
+    const val = (ev as CustomEvent<{ value?: string }>).detail?.value ?? 'full';
+    stageFrame.style.maxWidth = val === 'full' ? '100%' : val;
+  });
+
+  if (meta.hasAgentState) {
+    const agentWrap = document.createElement('div');
+    agentWrap.className = 'stage-toolbar-group';
+    const agentLabel = document.createElement('span');
+    agentLabel.className = 'toolbar-label';
+    agentLabel.textContent = 'agent-state';
+
+    const agentGroup = document.createElement('fx-button-group');
+    agentGroup.setAttribute('selection', 'single');
+    agentGroup.setAttribute('size', 'sm');
+    agentGroup.setAttribute('value', 'idle');
+    agentGroup.setAttribute(
+      'items',
+      JSON.stringify(AGENT_STATES.map((s) => ({ value: s, label: s }))),
+    );
+    agentGroup.addEventListener('fx-change', (ev: Event) => {
+      const nextState = (ev as CustomEvent<{ value?: string }>).detail?.value ?? 'idle';
+      const targetEl = stageInner.querySelector(meta.tag);
+      if (targetEl) {
+        targetEl.setAttribute('agent-state', nextState);
+      }
+    });
+    agentWrap.append(agentLabel, agentGroup);
+    toolbar.append(agentWrap);
+  }
+
+  // Code panel
+  const codePanel = document.createElement('div');
+  codePanel.className = 'code-panel';
+
+  const codeTabs = document.createElement('fx-tabs');
+  codeTabs.setAttribute('variant', 'segmented');
+  codeTabs.setAttribute('value', 'html');
+  codeTabs.setAttribute(
+    'items',
+    JSON.stringify([
+      { value: 'html', label: 'HTML' },
+      { value: 'esm', label: 'ESM Import' },
+    ]),
+  );
+
+  const codeBody = document.createElement('div');
+  codeBody.className = 'code-panel-body';
+
+  const htmlBlock = document.createElement('fx-code-block');
+  htmlBlock.setAttribute('language', 'html');
+  htmlBlock.setAttribute('filename', `${meta.tag}.html`);
+  htmlBlock.setAttribute('line-numbers', '');
+  htmlBlock.setAttribute('code', meta.htmlSnippet);
+
+  const esmBlock = document.createElement('fx-code-block');
+  esmBlock.setAttribute('language', 'ts');
+  esmBlock.setAttribute('filename', 'main.ts');
+  esmBlock.setAttribute('line-numbers', '');
+  esmBlock.setAttribute('code', meta.esmSnippet);
+  esmBlock.hidden = true;
+
+  codeTabs.addEventListener('fx-change', (ev: Event) => {
+    const val = (ev as CustomEvent<{ value?: string }>).detail?.value ?? 'html';
+    htmlBlock.hidden = val !== 'html';
+    esmBlock.hidden = val !== 'esm';
+  });
+
+  codeBody.append(htmlBlock, esmBlock);
+  codePanel.append(codeTabs, codeBody);
+
+  // Prev / Next footer
+  const idx = CATALOG.findIndex((c) => c.tag === meta.tag);
+  const prev = idx > 0 ? CATALOG[idx - 1] : null;
+  const next = idx < CATALOG.length - 1 ? CATALOG[idx + 1] : null;
+
+  const footerNav = document.createElement('div');
+  footerNav.className = 'detail-footer-nav';
+
+  if (prev) {
+    const prevBtn = document.createElement('fx-button');
+    prevBtn.setAttribute('variant', 'ghost');
+    prevBtn.textContent = `← ${prev.title}`;
+    prevBtn.addEventListener('click', () => navigateTo(prev.tag));
+    footerNav.append(prevBtn);
+  } else {
+    footerNav.append(document.createElement('span'));
+  }
+
+  if (next) {
+    const nextBtn = document.createElement('fx-button');
+    nextBtn.setAttribute('variant', 'ghost');
+    nextBtn.textContent = `${next.title} →`;
+    nextBtn.addEventListener('click', () => navigateTo(next.tag));
+    footerNav.append(nextBtn);
+  }
+
+  main.append(header, toolbar, stageOuter, codePanel, footerNav);
+};
+
+const renderIcons = (): void => {
+  document.title = 'Icon Library (2,590) — Mason Explorer';
+  sidebar.setAttribute('active', 'icons');
+
+  const header = document.createElement('fx-page-header');
+  header.setAttribute('title', 'Icon Library');
+  header.setAttribute(
+    'description',
+    '77 Core inline glyphs, 7 Brand marks, and 2,506 self-hosted Lucide SVGs resolved offline.',
+  );
+  header.setAttribute('badge', '2,590 icons');
+  header.setAttribute('badge-variant', 'accent');
+  header.setAttribute('bordered', '');
+
+  let activeLib: 'core' | 'brand' | 'lucide' = 'lucide';
+  let searchQuery = '';
+
+  const toolbar = document.createElement('div');
+  toolbar.className = 'icons-toolbar';
+
+  const libTabs = document.createElement('fx-tabs');
+  libTabs.setAttribute('variant', 'segmented');
+  libTabs.setAttribute('value', 'lucide');
+  libTabs.setAttribute(
+    'items',
+    JSON.stringify([
+      { value: 'core', label: `Core (${iconManifest.core.length})` },
+      { value: 'brand', label: `Brand (${iconManifest.brand.length})` },
+      { value: 'lucide', label: `Lucide (${iconManifest.lucide.length})` },
+    ]),
+  );
+
+  const controls = document.createElement('div');
+  controls.className = 'icons-controls';
+
+  const search = document.createElement('fx-search-input');
+  search.setAttribute('placeholder', 'Filter icons (e.g. rocket)...');
+  search.setAttribute('clearable', '');
+  search.style.width = '240px';
+
+  const strokeSlider = document.createElement('fx-slider');
+  strokeSlider.setAttribute('label', 'Stroke');
+  strokeSlider.setAttribute('min', '1');
+  strokeSlider.setAttribute('max', '2.5');
+  strokeSlider.setAttribute('step', '0.25');
+  strokeSlider.setAttribute('value', '1.5');
+  strokeSlider.setAttribute('unit', 'px');
+  strokeSlider.style.width = '180px';
+
+  const countBadge = document.createElement('fx-badge');
+  countBadge.setAttribute('variant', 'neutral');
+
+  controls.append(search, strokeSlider, countBadge);
+  toolbar.append(libTabs, controls);
+
+  const grid = document.createElement('div');
+  grid.className = 'icons-grid';
+
+  const renderGrid = (): void => {
+    grid.replaceChildren();
+    const list =
+      activeLib === 'core'
+        ? iconManifest.core
+        : activeLib === 'brand'
+          ? iconManifest.brand
+          : iconManifest.lucide;
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = q ? list.filter((n) => n.toLowerCase().includes(q)) : list;
+    const capped = filtered.slice(0, 120);
+
+    countBadge.textContent =
+      filtered.length > capped.length
+        ? `Showing ${capped.length} of ${filtered.length}`
+        : `${filtered.length} icons`;
+
+    for (const rawName of capped) {
+      const fullName =
+        activeLib === 'core'
+          ? rawName
+          : activeLib === 'brand'
+            ? `brand:${rawName}`
+            : `lucide:${rawName}`;
+
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'icon-cell';
+      cell.title = `<fx-icon name="${fullName}">`;
+
+      const icon = document.createElement('fx-icon');
+      icon.setAttribute('name', fullName);
+      icon.setAttribute('size', 'lg');
+
+      const label = document.createElement('span');
+      label.className = 'icon-cell-name';
+      label.textContent = rawName;
+
+      cell.append(icon, label);
+      cell.addEventListener('click', async () => {
+        const snippet = `<fx-icon name="${fullName}"></fx-icon>`;
+        try {
+          await navigator.clipboard.writeText(snippet);
+        } catch {
+          // Clipboard may be unavailable in non-HTTPS contexts; toast still confirms selection.
+        }
+        toast.show({
+          title: 'Copied icon snippet',
+          description: snippet,
+          variant: 'success',
+        });
+      });
+
+      grid.append(cell);
+    }
+  };
+
+  libTabs.addEventListener('fx-change', (ev: Event) => {
+    const val = (ev as CustomEvent<{ value?: string }>).detail?.value;
+    if (val === 'core' || val === 'brand' || val === 'lucide') {
+      activeLib = val;
+      renderGrid();
+    }
+  });
+
+  search.addEventListener('fx-input', (ev: Event) => {
+    searchQuery = (ev as CustomEvent<{ value?: string }>).detail?.value ?? '';
+    renderGrid();
+  });
+  search.addEventListener('fx-clear', () => {
+    searchQuery = '';
+    renderGrid();
+  });
+
+  strokeSlider.addEventListener('fx-change', (ev: Event) => {
+    const val = (ev as CustomEvent<{ value?: number }>).detail?.value;
+    if (typeof val === 'number') {
+      document.documentElement.style.setProperty('--fx-icon-stroke', String(val));
+    }
+  });
+
+  renderGrid();
+  main.append(header, toolbar, grid);
+};
+
+function renderRoute(): void {
+  clearMain();
+  const route = parseRoute();
+  if (route.kind === 'overview') renderOverview();
+  else if (route.kind === 'icons') renderIcons();
+  else renderComponentDetail(route.meta);
+}
+
+window.addEventListener('hashchange', renderRoute);
+renderRoute();
