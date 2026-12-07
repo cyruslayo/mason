@@ -94,11 +94,11 @@ const styles = `
   }
 
   .control[data-expanded] {
-    border-color: var(--fx-accent, #5e6ad2);
+    border-color: var(--fx-accent);
   }
 
   .control[data-focused] {
-    border-color: var(--fx-accent, #5e6ad2);
+    border-color: var(--fx-accent);
     box-shadow: var(--fx-ring);
   }
 
@@ -241,7 +241,7 @@ const styles = `
   }
 
   .option[aria-selected="true"] {
-    color: var(--fx-accent, #5e6ad2);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .option[aria-disabled="true"] {
@@ -271,7 +271,7 @@ const styles = `
   .option-check {
     flex: none;
     width: 12px;
-    color: var(--fx-accent, #5e6ad2);
+    color: var(--fx-accent-text, var(--fx-accent));
     visibility: hidden;
   }
 

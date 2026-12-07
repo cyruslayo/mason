@@ -72,7 +72,7 @@ const styles = `
   }
 
   .drop[data-dragging] .upload {
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .prompt {
@@ -83,7 +83,7 @@ const styles = `
   }
 
   .browse {
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
     font-weight: var(--fx-weight-medium, 500);
   }
 

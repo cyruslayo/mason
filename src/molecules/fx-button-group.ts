@@ -143,7 +143,7 @@ const styles = `
 
   .item[data-selected],
   ::slotted(button[data-selected]) {
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
     background: color-mix(
       in srgb,
       var(--fx-accent) calc(${BUTTON_GROUP_MOTION.activeFill} * 100%),

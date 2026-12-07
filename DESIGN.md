@@ -41,6 +41,15 @@ System.
 > `./sections`, `./weaver`) with idempotent `defineElements()` registration,
 > decoupled Weaver pack registration (`53/108` tags), and global
 > `HTMLElementTagNameMap` augmentations for all 108 `<fx-*>` tags.
+>
+> **v1.1.1 (`v1.1.1`)** — Accessibility, contrast & design-principles
+> remediation: updated `--fx-accent` (`#4f46e5`), `--fx-ink-muted`, and
+> OKLCH-derived text-safe semantic tokens (`--fx-accent-text`,
+> `--fx-success-text`, `--fx-warning-text`, `--fx-danger-text`); added
+> `<fx-shader-surface scrim="auto|strong|none">` adaptive contrast scrim &
+> instant accent sync; added `<fx-hero heading-level="1|2">` and centered copy
+> alignment; added `<fx-command-palette>` focus restoration, `<fx-search-input>`
+> `:focus-within` ring, and `<fx-icon-button aria-pressed>` forwarding.
 
 ---
 

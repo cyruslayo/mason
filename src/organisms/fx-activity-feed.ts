@@ -200,7 +200,7 @@ const styles = `
 
   .target:hover {
     background: var(--fx-highlight);
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .target:focus-visible {

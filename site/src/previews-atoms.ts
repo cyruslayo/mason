@@ -351,7 +351,7 @@ export const ATOM_SPECS: ComponentSpec[] = [
       img.setAttribute('alt', 'Precision Darkroom surface');
       img.setAttribute('aspect', '16/9');
       img.setAttribute('radius', 'md');
-      img.style.width = '360px';
+      img.style.width = 'min(360px, 100%)';
       stage.append(img);
     },
   },
@@ -369,7 +369,7 @@ export const ATOM_SPECS: ComponentSpec[] = [
       input.setAttribute('label', 'Project slug');
       input.setAttribute('placeholder', 'mason-explorer');
       input.setAttribute('helper', 'Lowercase letters and hyphens only.');
-      input.style.width = '320px';
+      input.style.width = 'min(320px, 100%)';
       stage.append(input);
     },
   },
@@ -451,7 +451,7 @@ export const ATOM_SPECS: ComponentSpec[] = [
       m.setAttribute('low', '40');
       m.setAttribute('high', '85');
       m.setAttribute('label', 'Bundle budget');
-      m.style.width = '320px';
+      m.style.width = 'min(320px, 100%)';
       stage.append(m);
     },
   },
@@ -533,7 +533,7 @@ export const ATOM_SPECS: ComponentSpec[] = [
       el.setAttribute('label', 'Signing secret');
       el.setAttribute('value', 'mason-oklch-2026');
       el.setAttribute('revealable', '');
-      el.style.width = '300px';
+      el.style.width = 'min(300px, 100%)';
       stage.append(el);
     },
   },
@@ -704,7 +704,7 @@ export const ATOM_SPECS: ComponentSpec[] = [
       s.setAttribute('value', '1.5');
       s.setAttribute('unit', 'px');
       s.setAttribute('heat', '');
-      s.style.width = '320px';
+      s.style.width = 'min(320px, 100%)';
       stage.append(s);
     },
   },
@@ -796,7 +796,7 @@ export const ATOM_SPECS: ComponentSpec[] = [
       ta.setAttribute('placeholder', 'Describe the target layout...');
       ta.setAttribute('rows', '3');
       ta.setAttribute('autogrow', '');
-      ta.style.width = '360px';
+      ta.style.width = 'min(360px, 100%)';
       stage.append(ta);
     },
   },

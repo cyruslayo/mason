@@ -171,7 +171,7 @@ const content = `
 
 export class FxIconButton extends FxElement {
   static get observedAttributes(): string[] {
-    return ['label', 'variant', 'size', 'shape', 'magnetic', 'disabled', 'loading'];
+    return ['label', 'variant', 'size', 'shape', 'magnetic', 'disabled', 'loading', 'aria-pressed'];
   }
 
   private button!: HTMLButtonElement;
@@ -241,6 +241,10 @@ export class FxIconButton extends FxElement {
 
     if (label) this.button.setAttribute('aria-label', label);
     else this.button.removeAttribute('aria-label');
+
+    const pressed = this.getAttribute('aria-pressed');
+    if (pressed !== null) this.button.setAttribute('aria-pressed', pressed);
+    else this.button.removeAttribute('aria-pressed');
 
     this.spinner.hidden = !loading;
     this.contentEl.hidden = loading;

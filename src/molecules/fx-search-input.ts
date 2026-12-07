@@ -37,7 +37,8 @@ const styles = `
       background-color 160ms ease;
   }
 
-  .control[data-focused] {
+  .control[data-focused],
+  .control:focus-within {
     border-color: var(--fx-accent);
     box-shadow: var(--fx-ring);
   }

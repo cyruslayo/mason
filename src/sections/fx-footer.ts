@@ -315,7 +315,7 @@ const styles = `
     border-radius: var(--fx-radius-pill, 999px);
     border: 1px solid color-mix(in srgb, var(--fx-accent) 32%, var(--fx-border));
     background: color-mix(in srgb, var(--fx-accent) 12%, transparent);
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
     font-size: 0.625rem;
     font-weight: var(--fx-weight-semibold, 600);
     letter-spacing: 0.02em;

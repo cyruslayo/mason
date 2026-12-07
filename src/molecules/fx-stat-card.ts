@@ -71,6 +71,8 @@ const styles = `
   .label:empty { display: none; }
 
   .delta[hidden] { display: none; }
+  .delta[data-trend="up"] { --_fg: var(--fx-success-text, var(--fx-success)); }
+  .delta[data-trend="down"] { --_fg: var(--fx-danger-text, var(--fx-danger)); }
 
   .trend-icon {
     color: currentColor;

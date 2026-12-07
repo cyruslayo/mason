@@ -157,7 +157,14 @@ void main() {
 
   amt = clamp(amt * uIntensity, 0.0, 1.0);
   col = mix(col, uAccent, amt);
-  col += uAccent * amt * 0.22;
+  col += uAccent * amt * 0.08;
+  float surfLum = dot(uSurface, vec3(0.2126, 0.7152, 0.0722));
+  float colLum = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  if (surfLum < 0.5) {
+    if (colLum > 0.20) col *= 0.20 / max(colLum, 0.0001);
+  } else {
+    if (colLum < 0.80) col = mix(col, uSurface, 0.65);
+  }
   outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 `;
@@ -421,7 +428,8 @@ const styles = `
     min-height: 120px;
   }
 
-  :host([hidden]) { display: none; }
+  :host([hidden]) { display: none !important; }
+  [hidden] { display: none !important; }
 
   :host([radius="none"]) { border-radius: 0; }
   :host([radius="sm"]) { border-radius: var(--fx-radius-sm, 6px); }
@@ -438,6 +446,26 @@ const styles = `
     z-index: 0;
   }
 
+  .scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(
+      120% 100% at 50% 45%,
+      color-mix(in srgb, var(--fx-surface, #08090a) 76%, transparent) 0%,
+      color-mix(in srgb, var(--fx-surface, #08090a) 68%, transparent) 100%
+    );
+  }
+
+  :host([scrim="strong"]) .scrim {
+    background: color-mix(in srgb, var(--fx-surface, #08090a) 84%, transparent);
+  }
+
+  :host([scrim="none"]) .scrim {
+    display: none;
+  }
+
   .content {
     position: relative;
     z-index: 1;
@@ -450,6 +478,7 @@ const styles = `
 
 const content = `
   <canvas class="canvas" part="canvas" aria-hidden="true"></canvas>
+  <div class="scrim" part="scrim" aria-hidden="true"></div>
   <div class="content" part="content"><slot></slot></div>
 `;
 
@@ -457,7 +486,7 @@ export class FxShaderSurface extends FxElement {
   static override readonly delegatesFocus: boolean = false;
 
   static get observedAttributes(): string[] {
-    return ['variant', 'intensity', 'speed', 'paused', 'interactive', 'radius'];
+    return ['variant', 'intensity', 'speed', 'paused', 'interactive', 'radius', 'scrim'];
   }
 
   private canvas!: HTMLCanvasElement;
@@ -536,10 +565,15 @@ export class FxShaderSurface extends FxElement {
     this.addEventListener('pointerleave', this.boundPointerLeave);
 
     if (typeof MutationObserver === 'function' && typeof document !== 'undefined') {
-      this.themeObserver = new MutationObserver(() => this.refreshColors());
+      this.themeObserver = new MutationObserver(() => {
+        this.refreshColors();
+        if (this.isPaused() || prefersReducedMotion() || this.docHidden()) {
+          this.paintStatic();
+        }
+      });
       this.themeObserver.observe(document.documentElement, {
         attributes: true,
-        attributeFilter: ['data-theme'],
+        attributeFilter: ['data-theme', 'style', 'class'],
       });
     }
 
@@ -766,8 +800,8 @@ export class FxShaderSurface extends FxElement {
     const radius = Math.max(width, height) * (0.55 + 0.15 * Math.sin(time * 0.6));
 
     const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-    grad.addColorStop(0, this.withAlpha(acc, 0.28 + 0.45 * intensity));
-    grad.addColorStop(0.6, this.withAlpha(acc, 0.1 * intensity));
+    grad.addColorStop(0, this.withAlpha(acc, 0.18 + 0.26 * intensity));
+    grad.addColorStop(0.6, this.withAlpha(acc, 0.08 * intensity));
     grad.addColorStop(1, this.withAlpha(acc, 0));
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);

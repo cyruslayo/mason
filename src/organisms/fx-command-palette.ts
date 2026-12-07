@@ -381,7 +381,7 @@ const styles = `
 
   .hl {
     background: transparent;
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
     font-weight: var(--fx-weight-semibold, 600);
   }
 
@@ -485,6 +485,7 @@ export class FxCommandPalette extends FxElement {
   private closing = false;
   private didInit = false;
   private movedIndicator = false;
+  private previousFocus: HTMLElement | null = null;
 
   private readonly uid = nextUid('fx-command-palette');
 
@@ -773,8 +774,17 @@ export class FxCommandPalette extends FxElement {
    * Open / close
    * ---------------------------------------------------------------- */
 
+  private captureDeepActiveElement(): HTMLElement | null {
+    let active: Element | null = document.activeElement;
+    while (active && active.shadowRoot && active.shadowRoot.activeElement) {
+      active = active.shadowRoot.activeElement;
+    }
+    return active instanceof HTMLElement ? active : null;
+  }
+
   private openUp(animate: boolean): void {
     if (this.isOpenState) return;
+    this.previousFocus = this.captureDeepActiveElement();
     this.isOpenState = true;
     this.closing = false;
     this.movedIndicator = false;
@@ -862,6 +872,12 @@ export class FxCommandPalette extends FxElement {
 
     if (this.dialog.open) this.dialog.close();
     if (this.hasAttribute('open')) this.removeAttribute('open');
+
+    const prev = this.previousFocus;
+    this.previousFocus = null;
+    if (reason !== 'select' && prev && prev.isConnected) {
+      prev.focus({ preventScroll: true });
+    }
 
     this.dispatchEvent(
       new CustomEvent('fx-close', {
@@ -973,6 +989,7 @@ export class FxCommandPalette extends FxElement {
   private onNativeClose = (): void => {
     if (this.isOpenState && !this.closing) {
       this.isOpenState = false;
+      this.previousFocus = null;
       if (this.hasAttribute('open')) this.removeAttribute('open');
     }
   };

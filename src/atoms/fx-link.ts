@@ -36,7 +36,7 @@ const styles = `
   }
 
   :host([variant="accent"]) .anchor {
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .text {

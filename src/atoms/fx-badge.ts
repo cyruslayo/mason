@@ -2,8 +2,8 @@ import { FxElement } from './base';
 
 const styles = `
   :host {
-    --_fg: var(--fx-ink-muted);
-    --_bg: color-mix(in srgb, var(--fx-ink) 8%, transparent);
+    --_fg: var(--fx-ink);
+    --_bg: color-mix(in oklch, var(--fx-ink) 8%, var(--fx-surface));
     --_bd: var(--fx-border);
     --_h: 22px;
     --_fs: var(--fx-text-xs, 0.6875rem);
@@ -15,7 +15,8 @@ const styles = `
     font-feature-settings: "tnum" 1;
   }
 
-  :host([hidden]) { display: none; }
+  :host([hidden]) { display: none !important; }
+  [hidden] { display: none !important; }
 
   :host([size="sm"]) {
     --_h: 18px;
@@ -24,27 +25,27 @@ const styles = `
   }
 
   :host([variant="accent"]) {
-    --_fg: var(--fx-accent);
-    --_bg: color-mix(in srgb, var(--fx-accent) 14%, transparent);
-    --_bd: color-mix(in srgb, var(--fx-accent) 32%, transparent);
+    --_fg: var(--fx-accent-text, var(--fx-accent));
+    --_bg: color-mix(in oklch, var(--fx-accent) 12%, var(--fx-surface));
+    --_bd: color-mix(in oklch, var(--fx-accent) 28%, var(--fx-surface));
   }
 
   :host([variant="success"]) {
-    --_fg: var(--fx-success);
-    --_bg: color-mix(in srgb, var(--fx-success) 14%, transparent);
-    --_bd: color-mix(in srgb, var(--fx-success) 32%, transparent);
+    --_fg: var(--fx-success-text, var(--fx-success));
+    --_bg: color-mix(in oklch, var(--fx-success) 12%, var(--fx-surface));
+    --_bd: color-mix(in oklch, var(--fx-success) 28%, var(--fx-surface));
   }
 
   :host([variant="warning"]) {
-    --_fg: color-mix(in srgb, #f5a623 72%, var(--fx-ink));
-    --_bg: color-mix(in srgb, #f5a623 16%, transparent);
-    --_bd: color-mix(in srgb, #f5a623 36%, transparent);
+    --_fg: var(--fx-warning-text, #92400e);
+    --_bg: color-mix(in oklch, #f59e0b 12%, var(--fx-surface));
+    --_bd: color-mix(in oklch, #f59e0b 30%, var(--fx-surface));
   }
 
   :host([variant="danger"]) {
-    --_fg: var(--fx-danger);
-    --_bg: color-mix(in srgb, var(--fx-danger) 14%, transparent);
-    --_bd: color-mix(in srgb, var(--fx-danger) 32%, transparent);
+    --_fg: var(--fx-danger-text, var(--fx-danger));
+    --_bg: color-mix(in oklch, var(--fx-danger) 12%, var(--fx-surface));
+    --_bd: color-mix(in oklch, var(--fx-danger) 28%, var(--fx-surface));
   }
 
   .badge {

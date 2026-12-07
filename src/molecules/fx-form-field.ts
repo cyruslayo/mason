@@ -50,7 +50,7 @@ const styles = `
 
   .req {
     flex: none;
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
     font-size: var(--fx-text-sm, 0.8125rem);
     font-weight: var(--fx-weight-semibold, 600);
     line-height: 1;

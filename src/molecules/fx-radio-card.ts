@@ -48,7 +48,7 @@ const styles = `
   }
 
   .card[aria-checked="true"] {
-    border-color: var(--fx-accent, #5e6ad2);
+    border-color: var(--fx-accent);
     box-shadow:
       inset 0 0 0 1px color-mix(in srgb, var(--fx-accent) 55%, transparent),
       0 0 0 3px color-mix(in srgb, var(--fx-accent) 16%, transparent);
@@ -108,7 +108,7 @@ const styles = `
   }
 
   .card[aria-checked="true"] .icon {
-    color: var(--fx-accent, #5e6ad2);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .title {

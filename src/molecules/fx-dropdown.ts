@@ -105,12 +105,12 @@ const styles = `
 
   .trigger:focus-visible {
     outline: none;
-    border-color: var(--fx-accent, #5e6ad2);
+    border-color: var(--fx-accent);
     box-shadow: var(--fx-ring);
   }
 
   .trigger[aria-expanded="true"] {
-    border-color: var(--fx-accent, #5e6ad2);
+    border-color: var(--fx-accent);
   }
 
   .trigger:disabled {
@@ -217,7 +217,7 @@ const styles = `
   }
 
   .option[aria-selected="true"] {
-    color: var(--fx-accent, #5e6ad2);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .option-body {
@@ -251,7 +251,7 @@ const styles = `
   .option-check {
     flex: none;
     width: 12px;
-    color: var(--fx-accent, #5e6ad2);
+    color: var(--fx-accent-text, var(--fx-accent));
     visibility: hidden;
   }
 

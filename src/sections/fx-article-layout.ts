@@ -153,7 +153,7 @@ const styles = `
     font-weight: var(--fx-weight-semibold, 600);
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .eyebrow:empty { display: none; }
@@ -262,7 +262,7 @@ const styles = `
   .prose ::slotted(strong) { color: var(--fx-ink); font-weight: var(--fx-weight-semibold, 600); }
 
   .prose ::slotted(a) {
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
     text-decoration: none;
     border-bottom: 1px solid color-mix(in srgb, var(--fx-accent) 40%, transparent);
   }
@@ -376,7 +376,7 @@ const styles = `
   }
 
   .toc-item[data-active] {
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
     font-weight: var(--fx-weight-semibold, 600);
   }
 

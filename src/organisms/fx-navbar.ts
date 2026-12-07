@@ -246,7 +246,7 @@ const styles = `
     margin-left: auto;
     font-size: var(--fx-text-xs, 0.6875rem);
     font-weight: var(--fx-weight-semibold, 600);
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .drawer-footer {

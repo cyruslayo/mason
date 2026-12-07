@@ -101,7 +101,7 @@ export const ORGANISM_SPECS: ComponentSpec[] = [
       tile.setAttribute('title', 'mason/dashboard');
       tile.setAttribute('description', '22 curated SaaS components at 110 kB gzipped.');
       tile.setAttribute('interactive', '');
-      tile.style.width = '320px';
+      tile.style.width = 'min(320px, 100%)';
       stage.append(tile);
     },
   },

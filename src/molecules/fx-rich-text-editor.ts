@@ -305,7 +305,7 @@ const styles = `
 
   .tool[data-active] {
     background: color-mix(in srgb, var(--fx-accent) 18%, transparent);
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .tool:focus-visible {
@@ -379,7 +379,7 @@ const styles = `
   .editable li { margin: 2px 0; }
 
   .editable a {
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
     text-decoration: underline;
     text-underline-offset: 2px;
   }

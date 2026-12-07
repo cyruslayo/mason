@@ -119,7 +119,7 @@ const styles = `
     font-weight: var(--fx-weight-semibold, 600);
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .eyebrow:empty { display: none; }
@@ -219,7 +219,7 @@ const styles = `
     transition: color 140ms ease;
   }
 
-  .post-title:hover { color: var(--fx-accent); }
+  .post-title:hover { color: var(--fx-accent-text, var(--fx-accent)); }
 
   .post-title:focus-visible {
     outline: none;

@@ -345,7 +345,7 @@ const styles = `
 
   .value-input:focus-visible {
     outline: none;
-    border-color: var(--fx-accent, #5e6ad2);
+    border-color: var(--fx-accent);
     box-shadow: var(--fx-ring);
   }
 

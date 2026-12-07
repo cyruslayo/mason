@@ -76,7 +76,7 @@ const styles = `
     font-weight: var(--fx-weight-semibold, 600);
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .eyebrow:empty { display: none; }
@@ -260,7 +260,7 @@ const styles = `
   .feature fx-icon {
     flex: none;
     margin-top: 1px;
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .feature[data-muted] fx-icon { color: var(--fx-ink-muted); }

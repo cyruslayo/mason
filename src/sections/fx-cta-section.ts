@@ -111,7 +111,7 @@ const styles = `
     font-weight: var(--fx-weight-semibold, 600);
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .eyebrow:empty { display: none; }

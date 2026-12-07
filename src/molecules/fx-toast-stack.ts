@@ -124,7 +124,7 @@ const stackStyles = `
     width: 18px;
     height: 18px;
     margin-top: 1px;
-    color: var(--fx-accent, #5e6ad2);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .toast[data-variant="success"] .icon {

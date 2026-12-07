@@ -61,7 +61,7 @@ const styles = `
     font-weight: var(--fx-weight-semibold, 600);
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .eyebrow:empty { display: none; }
@@ -217,7 +217,7 @@ const styles = `
     margin-top: 2px;
     font-size: var(--fx-text-sm, 0.8125rem);
     font-weight: var(--fx-weight-medium, 500);
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
     opacity: 0;
     transform: translateX(-3px);
     transition: opacity 180ms ease, transform 180ms ease;

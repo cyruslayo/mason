@@ -139,7 +139,7 @@ const styles = `
     border-radius: var(--fx-radius-lg, 14px);
     background: color-mix(in srgb, var(--fx-accent) 12%, var(--fx-surface-elevated, #121316));
     border: 1px solid color-mix(in srgb, var(--fx-accent) 24%, var(--fx-border));
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .empty-title {
@@ -182,7 +182,7 @@ const styles = `
   .jump:hover { background: var(--fx-surface-hover); }
   .jump:focus-visible { outline: none; box-shadow: var(--fx-ring); }
   .jump[hidden] { display: none !important; }
-  .jump fx-icon { color: var(--fx-accent); }
+  .jump fx-icon { color: var(--fx-accent-text, var(--fx-accent)); }
 
   .composer {
     flex: none;

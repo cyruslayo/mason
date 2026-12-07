@@ -60,11 +60,17 @@ const styles = `
     height: 100%;
     border-radius: var(--_radius);
     overflow: hidden;
-    background: hsl(var(--_tint) 42% 46%);
+    background: hsl(var(--_tint) 48% 34%);
     color: #fff;
     border: 1px solid color-mix(in srgb, #000 10%, transparent);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
     user-select: none;
+  }
+
+  @supports (color: oklch(0.42 0.13 0)) {
+    .frame {
+      background: oklch(0.42 0.13 var(--_tint));
+    }
   }
 
   img {

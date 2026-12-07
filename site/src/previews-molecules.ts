@@ -286,7 +286,7 @@ export const MOLECULE_SPECS: ComponentSpec[] = [
           { value: 'sections', label: 'mason/sections (17)' },
         ]),
       );
-      cb.style.width = '300px';
+      cb.style.width = 'min(300px, 100%)';
       stage.append(cb);
     },
   },
@@ -485,7 +485,7 @@ export const MOLECULE_SPECS: ComponentSpec[] = [
       const inp = document.createElement('fx-input');
       inp.setAttribute('value', '/mason/');
       ff.append(inp);
-      ff.style.width = '340px';
+      ff.style.width = 'min(340px, 100%)';
       stage.append(ff);
     },
   },
@@ -557,7 +557,7 @@ export const MOLECULE_SPECS: ComponentSpec[] = [
           { value: 'sections', label: 'Sections' },
         ]),
       );
-      ms.style.width = '340px';
+      ms.style.width = 'min(340px, 100%)';
       stage.append(ms);
     },
   },
@@ -668,7 +668,7 @@ export const MOLECULE_SPECS: ComponentSpec[] = [
       card.setAttribute('badge', 'Recommended');
       card.setAttribute('checked', '');
       grp.append(card);
-      grp.style.width = '320px';
+      grp.style.width = 'min(320px, 100%)';
       stage.append(grp);
     },
   },
@@ -723,7 +723,7 @@ export const MOLECULE_SPECS: ComponentSpec[] = [
       si.setAttribute('placeholder', 'Search 108 components...');
       si.setAttribute('shortcut', '⌘K');
       si.setAttribute('clearable', '');
-      si.style.width = '340px';
+      si.style.width = 'min(240px, 100%)';
       stage.append(si);
     },
   },
@@ -807,7 +807,7 @@ export const MOLECULE_SPECS: ComponentSpec[] = [
       ti.setAttribute('label', 'Subpath tags');
       ti.setAttribute('placeholder', 'Type and press Enter...');
       ti.setAttribute('values', JSON.stringify(['oklch', 'shadow-dom', 'a2ui']));
-      ti.style.width = '360px';
+      ti.style.width = 'min(360px, 100%)';
       stage.append(ti);
     },
   },

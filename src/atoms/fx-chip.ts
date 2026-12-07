@@ -47,7 +47,7 @@ const styles = `
   :host([variant="accent"]) .chip {
     background: color-mix(in srgb, var(--fx-accent) 16%, transparent);
     border-color: color-mix(in srgb, var(--fx-accent) 40%, transparent);
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   :host([variant="outline"]) .chip {
@@ -73,7 +73,7 @@ const styles = `
   :host([selected][variant="outline"]) .chip {
     background: color-mix(in srgb, var(--fx-accent) 16%, transparent);
     border-color: var(--fx-accent);
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .chip:focus-visible {

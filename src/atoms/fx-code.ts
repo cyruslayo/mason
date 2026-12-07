@@ -43,7 +43,7 @@ const styles = `
       var(--fx-surface-elevated)
     );
     border-color: color-mix(in srgb, var(--fx-accent) 38%, var(--fx-border));
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   :host([variant="subtle"]) .code {

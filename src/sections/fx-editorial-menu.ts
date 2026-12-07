@@ -291,7 +291,7 @@ const styles = `
     border-radius: var(--fx-radius-pill, 999px);
     border: 1px solid color-mix(in srgb, var(--fx-accent) 34%, var(--fx-border));
     background: color-mix(in srgb, var(--fx-accent) 14%, transparent);
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
     font-size: var(--fx-text-xs, 0.6875rem);
     font-weight: var(--fx-weight-semibold, 600);
     letter-spacing: var(--fx-tracking-wide, 0.02em);

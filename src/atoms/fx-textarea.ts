@@ -56,7 +56,7 @@ const styles = `
   }
 
   .counter[data-near] {
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 `;
 
@@ -209,7 +209,8 @@ export class FxTextarea extends FxElement {
     this.input.placeholder = placeholder;
     this.input.disabled = disabled;
     this.input.rows = this.rows();
-    this.input.maxLength = Number.isFinite(max) && max > 0 ? max : -1;
+    if (Number.isFinite(max) && max > 0) this.input.maxLength = max;
+    else this.input.removeAttribute('maxlength');
     this.control.toggleAttribute('data-autogrow', this.autogrowEnabled());
     this.input.setAttribute('aria-invalid', String(error.length > 0));
     this.input.setAttribute('aria-label', label || 'Text');

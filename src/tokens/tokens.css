@@ -6,23 +6,27 @@
   --fx-surface-elevated: #ffffff;
   --fx-surface-hover: #f2f3f5;
   --fx-ink: #111214;
-  --fx-ink-muted: #6b7075;
+  --fx-ink-muted: #525866;
   --fx-border: rgba(0, 0, 0, 0.08);
   --fx-border-strong: rgba(0, 0, 0, 0.16);
   --fx-highlight: rgba(0, 0, 0, 0.04);
 
-  --fx-accent: #5e6ad2;
-  --fx-accent-glow: rgba(94, 106, 210, 0.28);
+  --fx-accent: #4f46e5;
+  --fx-accent-glow: rgba(79, 70, 229, 0.28);
   --fx-on-accent: #ffffff;
   --fx-danger: #e5484d;
   --fx-success: #30a46c;
+  --fx-accent-text: #4338ca;
+  --fx-success-text: #166534;
+  --fx-warning-text: #92400e;
+  --fx-danger-text: #b91c1c;
 
   /* Agent-state semantics (light). Literal defaults; OKLCH derives below. */
-  --fx-agent-thinking: rgba(94, 106, 210, 0.6);
-  --fx-agent-streaming: rgba(94, 106, 210, 0.9);
+  --fx-agent-thinking: rgba(79, 70, 229, 0.6);
+  --fx-agent-streaming: rgba(79, 70, 229, 0.9);
   --fx-agent-updated: rgba(48, 164, 108, 0.9);
   --fx-agent-approval: rgba(245, 166, 35, 0.9);
-  --fx-accent-subtle: rgba(94, 106, 210, 0.14);
+  --fx-accent-subtle: rgba(79, 70, 229, 0.14);
 
   --fx-ring: 0 0 0 1px var(--fx-surface-elevated), 0 0 0 4px var(--fx-accent-glow);
 
@@ -71,23 +75,27 @@
   --fx-surface-elevated: #121316;
   --fx-surface-hover: #1a1c20;
   --fx-ink: #f7f8f8;
-  --fx-ink-muted: #8a8f98;
+  --fx-ink-muted: #9ca3af;
   --fx-border: rgba(255, 255, 255, 0.08);
   --fx-border-strong: rgba(255, 255, 255, 0.16);
   --fx-highlight: rgba(255, 255, 255, 0.06);
 
-  --fx-accent: #5e6ad2;
-  --fx-accent-glow: rgba(94, 106, 210, 0.35);
+  --fx-accent: #4f46e5;
+  --fx-accent-glow: rgba(79, 70, 229, 0.35);
   --fx-on-accent: #ffffff;
   --fx-danger: #e5484d;
   --fx-success: #30a46c;
+  --fx-accent-text: #818cf8;
+  --fx-success-text: #4ade80;
+  --fx-warning-text: #fbbf24;
+  --fx-danger-text: #f87171;
 
   /* Agent-state semantics (dark). Literal defaults; OKLCH derives below. */
-  --fx-agent-thinking: rgba(94, 106, 210, 0.65);
-  --fx-agent-streaming: rgba(94, 106, 210, 0.95);
+  --fx-agent-thinking: rgba(79, 70, 229, 0.65);
+  --fx-agent-streaming: rgba(79, 70, 229, 0.95);
   --fx-agent-updated: rgba(48, 164, 108, 0.95);
   --fx-agent-approval: rgba(245, 166, 35, 0.95);
-  --fx-accent-subtle: rgba(94, 106, 210, 0.18);
+  --fx-accent-subtle: rgba(79, 70, 229, 0.18);
 
   --fx-ring: 0 0 0 1px var(--fx-surface-elevated), 0 0 0 4px var(--fx-accent-glow);
 
@@ -116,6 +124,7 @@
   :root,
   [data-theme="light"] {
     --fx-surface-hover: color-mix(in oklch, var(--fx-surface) 92%, var(--fx-ink));
+    --fx-accent-text: color-mix(in oklch, var(--fx-accent) 60%, #000000);
     --fx-accent-glow: color-mix(in oklch, var(--fx-accent) 28%, transparent);
     --fx-accent-subtle: color-mix(in oklch, var(--fx-accent) 14%, transparent);
     --fx-ring: 0 0 0 1px var(--fx-surface-elevated),
@@ -134,6 +143,7 @@
 
   [data-theme="dark"] {
     --fx-surface-hover: color-mix(in oklch, var(--fx-surface) 82%, var(--fx-ink));
+    --fx-accent-text: color-mix(in oklch, var(--fx-accent) 62%, #ffffff);
     --fx-accent-glow: color-mix(in oklch, var(--fx-accent) 36%, transparent);
     --fx-accent-subtle: color-mix(in oklch, var(--fx-accent) 18%, transparent);
     --fx-ring: 0 0 0 1px var(--fx-surface-elevated),

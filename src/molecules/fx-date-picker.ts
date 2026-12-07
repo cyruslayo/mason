@@ -183,12 +183,12 @@ const styles = `
 
   .trigger:focus-visible {
     outline: none;
-    border-color: var(--fx-accent, #5e6ad2);
+    border-color: var(--fx-accent);
     box-shadow: var(--fx-ring);
   }
 
   .trigger[aria-expanded="true"] {
-    border-color: var(--fx-accent, #5e6ad2);
+    border-color: var(--fx-accent);
   }
 
   .trigger:disabled {
@@ -326,7 +326,7 @@ const styles = `
   }
 
   .preset[data-active] {
-    color: var(--fx-accent, #5e6ad2);
+    color: var(--fx-accent-text, var(--fx-accent));
     background: color-mix(in srgb, var(--fx-accent) 12%, transparent);
   }
 
@@ -386,7 +386,7 @@ const styles = `
 
   .time-input:focus-visible {
     outline: none;
-    border-color: var(--fx-accent, #5e6ad2);
+    border-color: var(--fx-accent);
     box-shadow: var(--fx-ring);
   }
 

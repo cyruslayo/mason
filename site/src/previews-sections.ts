@@ -284,7 +284,8 @@ export const SECTION_SPECS: ComponentSpec[] = [
     mount(stage) {
       const hero = document.createElement('fx-hero');
       hero.setAttribute('layout', 'centered');
-      hero.setAttribute('badge', 'v1.1.0');
+      hero.setAttribute('heading-level', '2');
+      hero.setAttribute('badge', 'v1.1.1');
       hero.setAttribute('badge-message', '108 Web Components');
       hero.setAttribute('headline', 'Precision Darkroom UI');
       hero.setAttribute('subheadline', 'Framework-free Custom Elements with OKLCH materiality and GSAP physics.');

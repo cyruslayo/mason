@@ -241,7 +241,7 @@ const styles = `
   .reaction[data-active] {
     border-color: color-mix(in srgb, var(--fx-accent) 46%, var(--fx-border));
     background: color-mix(in srgb, var(--fx-accent) 16%, transparent);
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .reaction-emoji { font-size: 0.8125rem; line-height: 1; }
@@ -256,7 +256,7 @@ const styles = `
 
   .status[hidden] { display: none !important; }
 
-  .status[data-status="read"] { color: var(--fx-accent); }
+  .status[data-status="read"] { color: var(--fx-accent-text, var(--fx-accent)); }
   .status[data-status="error"] { color: var(--fx-danger); }
 
   .actions {

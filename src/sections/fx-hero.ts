@@ -105,6 +105,11 @@ const styles = `
     max-width: 820px;
   }
 
+  :host([layout="centered"]) .copy,
+  :host(:not([layout])) .copy {
+    align-items: center;
+  }
+
   /* Split — copy on the left, media on the right. */
   :host([layout="split"]) .inner {
     flex-direction: row;
@@ -362,6 +367,7 @@ export class FxHero extends FxElement {
       'secondary-href',
       'parallax',
       'grid-backdrop',
+      'heading-level',
     ];
   }
 
@@ -457,6 +463,15 @@ export class FxHero extends FxElement {
 
     const layout = this.safeLayout();
     if (this.getAttribute('layout') !== layout) setAttr(this, 'layout', layout);
+
+    const desiredTag = this.getAttribute('heading-level') === '2' ? 'h2' : 'h1';
+    if (this.headlineEl.tagName.toLowerCase() !== desiredTag) {
+      const nextHeading = document.createElement(desiredTag) as HTMLHeadingElement;
+      nextHeading.className = 'headline';
+      nextHeading.setAttribute('part', 'headline');
+      this.headlineEl.replaceWith(nextHeading);
+      this.headlineEl = nextHeading;
+    }
 
     this.headlineEl.textContent = this.getAttribute('headline') ?? '';
     this.subEl.textContent = this.getAttribute('subheadline') ?? '';

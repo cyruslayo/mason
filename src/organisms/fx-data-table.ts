@@ -243,7 +243,7 @@ const styles = `
   th[data-sort="asc"] .sort-icon,
   th[data-sort="desc"] .sort-icon {
     opacity: 1;
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .th-label {

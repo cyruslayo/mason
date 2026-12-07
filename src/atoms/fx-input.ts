@@ -61,7 +61,7 @@ const styles = `
   }
 
   .field[data-focused] .label {
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .control[data-error] {

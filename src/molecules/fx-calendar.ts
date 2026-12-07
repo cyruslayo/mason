@@ -196,7 +196,10 @@ const styles = `
   }
 
   .cell[data-outside] {
-    color: color-mix(in srgb, var(--fx-ink-muted) 55%, transparent);
+    color: var(--fx-ink-muted);
+    font-style: italic;
+    font-weight: var(--fx-weight-regular, 400);
+    background: color-mix(in srgb, var(--fx-surface-hover) 45%, transparent);
   }
 
   .cell[aria-disabled="true"] {

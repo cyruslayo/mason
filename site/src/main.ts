@@ -9,12 +9,12 @@ import { BY_TAG, BY_TIER, CATALOG, TIER_META, TIER_ORDER, type ComponentMeta } f
 registerAll();
 registerLucideLibrary();
 
-const ACCENTS: ReadonlyArray<{ hex: string; label: string }> = [
-  { hex: '#6366f1', label: 'Indigo' },
-  { hex: '#10b981', label: 'Emerald' },
-  { hex: '#ef4444', label: 'Vermilion' },
-  { hex: '#f59e0b', label: 'Amber' },
-  { hex: '#06b6d4', label: 'Cyan' },
+const ACCENTS: ReadonlyArray<{ hex: string; onAccent: string; label: string }> = [
+  { hex: '#4f46e5', onAccent: '#ffffff', label: 'Indigo' },
+  { hex: '#047857', onAccent: '#ffffff', label: 'Emerald' },
+  { hex: '#dc2626', onAccent: '#ffffff', label: 'Vermilion' },
+  { hex: '#f59e0b', onAccent: '#111214', label: 'Amber' },
+  { hex: '#0e7490', onAccent: '#ffffff', label: 'Cyan' },
 ];
 
 const AGENT_STATES = ['idle', 'thinking', 'streaming', 'updated', 'needs-approval'] as const;
@@ -157,7 +157,7 @@ brandText.textContent = 'Mason';
 
 const versionBadge = document.createElement('fx-badge');
 versionBadge.setAttribute('variant', 'accent');
-versionBadge.textContent = 'v1.1.0';
+versionBadge.textContent = 'v1.1.1';
 
 brandLink.append(brandIcon, brandText, versionBadge);
 
@@ -180,13 +180,9 @@ searchKbd.textContent = '⌘K';
 searchBtn.append(searchIcon, searchText, searchKbd);
 searchBtn.addEventListener('click', () => palette.setAttribute('open', ''));
 
-// Accent swatches
-const swatchBar = document.createElement('div');
-swatchBar.className = 'accent-swatches';
-swatchBar.setAttribute('role', 'group');
-swatchBar.setAttribute('aria-label', 'Accent color');
-
 let activeAccent = ACCENTS[0].hex;
+document.documentElement.style.setProperty('--fx-accent', ACCENTS[0].hex);
+document.documentElement.style.setProperty('--fx-on-accent', ACCENTS[0].onAccent);
 const swatchButtons: HTMLButtonElement[] = [];
 
 const syncSwatchState = (): void => {
@@ -195,49 +191,79 @@ const syncSwatchState = (): void => {
   }
 };
 
-for (const { hex, label } of ACCENTS) {
-  const sw = document.createElement('button');
-  sw.type = 'button';
-  sw.className = 'accent-swatch';
-  sw.dataset.hex = hex;
-  sw.style.background = hex;
-  sw.title = `${label} (${hex})`;
-  sw.setAttribute('aria-label', `Accent ${label}`);
-  sw.addEventListener('click', () => {
-    activeAccent = hex;
-    fxTransition(() => {
-      document.documentElement.style.setProperty('--fx-accent', hex);
-      syncSwatchState();
-    });
+const applyAccent = (hex: string, onAccent: string): void => {
+  activeAccent = hex;
+  fxTransition(() => {
+    document.documentElement.style.setProperty('--fx-accent', hex);
+    document.documentElement.style.setProperty('--fx-on-accent', onAccent);
+    syncSwatchState();
   });
-  swatchButtons.push(sw);
-  swatchBar.append(sw);
-}
+};
+
+const createSwatchGroup = (): HTMLDivElement => {
+  const bar = document.createElement('div');
+  bar.className = 'accent-swatches';
+  bar.setAttribute('role', 'group');
+  bar.setAttribute('aria-label', 'Accent color');
+
+  for (const { hex, onAccent, label } of ACCENTS) {
+    const sw = document.createElement('button');
+    sw.type = 'button';
+    sw.className = 'accent-swatch';
+    sw.dataset.hex = hex;
+    sw.title = `${label} (${hex})`;
+    sw.setAttribute('aria-label', `Accent ${label}`);
+
+    const dot = document.createElement('span');
+    dot.className = 'accent-swatch-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    dot.style.background = hex;
+    sw.append(dot);
+
+    sw.addEventListener('click', () => applyAccent(hex, onAccent));
+    swatchButtons.push(sw);
+    bar.append(sw);
+  }
+  return bar;
+};
+
+const swatchBar = createSwatchGroup();
 syncSwatchState();
 
 // Theme toggle
 const themeBtn = document.createElement('fx-icon-button');
 themeBtn.setAttribute('variant', 'secondary');
-themeBtn.setAttribute('size', 'sm');
+themeBtn.setAttribute('size', 'md');
 themeBtn.setAttribute('label', 'Toggle theme');
 const themeIcon = document.createElement('fx-icon');
 themeIcon.setAttribute('name', 'lucide:sun');
 themeIcon.setAttribute('size', 'sm');
 themeBtn.append(themeIcon);
 
+const mobileThemeBtn = document.createElement('fx-button');
+mobileThemeBtn.setAttribute('variant', 'secondary');
+mobileThemeBtn.setAttribute('size', 'sm');
+mobileThemeBtn.className = 'mobile-theme-btn';
+
 const syncThemeIcon = (): void => {
   const isDark = (document.documentElement.dataset.theme ?? 'dark') === 'dark';
   themeIcon.setAttribute('name', isDark ? 'lucide:sun' : 'lucide:moon');
+  themeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+  mobileThemeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+  mobileThemeBtn.textContent = isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme';
 };
 syncThemeIcon();
 
-themeBtn.addEventListener('click', () => {
+const toggleTheme = (): void => {
   const next = (document.documentElement.dataset.theme ?? 'dark') === 'dark' ? 'light' : 'dark';
   fxTransition(() => {
     document.documentElement.dataset.theme = next;
     syncThemeIcon();
   });
-});
+};
+
+themeBtn.addEventListener('click', toggleTheme);
+mobileThemeBtn.addEventListener('click', toggleTheme);
 
 // Storybook link
 const sbNavLink = document.createElement('a');
@@ -287,7 +313,21 @@ sidebar.addEventListener('fx-navigate', (ev: Event) => {
   }
 });
 
+const sidebarMobileUtils = document.createElement('div');
+sidebarMobileUtils.slot = 'footer';
+sidebarMobileUtils.className = 'sidebar-mobile-utils';
+const mobileSwatchBar = createSwatchGroup();
+syncSwatchState();
+const mobileSbLink = document.createElement('a');
+mobileSbLink.className = 'storybook-nav-link';
+mobileSbLink.href = './storybook/';
+mobileSbLink.textContent = 'Storybook ↗';
+sidebarMobileUtils.append(mobileSwatchBar, mobileThemeBtn, mobileSbLink);
+sidebar.append(sidebarMobileUtils);
+
 const main = document.createElement('main');
+main.id = 'main-content';
+main.tabIndex = -1;
 main.className = 'explorer-main';
 
 shell.append(sidebar, main);
@@ -297,7 +337,11 @@ let activeCleanup: (() => void) | null = null;
 
 const clearMain = (): void => {
   if (activeCleanup) {
-    activeCleanup();
+    try {
+      activeCleanup();
+    } catch {
+      // Ignore transient unmount races during rapid route switches.
+    }
     activeCleanup = null;
   }
   main.replaceChildren();
@@ -321,7 +365,7 @@ const renderOverview = (): void => {
   const b1 = document.createElement('fx-badge');
   b1.setAttribute('variant', 'accent');
   b1.setAttribute('dot', '');
-  b1.textContent = 'Mason v1.1.0';
+  b1.textContent = 'Mason v1.1.1';
   const b2 = document.createElement('fx-badge');
   b2.setAttribute('variant', 'neutral');
   b2.textContent = 'Zero Runtime Deps';
@@ -724,7 +768,7 @@ const renderIcons = (): void => {
   const search = document.createElement('fx-search-input');
   search.setAttribute('placeholder', 'Filter icons (e.g. rocket)...');
   search.setAttribute('clearable', '');
-  search.style.width = '240px';
+  search.style.width = 'min(240px, 100%)';
 
   const strokeSlider = document.createElement('fx-slider');
   strokeSlider.setAttribute('label', 'Stroke');
@@ -733,7 +777,7 @@ const renderIcons = (): void => {
   strokeSlider.setAttribute('step', '0.25');
   strokeSlider.setAttribute('value', '1.5');
   strokeSlider.setAttribute('unit', 'px');
-  strokeSlider.style.width = '180px';
+  strokeSlider.style.width = 'min(180px, 100%)';
 
   const countBadge = document.createElement('fx-badge');
   countBadge.setAttribute('variant', 'neutral');

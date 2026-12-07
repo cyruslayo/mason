@@ -84,7 +84,7 @@ const styles = `
   }
 
   .reveal[aria-pressed="true"] {
-    color: var(--fx-accent);
+    color: var(--fx-accent-text, var(--fx-accent));
   }
 
   .eye {
