@@ -45,6 +45,7 @@ export {
   registerMasonWeaverElements,
 } from './register';
 
+export { getMasonPrompt } from './catalogs-entry';
 export { createMasonWebRuntime } from './runtime';
 export type {
   MasonWebRuntime,

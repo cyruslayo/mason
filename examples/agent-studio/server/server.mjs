@@ -9,7 +9,7 @@
 
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';
-import { PACK_NAMES } from './catalogs.mjs';
+import { PACK_NAMES } from '../shared/mock-scenarios.mjs';
 import { loadLocalEnv, resolveAgentConfig, streamLiveLlm } from './llm-provider.mjs';
 import { handleMockAction, streamMockChat } from './mock-agent.mjs';
 

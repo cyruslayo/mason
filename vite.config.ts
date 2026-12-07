@@ -24,6 +24,7 @@ export default defineConfig({
         'dashboard/index': 'src/entries/dashboard.ts',
         'sections/index': 'src/entries/sections.ts',
         'weaver/index': 'src/weaver/index.ts',
+        'weaver/catalogs': 'src/weaver/catalogs-entry.ts',
       },
       formats: ['es'],
       fileName: (_format, entryName) => `${entryName}.js`,

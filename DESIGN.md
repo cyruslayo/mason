@@ -153,6 +153,7 @@ Single-purpose apps can import focused entry points instead of the full
 | `mason-design-system/organisms` | `dist/organisms/index.js` | 42 | 17 | 389.07 | 104.06 |
 | `mason-design-system/sections` | `dist/sections/index.js` | 47 | 17 | 367.89 | 96.69 |
 | `mason-design-system/weaver` | `dist/weaver/index.js` | 53 | 23 | 490.17 | 135.23 |
+| `mason-design-system/weaver/catalogs` | `dist/weaver/catalogs.js` | 0 | 2 | 19.58 | 6.30 |
 
 #### TypeScript `HTMLElementTagNameMap`
 
@@ -272,7 +273,7 @@ Two complementary guards enforce the rule:
 
 Components should prefer `setAttr(this, …)` over a raw `setAttribute` whenever
 they mirror state back onto an observed attribute. `FxBatch2CElement`
-(`src/atoms/batch-2c-base.ts`) re-states the same `oldValue === newValue` check
+(`src/atoms/progress-base.ts`) re-states the same `oldValue === newValue` check
 and forwards the arguments to `super`, so the Batch 2C atoms inherit the guard
 explicitly.
 
@@ -1534,7 +1535,11 @@ Weaver is an **optional peer** (`@cylayo/weaver-core` / `@cylayo/weaver-web`,
 `^0.3.1`, both `peerDependenciesMeta.optional`) and is externalized in the
 library build, so `mason` core stays **100% Weaver-free**. The whole bridge is
 emitted as `dist/weaver/index.js` + `.d.ts` and reached via the
-`"./weaver"` export.
+`"./weaver"` export. A pure-JS / zero-DOM `"./weaver/catalogs"` subpath
+(`dist/weaver/catalogs.js`, `src/weaver/catalogs-entry.ts`) exposes all three
+catalog packs, `MASON_THEME_SCHEMA`, golden examples, and `getMasonPrompt()` for
+Node and edge backends without pulling in any `<fx-*>` classes, `gsap`, or
+`@cylayo/weaver-web`.
 
 ### Three lean, self-contained catalog packs
 

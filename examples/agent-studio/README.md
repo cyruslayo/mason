@@ -9,8 +9,7 @@ Live agentic reference application connecting **`mason/weaver` (`v1.1.0`)** and 
 - **Backend (`examples/agent-studio/server/`):**
   - `server.mjs`: Pure-Node `http.createServer` exposing `GET /api/health`, `POST /api/chat` (`text/event-stream`), and `POST /api/action` (`text/event-stream`).
   - `mock-agent.mjs`: Thin Node wrapper over `../shared/mock-scenarios.mjs` honoring `MOCK_DELAY_MS`.
-  - `llm-provider.mjs`: Pluggable live LLM streaming adapter supporting OpenAI (and OpenAI-compatible endpoints via `LLM_BASE_URL`), Google Gemini, and Anthropic Claude. Uses `generateA2UIV091Prompt()` (`mode: "create"` on first turn, `"edit"` on follow-ups), strips Markdown code fences via `JsonlDecoder`, validates every envelope against a server-side `WeaverRuntime`, and performs a 1-shot self-repair retry using `describeWeaverError()` on validation failure.
-  - `catalogs.mjs`: Pure-Node mirror of Mason's three A2UI catalogs, theme schema, and golden examples.
+  - `llm-provider.mjs`: Pluggable live LLM streaming adapter supporting OpenAI (and OpenAI-compatible endpoints via `LLM_BASE_URL`), Google Gemini, and Anthropic Claude. Uses `getMasonPrompt()` from `mason-design-system/weaver/catalogs` (`mode: "create"` on first turn, `"edit"` on follow-ups), strips Markdown code fences via `JsonlDecoder`, validates every envelope against a server-side `WeaverRuntime` built with `MASON_CATALOGS`, and performs a 1-shot self-repair retry using `describeWeaverError()` on validation failure.
 - **Frontend (`examples/agent-studio/src/`):**
   - Dogfoods `<fx-navbar>`, `<fx-split-pane>`, `<fx-chat-thread>`, `<fx-button-group>`, `<fx-tabs>`, `<fx-chip>`, `<fx-copy-button>`, `<fx-shader-surface>`, `<fx-command-palette>`, `<fx-empty-state>`, and `<fx-toast-stack>` with zero HTML sinks.
   - Connects `createMasonWebRuntime()` + `createA2UITransportSession()` + `createBrowserA2UIHttpSseTransport()` + `createWeaverTraceRecorder()` + `replayWeaverTrace()`.
@@ -24,6 +23,8 @@ Agent Studio builds statically via `npm run studio:build` into `dist-studio/` an
 - Pass `?delay=30` (ms, default `90`) to tune mock SSE pacing.
 
 ## Running in Zero-Key Local Server Mode
+
+> Note: `server/` imports `mason-design-system/weaver/catalogs` directly. Run `npm run build` once before `npm run studio:server` if `dist/` is not built yet.
 
 Start the backend (port `6120`) and Vite dev server (port `6121`, proxying `/api/*` to `6120`) in two terminals:
 

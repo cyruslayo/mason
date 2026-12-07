@@ -11,8 +11,37 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describeWeaverError, JsonlDecoder } from '@cylayo/weaver-core';
-import { buildServerPrompt, createServerValidationRuntime } from './catalogs.mjs';
+import {
+  createBasicCatalogV091Registration,
+  createWeaverRuntime,
+  describeWeaverError,
+  JsonlDecoder,
+} from '@cylayo/weaver-core';
+import { getMasonPrompt, MASON_CATALOGS } from 'mason-design-system/weaver/catalogs';
+
+function buildServerPrompt(pack = 'dashboard', options = {}) {
+  const mode = options.mode === 'edit' ? 'edit' : 'create';
+  const result = getMasonPrompt(pack, {
+    mode,
+    ...(options.actions ? { actions: options.actions } : {}),
+  });
+  if (!result.ok) {
+    throw new Error(`Failed to generate A2UI prompt (${result.error.code})`);
+  }
+  return result.value.text;
+}
+
+function createServerValidationRuntime() {
+  const basic = createBasicCatalogV091Registration();
+  const created = createWeaverRuntime({
+    catalogs: [basic, ...MASON_CATALOGS],
+    safety: { maxResolvedInstances: 4000 },
+  });
+  if (!created.ok) {
+    throw new Error(`Server validation runtime failed to start (${created.error.code})`);
+  }
+  return created.value;
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ENV_PATH = path.resolve(__dirname, '../.env');

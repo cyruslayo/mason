@@ -1,0 +1,101 @@
+# Mason Design System
+
+Framework-agnostic Web Components (`<fx-*>`) built for kinetic interfaces and live AI agent streams.
+
+- **108 Custom Elements** across Atoms, Molecules & Controls, Organisms, and Page Sections
+- **2,590 Icons** (77 core + 7 brand + 2,506 self-hosted Lucide SVGs)
+- **Interruptible Spring Physics & OKLCH Materiality** with `data-theme="dark" | "light"` and `--fx-accent` retuning
+- **WCAG 2.1 AA Verified** focus, contrast, keyboard navigation, and reduced-motion support
+- **A2UI v0.9.1 Bridge (`mason/weaver`)** with a DOM-free Node/edge catalog & prompt entry (`mason/weaver/catalogs`)
+
+## Live Demos
+
+- **Component Explorer:** https://cyruslayo.github.io/mason/
+- **Agent Studio (A2UI v0.9.1):** https://cyruslayo.github.io/mason/studio/
+- **Storybook:** https://cyruslayo.github.io/mason/storybook/
+
+## Quickstart
+
+```bash
+npm install mason-design-system
+```
+
+Import the design tokens once at your app root, then import only the subpaths you need (each element subpath registers its custom elements idempotently and augments `HTMLElementTagNameMap`):
+
+```ts
+import 'mason-design-system/tokens.css';
+import 'mason-design-system/atoms';
+
+const btn = document.createElement('fx-button');
+btn.setAttribute('variant', 'primary');
+btn.textContent = 'Deploy';
+document.body.appendChild(btn);
+```
+
+### Granular Subpath Exports
+
+| Subpath | Contents | Side Effects |
+| --- | --- | --- |
+| `mason-design-system` | Full barrel (all 108 elements + kinetic primitives) | Registers all 108 tags |
+| `mason-design-system/kinetic` | Spring physics, `fxTransition`, OKLCH helpers, `agentState` | Pure / tree-shakeable |
+| `mason-design-system/icons` | `<fx-icon>`, icon registry, `registerLucideLibrary()` | Registers `fx-icon` |
+| `mason-design-system/atoms` | 37 atomic primitives | Registers atom tags |
+| `mason-design-system/molecules` | 37 composed controls & pickers | Registers molecule tags |
+| `mason-design-system/organisms` | 17 workspace organisms (`fx-chart`, `fx-data-table`, ...) | Registers organism tags |
+| `mason-design-system/dashboard` | Lean 12-tag operational subset for Agentic Dashboards | Registers dashboard tags |
+| `mason-design-system/sections` | 17 marketing & page sections (`fx-hero`, `fx-pricing-table`, ...) | Registers section tags |
+| `mason-design-system/weaver` | Browser A2UI v0.9.1 runtime (`createMasonWebRuntime()`) | Registers Weaver pack tags |
+| `mason-design-system/weaver/catalogs` | **DOM-free** A2UI catalogs, theme schema, golden examples & `getMasonPrompt()` | Pure JS (Node / Edge) |
+| `mason-design-system/tokens.css` | OKLCH tokens, light/dark themes, agent-state shimmers | CSS |
+| `mason-design-system/icons/manifest` | JSON manifest of all 2,590 icons | JSON |
+
+## Weaver A2UI v0.9.1 Quickstart
+
+### Browser Host (`mason-design-system/weaver`)
+
+```ts
+import 'mason-design-system/tokens.css';
+import { createMasonWebRuntime } from 'mason-design-system/weaver';
+
+const mason = createMasonWebRuntime({
+  packs: ['dashboard'],
+  onServerEvent: (evt) => console.log('Action from surface:', evt),
+});
+
+const mount = mason.mount({
+  surfaceId: 'ops',
+  target: document.getElementById('surface')!,
+});
+```
+
+### Pure-Node / Edge Backend (`mason-design-system/weaver/catalogs`)
+
+Zero DOM globals, zero `<fx-*>` classes, zero `gsap`, zero `@cylayo/weaver-web`:
+
+```ts
+import { createBasicCatalogV091Registration, createWeaverRuntime } from '@cylayo/weaver-core';
+import { MASON_CATALOGS, getMasonPrompt } from 'mason-design-system/weaver/catalogs';
+
+const promptResult = getMasonPrompt('dashboard', { mode: 'create' });
+if (!promptResult.ok) throw new Error(promptResult.error.code);
+
+const runtime = createWeaverRuntime({
+  catalogs: [createBasicCatalogV091Registration(), ...MASON_CATALOGS],
+});
+```
+
+## Local Scripts
+
+```bash
+npm run build         # Build dist/ ESM bundles, .d.ts declarations, and assets
+npm test              # Run permanent node:test suite (5 suites)
+npm run typecheck     # Typecheck src/ and .storybook/
+npm run site:dev      # Run Mason Component Explorer locally
+npm run studio:server # Run Agent Studio HTTP/SSE backend (port 6120; requires built dist/)
+npm run studio:dev    # Run Agent Studio Vite frontend (port 6121)
+npm run storybook     # Run Storybook locally (port 6006)
+```
+
+## License
+
+MIT © 2026 cyruslayo

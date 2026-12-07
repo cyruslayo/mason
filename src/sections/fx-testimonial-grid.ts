@@ -3,7 +3,7 @@ import { setAttr } from '../atoms/form-utils';
 import '../atoms/fx-surface';
 import '../atoms/fx-avatar';
 import '../molecules/fx-rating';
-import { parseItems, toNumber } from './batch-5b-utils';
+import { parseItems, toNumber } from './section-utils';
 
 type Layout = 'grid' | 'masonry' | 'featured';
 type Columns = '2' | '3';

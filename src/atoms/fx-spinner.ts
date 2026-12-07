@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 
-import { FxBatch2CElement } from './batch-2c-base';
+import { FxBatch2CElement } from './progress-base';
 import { LOADING_DOTS_MOTION, prefersReducedMotion } from '../tokens/motion';
 
 type SpinnerVariant = 'ring' | 'dots';

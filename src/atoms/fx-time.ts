@@ -1,4 +1,4 @@
-import { FxBatch2CElement } from './batch-2c-base';
+import { FxBatch2CElement } from './progress-base';
 
 type TimeFormat = 'relative' | 'short' | 'full';
 

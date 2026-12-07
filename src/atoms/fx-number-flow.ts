@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 
-import { FxBatch2CElement } from './batch-2c-base';
+import { FxBatch2CElement } from './progress-base';
 import { prefersReducedMotion } from '../tokens/motion';
 
 const styles = `

@@ -7,7 +7,7 @@ import '../molecules/fx-accordion';
 import '../molecules/fx-accordion-item';
 import '../molecules/fx-search-input';
 import '../molecules/fx-empty-state';
-import { parseItems } from './batch-5b-utils';
+import { parseItems } from './section-utils';
 
 type Layout = 'stacked' | 'split';
 

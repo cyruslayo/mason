@@ -3,7 +3,7 @@ import { setAttr } from '../atoms/form-utils';
 import { prefersReducedMotion } from '../tokens/motion';
 import '../atoms/fx-number-flow';
 import '../atoms/fx-icon';
-import { parseItems, toNumber } from './batch-5b-utils';
+import { parseItems, toNumber } from './section-utils';
 
 type Variant = 'band' | 'cards' | 'divided';
 

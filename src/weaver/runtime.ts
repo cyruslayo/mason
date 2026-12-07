@@ -12,7 +12,6 @@
 import {
   createBasicCatalogV091Registration,
   createWeaverRuntime,
-  generateA2UIV091Prompt,
   type CatalogRegistration,
   type WeaverRuntime,
   type WeaverRuntimeObserver,
@@ -36,10 +35,11 @@ import {
   masonCoreCatalog,
   masonDashboardCatalog,
   masonEditorialCatalog,
+  type MasonPackName,
 } from './catalogs';
+import { getMasonPrompt } from './catalogs-entry';
 import { createMasonIconResolver } from './icons';
-import { MASON_PROMPT_EXAMPLES } from './examples';
-import { registerMasonWeaverElements, type MasonPackName } from './register';
+import { registerMasonWeaverElements } from './register';
 import {
   createMasonCoreRenderers,
   createMasonDashboardRenderers,
@@ -54,12 +54,6 @@ const PACK_TO_CATALOG: Readonly<Record<MasonPackName, CatalogRegistration>> = {
   dashboard: masonDashboardCatalog,
   editorial: masonEditorialCatalog,
 };
-
-const PACK_TO_EXAMPLE = {
-  core: MASON_PROMPT_EXAMPLES[0],
-  dashboard: MASON_PROMPT_EXAMPLES[1],
-  editorial: MASON_PROMPT_EXAMPLES[2],
-} as const;
 
 export interface MasonWebRuntimeOptions {
   /** Receives server-bound action envelopes from the rendered surface. */
@@ -105,10 +99,7 @@ export interface MasonWebRuntime {
   /** Mounts one surface into a target element. */
   mount(options: MasonMountOptions): MasonMount;
   /** Generates a model prompt for one pack plus its golden example. */
-  getPrompt(
-    pack: MasonPackName,
-    config?: Omit<Parameters<typeof generateA2UIV091Prompt>[0], 'catalogs' | 'examples'>,
-  ): ReturnType<typeof generateA2UIV091Prompt>;
+  getPrompt: typeof getMasonPrompt;
 }
 
 const DEFAULT_PACKS: readonly MasonPackName[] = ['core', 'dashboard', 'editorial'];
@@ -192,11 +183,7 @@ const buildRuntime = (options: MasonWebRuntimeOptions): MasonWebRuntime => {
   };
 
   const getPrompt: MasonWebRuntime['getPrompt'] = (pack, config = {}) =>
-    generateA2UIV091Prompt({
-      ...config,
-      catalogs: [PACK_TO_CATALOG[pack]],
-      examples: [PACK_TO_EXAMPLE[pack]] as never,
-    });
+    getMasonPrompt(pack, config);
 
   return { runtime, surfaceRenderer, catalogs, mount, getPrompt };
 };

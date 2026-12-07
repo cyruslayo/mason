@@ -36,8 +36,14 @@ jobs:
       - name: Build library
         run: npm run build
 
+      - name: Run automated test suite
+        run: npm test
+
       - name: Build Explorer + Storybook Pages bundle
         run: npm run build:pages
+
+      - name: Verify Pages links & assets
+        run: node scripts/verify-pages-links.mjs
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

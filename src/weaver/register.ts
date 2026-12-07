@@ -61,7 +61,9 @@ import { FxNewsletterBox } from '../sections/fx-newsletter-box';
 import { FxPricingTable } from '../sections/fx-pricing-table';
 import { FxTestimonialGrid } from '../sections/fx-testimonial-grid';
 
-export type MasonPackName = 'core' | 'dashboard' | 'editorial';
+import type { MasonPackName } from './catalogs';
+
+export type { MasonPackName };
 
 type ElementEntry = readonly [string, CustomElementConstructor];
 

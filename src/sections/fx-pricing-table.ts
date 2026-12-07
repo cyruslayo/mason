@@ -7,7 +7,7 @@ import '../atoms/fx-toggle';
 import '../atoms/fx-badge';
 import '../atoms/fx-button';
 import '../atoms/fx-icon';
-import { parseItems } from './batch-5b-utils';
+import { parseItems } from './section-utils';
 
 type Billing = 'monthly' | 'annual';
 

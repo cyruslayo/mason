@@ -16,33 +16,11 @@
  * re-validates before it applies them.
  */
 
-import type { JsonObject as WeaverJsonObject } from '@cylayo/weaver-core';
 import type { WebSurfaceThemeAdapter, WebSurfaceThemeInput } from '@cylayo/weaver-web';
 
-/** JSON Schema for the Mason theme object (`$defs.theme` in every catalog). */
-export const MASON_THEME_SCHEMA: WeaverJsonObject = {
-  type: 'object',
-  description:
-    'Optional surface theme. Use primaryColor to retune every accent-derived glow and radius to retune panels.',
-  properties: {
-    mode: {
-      type: 'string',
-      enum: ['dark', 'light'],
-      description: 'Preferred colour mode for the surface.',
-    },
-    primaryColor: {
-      type: 'string',
-      pattern: '^#[0-9a-fA-F]{6}$',
-      description: 'Primary accent as a #RRGGBB hex value.',
-    },
-    radius: {
-      type: 'string',
-      enum: ['sm', 'md', 'lg'],
-      description: 'Panel radius scale.',
-    },
-  },
-  additionalProperties: false,
-};
+import { MASON_THEME_SCHEMA } from './theme-schema';
+
+export { MASON_THEME_SCHEMA };
 
 type RadiusScale = 'sm' | 'md' | 'lg';
 

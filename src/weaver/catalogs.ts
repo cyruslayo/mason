@@ -18,7 +18,9 @@ import { createBasicCatalogV091Registration } from '@cylayo/weaver-core';
 import type { A2UIV091CatalogSchema, JsonObject } from '@cylayo/weaver-core';
 import { defineCatalog } from '@cylayo/weaver-core';
 
-import { MASON_THEME_SCHEMA } from './theme';
+import { MASON_THEME_SCHEMA } from './theme-schema';
+
+export type MasonPackName = 'core' | 'dashboard' | 'editorial';
 
 export const MASON_CORE_CATALOG_ID = 'https://mason.dev/a2ui/v0.9/core';
 export const MASON_DASHBOARD_CATALOG_ID = 'https://mason.dev/a2ui/v0.9/dashboard';

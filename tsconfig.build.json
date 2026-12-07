@@ -15,6 +15,7 @@
     "src/story-utils.ts",
     ".storybook/**",
     "examples/**",
-    "site/**"
+    "site/**",
+    "tests/**"
   ]
 }

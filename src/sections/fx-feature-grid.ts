@@ -6,7 +6,7 @@ import { FEATURE_GRID_MOTION, featureGridHoverVars, prefersReducedMotion } from 
 import '../molecules/fx-featured-icon';
 import '../atoms/fx-badge';
 import '../atoms/fx-icon';
-import { parseItems } from './batch-5b-utils';
+import { parseItems } from './section-utils';
 
 type Columns = '2' | '3' | '4';
 type Variant = 'cards' | 'minimal' | 'bordered';

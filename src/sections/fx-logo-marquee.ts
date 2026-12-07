@@ -2,7 +2,7 @@ import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import { MARQUEE_MOTION } from '../tokens/motion';
 import '../atoms/fx-icon';
-import { parseItems } from './batch-5b-utils';
+import { parseItems } from './section-utils';
 
 type Direction = 'left' | 'right';
 type Variant = 'marquee' | 'grid';

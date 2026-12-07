@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 
-import { FxBatch2CElement } from './batch-2c-base';
+import { FxBatch2CElement } from './progress-base';
 import { PROGRESS_MOTION, prefersReducedMotion } from '../tokens/motion';
 
 type RingVariant = 'accent' | 'success' | 'warning' | 'danger';

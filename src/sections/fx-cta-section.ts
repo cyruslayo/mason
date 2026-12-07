@@ -2,7 +2,7 @@ import { FxElement } from '../atoms/base';
 import { setAttr } from '../atoms/form-utils';
 import '../atoms/fx-button';
 import '../atoms/fx-icon';
-import { hasContent } from './batch-5b-utils';
+import { hasContent } from './section-utils';
 
 type Align = 'center' | 'split';
 type Variant = 'darkroom' | 'accent-glow' | 'bordered';
