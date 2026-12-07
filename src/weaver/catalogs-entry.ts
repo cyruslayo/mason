@@ -12,38 +12,44 @@ import {
   MASON_CORE_CATALOG_ID,
   MASON_DASHBOARD_CATALOG_ID,
   MASON_EDITORIAL_CATALOG_ID,
+  MASON_MOBILE_CATALOG_ID,
   MASON_CATALOG_IDS,
   MASON_CATALOGS,
   masonCoreCatalog,
   masonDashboardCatalog,
   masonEditorialCatalog,
+  masonMobileCatalog,
   type MasonPackName,
 } from './catalogs';
 import {
   MASON_CORE_EXAMPLE,
   MASON_DASHBOARD_EXAMPLE,
   MASON_EDITORIAL_EXAMPLE,
+  MASON_MOBILE_EXAMPLE,
   MASON_PROMPT_EXAMPLES,
 } from './examples';
 import { MASON_THEME_SCHEMA } from './theme-schema';
 
 export type { MasonPackName };
 
-export const MASON_PACK_NAMES = ['core', 'dashboard', 'editorial'] as const;
+export const MASON_PACK_NAMES = ['core', 'dashboard', 'editorial', 'mobile'] as const;
 
 export {
   MASON_CORE_CATALOG_ID,
   MASON_DASHBOARD_CATALOG_ID,
   MASON_EDITORIAL_CATALOG_ID,
+  MASON_MOBILE_CATALOG_ID,
   MASON_CATALOG_IDS,
   MASON_CATALOGS,
   masonCoreCatalog,
   masonDashboardCatalog,
   masonEditorialCatalog,
+  masonMobileCatalog,
   MASON_THEME_SCHEMA,
   MASON_CORE_EXAMPLE,
   MASON_DASHBOARD_EXAMPLE,
   MASON_EDITORIAL_EXAMPLE,
+  MASON_MOBILE_EXAMPLE,
   MASON_PROMPT_EXAMPLES,
 };
 
@@ -51,12 +57,14 @@ const PACK_TO_CATALOG: Readonly<Record<MasonPackName, CatalogRegistration>> = {
   core: masonCoreCatalog,
   dashboard: masonDashboardCatalog,
   editorial: masonEditorialCatalog,
+  mobile: masonMobileCatalog,
 };
 
 const PACK_TO_EXAMPLE = {
   core: MASON_CORE_EXAMPLE,
   dashboard: MASON_DASHBOARD_EXAMPLE,
   editorial: MASON_EDITORIAL_EXAMPLE,
+  mobile: MASON_MOBILE_EXAMPLE,
 } as const;
 
 /**

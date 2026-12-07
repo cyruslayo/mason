@@ -16,6 +16,8 @@ import {
   MASON_DASHBOARD_EXAMPLE,
   MASON_EDITORIAL_CATALOG_ID,
   MASON_EDITORIAL_EXAMPLE,
+  MASON_MOBILE_CATALOG_ID,
+  MASON_MOBILE_EXAMPLE,
   MASON_PACK_NAMES,
   MASON_PROMPT_EXAMPLES,
   MASON_THEME_SCHEMA,
@@ -23,6 +25,7 @@ import {
   masonCoreCatalog,
   masonDashboardCatalog,
   masonEditorialCatalog,
+  masonMobileCatalog,
 } from 'mason-design-system/weaver/catalogs';
 
 test('runs in pure Node without DOM globals', () => {
@@ -31,17 +34,18 @@ test('runs in pure Node without DOM globals', () => {
   assert.equal(typeof customElements, 'undefined');
 });
 
-test('exports all three Mason catalogs, theme schema, and golden examples', () => {
-  assert.deepEqual(MASON_PACK_NAMES, ['core', 'dashboard', 'editorial']);
-  assert.equal(MASON_CATALOGS.length, 3);
-  assert.equal(MASON_PROMPT_EXAMPLES.length, 3);
+test('exports all four Mason catalogs, theme schema, and golden examples', () => {
+  assert.deepEqual(MASON_PACK_NAMES, ['core', 'dashboard', 'editorial', 'mobile']);
+  assert.equal(MASON_CATALOGS.length, 4);
+  assert.equal(MASON_PROMPT_EXAMPLES.length, 4);
   assert.equal(masonCoreCatalog.catalogId, MASON_CORE_CATALOG_ID);
   assert.equal(masonDashboardCatalog.catalogId, MASON_DASHBOARD_CATALOG_ID);
   assert.equal(masonEditorialCatalog.catalogId, MASON_EDITORIAL_CATALOG_ID);
+  assert.equal(masonMobileCatalog.catalogId, MASON_MOBILE_CATALOG_ID);
   assert.equal(MASON_THEME_SCHEMA.type, 'object');
 });
 
-test('registers Basic + all three Mason catalogs cleanly in WeaverRuntime', () => {
+test('registers Basic + all four Mason catalogs cleanly in WeaverRuntime', () => {
   const created = createWeaverRuntime({
     catalogs: [createBasicCatalogV091Registration(), ...MASON_CATALOGS],
   });
@@ -53,6 +57,7 @@ test('getMasonPrompt generates prompts < 24,000 chars and golden examples valida
     core: MASON_CORE_EXAMPLE,
     dashboard: MASON_DASHBOARD_EXAMPLE,
     editorial: MASON_EDITORIAL_EXAMPLE,
+    mobile: MASON_MOBILE_EXAMPLE,
   };
 
   for (const pack of MASON_PACK_NAMES) {
@@ -124,6 +129,24 @@ test('enforces cross-catalog isolation (dashboard rejects Hero, Basic rejects St
     }),
   );
   assert.equal(statOnBasic.ok, false);
+
+  // Mobile surface rejecting Editorial's Hero
+  assert.equal(
+    runtime.process(
+      producer.createSurface({
+        surfaceId: 'mobile-iso',
+        catalogId: MASON_MOBILE_CATALOG_ID,
+      }),
+    ).ok,
+    true,
+  );
+  const heroOnMobile = runtime.process(
+    producer.updateComponents({
+      surfaceId: 'mobile-iso',
+      components: [{ id: 'root', component: 'Hero', headline: 'Not allowed' }],
+    }),
+  );
+  assert.equal(heroOnMobile.ok, false);
 });
 
 test('records and replays stream + input write + action dispatch with 0 divergences', () => {

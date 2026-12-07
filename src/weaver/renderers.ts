@@ -29,6 +29,7 @@ import {
   MASON_CORE_CATALOG_ID,
   MASON_DASHBOARD_CATALOG_ID,
   MASON_EDITORIAL_CATALOG_ID,
+  MASON_MOBILE_CATALOG_ID,
 } from './catalogs';
 
 type Input = WebComponentRenderInput;
@@ -994,6 +995,193 @@ const renderGallery = ({ document, properties }: Input): Node => {
 };
 
 /* ------------------------------------------------------------------ *
+ * Mobile renderers
+ * ------------------------------------------------------------------ */
+
+const renderAppShell = ({ document, properties, relationships }: Input): Node => {
+  const shell = el(document, 'fx-app-shell');
+  setAttr(
+    shell,
+    'show-bottom-nav',
+    oneOf(properties.showBottomNav, ['mobile', 'always', 'never'], 'mobile'),
+  );
+  setAgentState(shell, properties.agentState);
+
+  const headerChild = relationshipChild(relationships, 'header');
+  if (headerChild !== undefined) {
+    if (headerChild instanceof Element) headerChild.setAttribute('slot', 'header');
+    shell.appendChild(headerChild);
+  } else {
+    const pageTitle = asOptionalString(properties.pageTitle);
+    if (pageTitle !== undefined && pageTitle !== '') {
+      const navbar = el(document, 'fx-navbar');
+      navbar.setAttribute('slot', 'header');
+      navbar.setAttribute('page-title', pageTitle);
+      navbar.setAttribute('bordered', '');
+      shell.appendChild(navbar);
+    }
+  }
+
+  const sidebarChild = relationshipChild(relationships, 'sidebar');
+  if (sidebarChild !== undefined) {
+    if (sidebarChild instanceof Element) sidebarChild.setAttribute('slot', 'sidebar');
+    shell.appendChild(sidebarChild);
+  }
+
+  const bottomNavChild = relationshipChild(relationships, 'bottomNav');
+  if (bottomNavChild !== undefined) {
+    if (bottomNavChild instanceof Element) bottomNavChild.setAttribute('slot', 'bottom-nav');
+    shell.appendChild(bottomNavChild);
+  }
+
+  const mainChild = relationshipChild(relationships, 'child');
+  if (mainChild !== undefined) {
+    shell.appendChild(mainChild);
+  }
+
+  return shell;
+};
+
+const renderBottomNav = ({ document, properties, interactions }: Input): Node => {
+  const nav = el(document, 'fx-bottom-nav');
+  setAttr(nav, 'variant', oneOf(properties.variant, ['bar', 'floating'], 'bar'));
+  setAttr(nav, 'value', asOptionalString(properties.value));
+  const items = asRecordArray(properties.items).map((item) => ({
+    id: asString(item.id),
+    label: asString(item.label),
+    icon: asString(item.icon),
+    ...(item.badge !== undefined ? { badge: item.badge } : {}),
+    ...(asBoolean(item.disabled) ? { disabled: true } : {}),
+  }));
+  nav.setAttribute('items', JSON.stringify(items));
+  if (properties.action !== undefined) {
+    interactions.registerControl(nav, 'action');
+    nav.addEventListener('fx-change', () => {
+      interactions.dispatchAction('action');
+    });
+  }
+  return nav;
+};
+
+const renderMobileList = ({ document, properties, interactions }: Input): Node => {
+  const list = el(document, 'fx-list');
+  const variant = oneOf(properties.variant, ['plain', 'inset', 'grouped'], 'inset');
+  setAttr(list, 'variant', variant === 'grouped' ? 'bordered' : variant);
+  const interactive = properties.interactive !== false;
+  if (interactive) list.setAttribute('interactive', '');
+
+  for (const item of asRecordArray(properties.items)) {
+    const row = el(document, 'fx-list-item');
+    setAttr(row, 'heading', asString(item.label));
+    setAttr(row, 'description', asOptionalString(item.subtitle));
+    setAttr(row, 'value', asOptionalString(item.id));
+    setAttr(row, 'icon', asOptionalString(item.icon));
+    if (asBoolean(item.chevron)) row.setAttribute('chevron', '');
+    if (interactive) row.setAttribute('interactive', '');
+
+    const badge = asOptionalString(item.badge);
+    const trailingText = asOptionalString(item.trailingText);
+    if (badge !== undefined && badge !== '') {
+      const b = el(document, 'fx-badge');
+      b.setAttribute('slot', 'trailing');
+      b.setAttribute('variant', 'accent');
+      b.textContent = badge;
+      row.appendChild(b);
+    } else if (trailingText !== undefined && trailingText !== '') {
+      const span = el(document, 'span');
+      span.setAttribute('slot', 'trailing');
+      span.textContent = trailingText;
+      row.appendChild(span);
+    }
+    list.appendChild(row);
+  }
+
+  if (properties.action !== undefined) {
+    interactions.registerControl(list, 'action');
+    list.addEventListener('fx-select', () => {
+      interactions.dispatchAction('action');
+    });
+  }
+  return list;
+};
+
+const renderActionSheet = ({ document, properties, interactions }: Input): Node => {
+  const sheet = el(document, 'fx-action-sheet');
+  setAttr(sheet, 'heading', asOptionalString(properties.title));
+  setAttr(sheet, 'description', asOptionalString(properties.description));
+  setAttr(sheet, 'cancel-label', asOptionalString(properties.cancelLabel));
+  if (asBoolean(properties.open)) sheet.setAttribute('open', '');
+  const actions = asRecordArray(properties.items).map((item) => ({
+    id: asString(item.id),
+    label: asString(item.label),
+    icon: asOptionalString(item.icon),
+    destructive: asBoolean(item.destructive),
+    disabled: asBoolean(item.disabled),
+  }));
+  sheet.setAttribute('actions', JSON.stringify(actions));
+  if (properties.action !== undefined) {
+    interactions.registerControl(sheet, 'action');
+    sheet.addEventListener('fx-select', () => {
+      interactions.dispatchAction('action');
+    });
+  }
+  return sheet;
+};
+
+const renderFab = ({ document, properties, interactions }: Input): Node => {
+  const fab = el(document, 'fx-fab');
+  setAttr(fab, 'icon', asString(properties.icon, 'plus'));
+  const label = asOptionalString(properties.label);
+  if (label !== undefined && label !== '') {
+    fab.setAttribute('label', label);
+    fab.setAttribute('extended', '');
+  }
+  const variant = oneOf(properties.variant, ['accent', 'surface', 'contrast'], 'accent');
+  setAttr(fab, 'variant', variant === 'contrast' ? 'danger' : variant);
+  const size = oneOf(properties.size, ['sm', 'md', 'lg'], 'md');
+  setAttr(fab, 'size', size === 'sm' ? 'md' : size);
+  setAttr(
+    fab,
+    'position',
+    oneOf(properties.position, ['bottom-right', 'bottom-left', 'bottom-center'], 'bottom-right'),
+  );
+  const actions = asRecordArray(properties.actions);
+  if (actions.length > 0) {
+    fab.setAttribute(
+      'actions',
+      JSON.stringify(
+        actions.map((a) => ({
+          id: asString(a.id),
+          label: asString(a.label),
+          icon: asString(a.icon),
+        })),
+      ),
+    );
+  }
+  if (properties.action !== undefined) {
+    interactions.registerControl(fab, 'action');
+    const fire = (): void => {
+      interactions.dispatchAction('action');
+    };
+    fab.addEventListener('fx-click', fire);
+    fab.addEventListener('fx-action', fire);
+  }
+  return fab;
+};
+
+const renderCarousel = ({ document, properties, relationships }: Input): Node => {
+  const carousel = el(document, 'fx-carousel');
+  carousel.setAttribute('per-view', String(asNumber(properties.perView, 1)));
+  carousel.setAttribute('gap', String(asNumber(properties.gap, 16)));
+  if (asBoolean(properties.loop)) carousel.setAttribute('loop', '');
+  if (properties.controls !== false) carousel.setAttribute('show-arrows', '');
+  const indicators = oneOf(properties.indicators, ['dots', 'numbers', 'none'], 'dots');
+  if (indicators !== 'none') carousel.setAttribute('show-dots', '');
+  appendChildren(carousel, relationships, 'children');
+  return carousel;
+};
+
+/* ------------------------------------------------------------------ *
  * Registration bundles
  * ------------------------------------------------------------------ */
 
@@ -1063,6 +1251,19 @@ const editorialRenderers = (catalogId: string): RendererRegistration[] => [
   register(catalogId, 'Gallery', renderGallery),
 ];
 
+const mobileRenderers = (catalogId: string): RendererRegistration[] => [
+  ...sharedPrimitiveRenderers(catalogId),
+  register(catalogId, 'AppShell', renderAppShell),
+  register(catalogId, 'BottomNav', renderBottomNav),
+  register(catalogId, 'MobileList', renderMobileList),
+  register(catalogId, 'ActionSheet', renderActionSheet),
+  register(catalogId, 'Fab', renderFab),
+  register(catalogId, 'Carousel', renderCarousel),
+  register(catalogId, 'StatCard', renderStatCard),
+  register(catalogId, 'TextField', renderTextField),
+  register(catalogId, 'CheckBox', renderCheckBox),
+];
+
 export const createMasonCoreRenderers = (
   catalogId: string = MASON_CORE_CATALOG_ID,
 ): RendererRegistration[] => coreRenderers(catalogId);
@@ -1075,9 +1276,14 @@ export const createMasonEditorialRenderers = (
   catalogId: string = MASON_EDITORIAL_CATALOG_ID,
 ): RendererRegistration[] => editorialRenderers(catalogId);
 
+export const createMasonMobileRenderers = (
+  catalogId: string = MASON_MOBILE_CATALOG_ID,
+): RendererRegistration[] => mobileRenderers(catalogId);
+
 /** Combines every pack with exact `(catalogId, component)` keys and no duplicates. */
 export const createAllMasonRenderers = (): RendererRegistration[] => [
   ...createMasonCoreRenderers(),
   ...createMasonDashboardRenderers(),
   ...createMasonEditorialRenderers(),
+  ...createMasonMobileRenderers(),
 ];

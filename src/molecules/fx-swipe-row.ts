@@ -1,7 +1,7 @@
 import { FxElement } from '../atoms/base';
 import { playTick } from '../tokens/audio';
 import { prefersReducedMotion } from '../tokens/motion';
-import { SWIPE_ROW_MOTION, swipeRowSpringOptions } from '../tokens/motion-7b';
+import { SWIPE_ROW_MOTION, swipeRowSpringOptions } from '../tokens/motion';
 import { SpringValue } from '../tokens/physics';
 import '../atoms/fx-icon';
 

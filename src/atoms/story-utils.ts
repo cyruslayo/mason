@@ -12,6 +12,7 @@ export const stage = (
   wrapper.style.alignItems =
     options.align === 'start' ? 'flex-start' : options.align === 'stretch' ? 'stretch' : 'center';
   wrapper.style.padding = '40px';
+  wrapper.style.boxSizing = 'border-box';
   wrapper.style.width = '100%';
   wrapper.style.maxWidth = '720px';
   wrapper.style.fontFamily = 'var(--fx-font-sans)';

@@ -22,6 +22,7 @@ export default defineConfig({
         'molecules/index': 'src/entries/molecules.ts',
         'organisms/index': 'src/entries/organisms.ts',
         'dashboard/index': 'src/entries/dashboard.ts',
+        'mobile/index': 'src/entries/mobile.ts',
         'sections/index': 'src/entries/sections.ts',
         'weaver/index': 'src/weaver/index.ts',
         'weaver/catalogs': 'src/weaver/catalogs-entry.ts',

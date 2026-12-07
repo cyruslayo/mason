@@ -4,6 +4,7 @@ export type Subpath =
   | 'mason/icons'
   | 'mason/atoms'
   | 'mason/dashboard'
+  | 'mason/mobile'
   | 'mason/molecules'
   | 'mason/organisms'
   | 'mason/sections';

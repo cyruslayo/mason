@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-import { registerBatch7A } from './batch-7a';
+import { registerAll } from '../index';
 import type { FxAppShell } from './fx-app-shell';
 import type { BottomNavItem, FxBottomNav } from './fx-bottom-nav';
 import type { FabAction, FxFab } from '../atoms/fx-fab';
@@ -8,7 +8,7 @@ import type { FxNavbar } from './fx-navbar';
 import '../tokens/tokens.css';
 import { caption, stage, themeMatrix } from '../atoms/story-utils';
 
-registerBatch7A();
+registerAll();
 
 interface AppShellArgs {
   breakpoint: number;

@@ -3,7 +3,7 @@ import { gsap } from 'gsap';
 import { FxElement } from './base';
 import { playTick } from '../tokens/audio';
 import { prefersReducedMotion } from '../tokens/motion';
-import { FAB_MOTION, fabPressVars, fabSpeedDialItemVars } from '../tokens/motion-7a';
+import { FAB_MOTION, fabPressVars, fabSpeedDialItemVars } from '../tokens/motion';
 import './fx-icon';
 
 export interface FabAction {

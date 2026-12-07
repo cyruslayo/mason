@@ -55,6 +55,13 @@ import { FxVideoPlayer } from '../molecules/fx-video-player';
 import { FxQrCode } from '../molecules/fx-qr-code';
 import { FxPaymentCard } from '../molecules/fx-payment-card';
 import { FxContextMenu } from '../molecules/fx-context-menu';
+import { FxList } from '../molecules/fx-list';
+import { FxListItem } from '../molecules/fx-list-item';
+import { FxSwipeRow } from '../molecules/fx-swipe-row';
+import type { SwipeAction, SwipeActionVariant } from '../molecules/fx-swipe-row';
+import { FxActionSheet } from '../molecules/fx-action-sheet';
+import type { ActionSheetItem } from '../molecules/fx-action-sheet';
+import { FxPullToRefresh } from '../molecules/fx-pull-to-refresh';
 
 export {
   FxTabs,
@@ -95,8 +102,13 @@ export {
   FxQrCode,
   FxPaymentCard,
   FxContextMenu,
+  FxList,
+  FxListItem,
+  FxSwipeRow,
+  FxActionSheet,
+  FxPullToRefresh,
 };
-export type { ToastOptions, ToastHandle };
+export type { ToastOptions, ToastHandle, SwipeAction, SwipeActionVariant, ActionSheetItem };
 
 const MOLECULE_TRANSITIVE_DEPS: ReadonlyArray<readonly [string, CustomElementConstructor]> = [
   ['fx-avatar', FxAvatar],
@@ -153,9 +165,14 @@ export const MOLECULE_ELEMENTS: ReadonlyArray<readonly [string, CustomElementCon
   ['fx-qr-code', FxQrCode],
   ['fx-payment-card', FxPaymentCard],
   ['fx-context-menu', FxContextMenu],
+  ['fx-list', FxList],
+  ['fx-list-item', FxListItem],
+  ['fx-swipe-row', FxSwipeRow],
+  ['fx-action-sheet', FxActionSheet],
+  ['fx-pull-to-refresh', FxPullToRefresh],
 ];
 
-/** Registers all 37 Tier 2 Molecule/Control tags plus their 14 transitive Atom dependencies. */
+/** Registers all 42 Tier 2 Molecule/Control tags plus their 14 transitive Atom dependencies. */
 export const registerMolecules = (): void => {
   defineElements([...MOLECULE_TRANSITIVE_DEPS, ...MOLECULE_ELEMENTS]);
 };
@@ -201,5 +218,10 @@ declare global {
     'fx-qr-code': FxQrCode;
     'fx-payment-card': FxPaymentCard;
     'fx-context-menu': FxContextMenu;
+    'fx-list': FxList;
+    'fx-list-item': FxListItem;
+    'fx-swipe-row': FxSwipeRow;
+    'fx-action-sheet': FxActionSheet;
+    'fx-pull-to-refresh': FxPullToRefresh;
   }
 }

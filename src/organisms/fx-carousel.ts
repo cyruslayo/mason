@@ -3,7 +3,7 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { playTick } from '../tokens/audio';
 import { prefersReducedMotion } from '../tokens/motion';
-import { CAROUSEL_MOTION, carouselControlVars } from '../tokens/motion-7b';
+import { CAROUSEL_MOTION, carouselControlVars } from '../tokens/motion';
 import '../atoms/fx-icon';
 import '../molecules/fx-pagination';
 

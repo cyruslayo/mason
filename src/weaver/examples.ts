@@ -16,6 +16,7 @@ import {
   MASON_CORE_CATALOG_ID,
   MASON_DASHBOARD_CATALOG_ID,
   MASON_EDITORIAL_CATALOG_ID,
+  MASON_MOBILE_CATALOG_ID,
 } from './catalogs';
 
 const producer = createA2UIV091Producer();
@@ -188,9 +189,81 @@ export const MASON_EDITORIAL_EXAMPLE: A2UIV091PromptExample = {
   ],
 };
 
+/** Mason's mobile pack: adaptive app shell, KPI card, bound mobile list, bottom nav, and FAB. */
+export const MASON_MOBILE_EXAMPLE: A2UIV091PromptExample = {
+  title: 'Mobile: app shell with bound inbox list, bottom nav, and FAB action',
+  messages: [
+    producer.createSurface({
+      surfaceId: 'mobile-home',
+      catalogId: MASON_MOBILE_CATALOG_ID,
+      theme: { mode: 'dark' },
+    }),
+    producer.updateDataModel({
+      surfaceId: 'mobile-home',
+      path: '/inbox',
+      value: [
+        { id: 'msg-1', label: 'Release v1.2.0', subtitle: 'Ready for review', icon: 'rocket', badge: 'New', chevron: true },
+        { id: 'msg-2', label: 'Build checks', subtitle: 'All 117 tags green', icon: 'check', chevron: true },
+      ],
+    }),
+    producer.updateComponents({
+      surfaceId: 'mobile-home',
+      components: [
+        {
+          id: 'root',
+          component: 'AppShell',
+          pageTitle: 'Inbox',
+          showBottomNav: 'always',
+          bottomNav: 'nav',
+          child: 'content',
+        },
+        {
+          id: 'content',
+          component: 'Column',
+          children: ['kpi', 'inbox-list', 'compose-fab'],
+        },
+        {
+          id: 'kpi',
+          component: 'StatCard',
+          label: 'Unread Updates',
+          value: 2,
+          delta: 'Today',
+          trend: 'up',
+        },
+        {
+          id: 'inbox-list',
+          component: 'MobileList',
+          variant: 'inset',
+          items: { path: '/inbox' },
+          action: { event: { name: 'open_item' } },
+        },
+        {
+          id: 'nav',
+          component: 'BottomNav',
+          value: 'inbox',
+          items: [
+            { id: 'inbox', label: 'Inbox', icon: 'inbox', badge: 2 },
+            { id: 'tasks', label: 'Tasks', icon: 'check-square' },
+            { id: 'settings', label: 'Settings', icon: 'settings' },
+          ],
+          action: { event: { name: 'switch_tab' } },
+        },
+        {
+          id: 'compose-fab',
+          component: 'Fab',
+          icon: 'plus',
+          label: 'Compose',
+          action: { event: { name: 'compose_message' } },
+        },
+      ],
+    }),
+  ],
+};
+
 /** Every Mason golden example, in pack order. */
 export const MASON_PROMPT_EXAMPLES = [
   MASON_CORE_EXAMPLE,
   MASON_DASHBOARD_EXAMPLE,
   MASON_EDITORIAL_EXAMPLE,
+  MASON_MOBILE_EXAMPLE,
 ] as const;

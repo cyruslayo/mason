@@ -106,6 +106,46 @@ test('dist/dashboard/index.js excludes heavy unrelated organisms and sections', 
   }
 });
 
+test('dist/mobile/index.js includes mobile tags and excludes heavy unrelated desktop/editorial tags', () => {
+  const closure = collectClosure('mobile/index.js');
+  for (const required of [
+    'fx-app-shell',
+    'fx-bottom-nav',
+    'fx-fab',
+    'fx-list',
+    'fx-list-item',
+    'fx-swipe-row',
+    'fx-action-sheet',
+    'fx-pull-to-refresh',
+    'fx-carousel',
+    'fx-drawer',
+  ]) {
+    assert.equal(
+      closure.combinedCode.includes(required),
+      true,
+      `mobile closure is missing ${required}`,
+    );
+  }
+  for (const forbidden of [
+    'fx-data-table',
+    'fx-chart',
+    'fx-video-player',
+    'fx-qr-code',
+    'fx-rich-text-editor',
+    'fx-kanban-board',
+    'fx-gallery',
+    'fx-hero',
+    'fx-pricing-table',
+    'fx-shader-surface',
+  ]) {
+    assert.equal(
+      closure.combinedCode.includes(forbidden),
+      false,
+      `mobile closure unexpectedly includes ${forbidden}`,
+    );
+  }
+});
+
 test('dist/ excludes site/, examples/, and tests/ artifacts and ships valid tokens + icon manifest', () => {
   const distFiles = walkFiles(distDir).map((f) => path.relative(distDir, f).replace(/\\/g, '/'));
   for (const file of distFiles) {

@@ -57,6 +57,13 @@ System.
 > booting directly in static GitHub Pages builds (`VITE_STUDIO_STATIC=true`,
 > `?mode=browser`, `?delay=ms`) with zero `/api/health` 404s and clean subpath
 > Lucide icon resolution.
+>
+> **Phase 7 (`v1.2.0`) — App Shells & Mobile Core Pack (117 tags):**
+> - **9 new components:** `<fx-fab>` (Atom); `<fx-list>`, `<fx-list-item>`, `<fx-swipe-row>`, `<fx-action-sheet>`, `<fx-pull-to-refresh>` (Molecules); `<fx-app-shell>`, `<fx-bottom-nav>`, `<fx-carousel>` (Organisms).
+> - **Upgraded mobile APIs:** `<fx-navbar>` adds `back-button`, `page-title`, and `fx-back` event; `<fx-drawer side="bottom">` adds `detents`, `detent`, and `fx-detent-change` for multi-detent snap sheets.
+> - **Tree-shakeable `mason-design-system/mobile`:** 20-component curated mobile vertical slice (+ 5 transitive Shadow DOM deps) excluding heavy desktop/editorial components.
+> - **`masonMobileCatalog` (`https://mason.dev/a2ui/v0.9/mobile`):** 4th A2UI v0.9.1 pack with `AppShell`, `BottomNav`, `MobileList`, `ActionSheet`, `Fab`, `Carousel`, `StatCard`, `TextField`, `CheckBox`, `MASON_MOBILE_EXAMPLE`, `createMasonMobileRenderers()`, and `registerMasonMobilePack()`.
+> - **Motion consolidation:** Phase 7 motion tokens (`BOTTOM_NAV_MOTION`, `FAB_MOTION`, `APP_SHELL_MOTION`, `DRAWER_DETENT_MOTION`, `SWIPE_ROW_MOTION`, `ACTION_SHEET_MOTION`, `PULL_REFRESH_MOTION`, `CAROUSEL_MOTION`) live in `src/tokens/motion.ts`.
 
 ---
 

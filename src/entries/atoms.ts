@@ -40,6 +40,8 @@ import { FxNumberInput } from '../atoms/fx-number-input';
 import { FxOtpInput } from '../atoms/fx-otp-input';
 import { FxPasswordInput } from '../atoms/fx-password-input';
 import { FxTextarea } from '../atoms/fx-textarea';
+import { FxFab } from '../atoms/fx-fab';
+import type { FabAction } from '../atoms/fx-fab';
 
 export {
   FxButton,
@@ -78,7 +80,9 @@ export {
   FxOtpInput,
   FxPasswordInput,
   FxTextarea,
+  FxFab,
 };
+export type { FabAction };
 
 export const ATOM_ELEMENTS: ReadonlyArray<readonly [string, CustomElementConstructor]> = [
   ['fx-button', FxButton],
@@ -118,9 +122,10 @@ export const ATOM_ELEMENTS: ReadonlyArray<readonly [string, CustomElementConstru
   ['fx-otp-input', FxOtpInput],
   ['fx-password-input', FxPasswordInput],
   ['fx-textarea', FxTextarea],
+  ['fx-fab', FxFab],
 ];
 
-/** Registers all 37 Tier 1 Atom custom elements idempotently. */
+/** Registers all 38 Tier 1 Atom custom elements idempotently. */
 export const registerAtoms = (): void => {
   defineElements(ATOM_ELEMENTS);
 };
@@ -166,5 +171,6 @@ declare global {
     'fx-otp-input': FxOtpInput;
     'fx-password-input': FxPasswordInput;
     'fx-textarea': FxTextarea;
+    'fx-fab': FxFab;
   }
 }

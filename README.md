@@ -2,7 +2,7 @@
 
 Framework-agnostic Web Components (`<fx-*>`) built for kinetic interfaces and live AI agent streams.
 
-- **108 Custom Elements** across Atoms, Molecules & Controls, Organisms, and Page Sections
+- **117 Custom Elements** across Atoms (38), Molecules & Controls (42), Organisms (20), and Page Sections (17)
 - **2,590 Icons** (77 core + 7 brand + 2,506 self-hosted Lucide SVGs)
 - **Interruptible Spring Physics & OKLCH Materiality** with `data-theme="dark" | "light"` and `--fx-accent` retuning
 - **WCAG 2.1 AA Verified** focus, contrast, keyboard navigation, and reduced-motion support
@@ -36,13 +36,14 @@ document.body.appendChild(btn);
 
 | Subpath | Contents | Side Effects |
 | --- | --- | --- |
-| `mason-design-system` | Full barrel (all 108 elements + kinetic primitives) | Registers all 108 tags |
+| `mason-design-system` | Full barrel (all 117 elements + kinetic primitives) | Registers all 117 tags |
 | `mason-design-system/kinetic` | Spring physics, `fxTransition`, OKLCH helpers, `agentState` | Pure / tree-shakeable |
 | `mason-design-system/icons` | `<fx-icon>`, icon registry, `registerLucideLibrary()` | Registers `fx-icon` |
-| `mason-design-system/atoms` | 37 atomic primitives | Registers atom tags |
-| `mason-design-system/molecules` | 37 composed controls & pickers | Registers molecule tags |
-| `mason-design-system/organisms` | 17 workspace organisms (`fx-chart`, `fx-data-table`, ...) | Registers organism tags |
-| `mason-design-system/dashboard` | Lean 12-tag operational subset for Agentic Dashboards | Registers dashboard tags |
+| `mason-design-system/atoms` | 38 atomic primitives (incl. `fx-fab`) | Registers atom tags |
+| `mason-design-system/molecules` | 42 composed controls & pickers (incl. mobile touch controls) | Registers molecule tags |
+| `mason-design-system/organisms` | 20 workspace organisms (`fx-app-shell`, `fx-bottom-nav`, `fx-carousel`, `fx-chart`, ...) | Registers organism tags |
+| `mason-design-system/dashboard` | Lean operational subset for Agentic Dashboards | Registers dashboard tags |
+| `mason-design-system/mobile` | Curated 20-component mobile & adaptive app-shell slice | Registers mobile tags |
 | `mason-design-system/sections` | 17 marketing & page sections (`fx-hero`, `fx-pricing-table`, ...) | Registers section tags |
 | `mason-design-system/weaver` | Browser A2UI v0.9.1 runtime (`createMasonWebRuntime()`) | Registers Weaver pack tags |
 | `mason-design-system/weaver/catalogs` | **DOM-free** A2UI catalogs, theme schema, golden examples & `getMasonPrompt()` | Pure JS (Node / Edge) |

@@ -34,12 +34,14 @@ import {
 import { createBrowserMockFetch } from './browser-mock-fetch';
 import './styles.css';
 
+type StudioPackName = Exclude<MasonPackName, 'mobile'>;
+
 interface HealthPayload {
   ok: boolean;
   mode: 'mock' | 'live' | 'browser-mock';
   provider: string;
   model: string;
-  packs: MasonPackName[];
+  packs: StudioPackName[];
 }
 
 const ACCENT_SWATCHES: ReadonlyArray<{ label: string; hex: string; onAccent: string }> = [
@@ -63,7 +65,7 @@ registerLucideLibrary(isStaticBuild ? '../icons/lucide' : './icons/lucide');
 const browserMockFetch = createBrowserMockFetch({ delayMs: browserDelayMs });
 let backendFetch: typeof globalThis.fetch = forceBrowserMode ? browserMockFetch : globalThis.fetch;
 
-const PACK_PROMPTS: Readonly<Record<MasonPackName, ReadonlyArray<{ label: string; prompt: string }>>> = {
+const PACK_PROMPTS: Readonly<Record<StudioPackName, ReadonlyArray<{ label: string; prompt: string }>>> = {
   dashboard: [
     {
       label: 'Q4 SaaS Revenue Dashboard',
@@ -96,7 +98,7 @@ const PACK_PROMPTS: Readonly<Record<MasonPackName, ReadonlyArray<{ label: string
   ],
 };
 
-const PACK_TO_CATALOG: Readonly<Record<MasonPackName, string>> = {
+const PACK_TO_CATALOG: Readonly<Record<StudioPackName, string>> = {
   dashboard: MASON_DASHBOARD_CATALOG_ID,
   core: MASON_CORE_CATALOG_ID,
   editorial: MASON_EDITORIAL_CATALOG_ID,
@@ -128,7 +130,7 @@ if (!appRoot) {
 
 // Application state
 const compactMedia = window.matchMedia('(max-width: 860px)');
-let activePack: MasonPackName = 'dashboard';
+let activePack: StudioPackName = 'dashboard';
 let activeThemeMode: 'dark' | 'light' = 'dark';
 let activeAccent: string = ACCENT_SWATCHES[0].hex;
 let activeOnAccent: string = ACCENT_SWATCHES[0].onAccent;
@@ -624,7 +626,7 @@ function renderQuickChips() {
   }
 }
 
-function switchPack(pack: MasonPackName) {
+function switchPack(pack: StudioPackName) {
   activePack = pack;
   packGroup.setAttribute('value', pack);
   stageCatalogText.textContent = `Catalog: ${PACK_TO_CATALOG[pack]}`;

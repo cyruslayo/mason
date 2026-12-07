@@ -475,4 +475,113 @@ export const ORGANISM_SPECS: ComponentSpec[] = [
       stage.append(st);
     },
   },
+  {
+    tag: 'fx-app-shell',
+    title: 'App Shell',
+    tier: 'Organisms',
+    category: 'Mobile & Navigation',
+    summary: 'Adaptive desktop sidebar + mobile bottom-nav shell with responsive breakpoint.',
+    subpath: 'mason/mobile',
+    storybookId: 'organisms-app-shell--adaptive-theme-matrix',
+    hasAgentState: true,
+    htmlSnippet: '<fx-app-shell show-bottom-nav="mobile"><fx-navbar slot="header" page-title="App"></fx-navbar></fx-app-shell>',
+    mount(stage) {
+      const frame = document.createElement('div');
+      frame.style.cssText =
+        'position:relative;width:100%;height:320px;border:1px solid var(--fx-border);border-radius:var(--fx-radius-md);overflow:hidden;';
+
+      const shell = document.createElement('fx-app-shell');
+      shell.setAttribute('show-bottom-nav', 'always');
+      shell.style.height = '100%';
+
+      const nav = document.createElement('fx-navbar');
+      nav.setAttribute('slot', 'header');
+      nav.setAttribute('page-title', 'Mason Mobile');
+      nav.setAttribute('back-button', '');
+      nav.setAttribute('bordered', '');
+
+      const body = document.createElement('div');
+      body.style.padding = '16px';
+      body.textContent = 'Adaptive App Shell viewport';
+
+      const bn = document.createElement('fx-bottom-nav');
+      bn.setAttribute('slot', 'bottom-nav');
+      bn.setAttribute('value', 'home');
+      bn.setAttribute(
+        'items',
+        JSON.stringify([
+          { id: 'home', label: 'Home', icon: 'home' },
+          { id: 'inbox', label: 'Inbox', icon: 'inbox', badge: 2 },
+          { id: 'settings', label: 'Settings', icon: 'settings' },
+        ]),
+      );
+
+      shell.append(nav, body, bn);
+      frame.append(shell);
+      stage.append(frame);
+    },
+  },
+  {
+    tag: 'fx-bottom-nav',
+    title: 'Bottom Nav',
+    tier: 'Organisms',
+    category: 'Mobile & Navigation',
+    summary: 'Thumb-zone bottom navigation bar with tactile indicator pill, badges, and floating mode.',
+    subpath: 'mason/mobile',
+    storybookId: 'organisms-bottom-nav--default',
+    htmlSnippet: '<fx-bottom-nav value="home" variant="floating"></fx-bottom-nav>',
+    mount(stage) {
+      const frame = document.createElement('div');
+      frame.style.cssText = 'width:min(420px, 100%);';
+      const bn = document.createElement('fx-bottom-nav');
+      bn.setAttribute('value', 'inbox');
+      bn.setAttribute('variant', 'floating');
+      bn.setAttribute(
+        'items',
+        JSON.stringify([
+          { id: 'home', label: 'Home', icon: 'home' },
+          { id: 'search', label: 'Explore', icon: 'search' },
+          { id: 'inbox', label: 'Inbox', icon: 'mail', badge: 4 },
+          { id: 'alerts', label: 'Alerts', icon: 'bell', dot: true },
+        ]),
+      );
+      frame.append(bn);
+      stage.append(frame);
+    },
+  },
+  {
+    tag: 'fx-carousel',
+    title: 'Carousel',
+    tier: 'Organisms',
+    category: 'Media & Layout',
+    summary: 'Touch scroll-snap carousel with multi-per-view support, arrows, and pagination dots.',
+    subpath: 'mason/mobile',
+    storybookId: 'organisms-carousel--onboarding-deck',
+    htmlSnippet: '<fx-carousel per-view="1" show-arrows show-dots></fx-carousel>',
+    mount(stage) {
+      const car = document.createElement('fx-carousel');
+      car.setAttribute('per-view', '1');
+      car.setAttribute('gap', '12');
+      car.setAttribute('show-arrows', '');
+      car.setAttribute('show-dots', '');
+      car.style.width = 'min(440px, 100%)';
+
+      for (const [title, desc] of [
+        ['Adaptive App Shell', 'Switches smoothly between sidebar and bottom bar.'],
+        ['Touch Gestures', 'Swipe rows, pull-to-refresh, and multi-detent sheets.'],
+        ['Tree-Shakeable', 'Import mason-design-system/mobile directly.'],
+      ]) {
+        const card = document.createElement('fx-card');
+        card.setAttribute('padding', 'lg');
+        const h = document.createElement('strong');
+        h.textContent = title;
+        const p = document.createElement('p');
+        p.style.cssText = 'margin:6px 0 0;color:var(--fx-ink-muted);';
+        p.textContent = desc;
+        card.append(h, p);
+        car.append(card);
+      }
+      stage.append(car);
+    },
+  },
 ];

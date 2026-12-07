@@ -2,6 +2,21 @@
 
 All notable changes to `mason-design-system` are documented in this file.
 
+## [1.2.0] - 2026-12-07
+
+### Added
+- **9 Mobile & App Shell Components (117 total tags):**
+  - Atom: `<fx-fab>` (floating action button with extended pill mode & speed dial).
+  - Molecules: `<fx-list>`, `<fx-list-item>`, `<fx-swipe-row>`, `<fx-action-sheet>`, `<fx-pull-to-refresh>`.
+  - Organisms: `<fx-app-shell>`, `<fx-bottom-nav>`, `<fx-carousel>`.
+- **Upgraded Mobile APIs:** `<fx-navbar>` (`back-button`, `page-title`, `fx-back` event) and `<fx-drawer>` (`detents`, `detent`, `fx-detent-change` event for multi-detent bottom sheets).
+- **Tree-Shakeable `mason-design-system/mobile` Subpath:** Curated 20-component mobile & adaptive app-shell slice (`src/entries/mobile.ts`) with exact transitive Shadow DOM dependencies and zero heavy desktop/editorial leakage.
+- **`masonMobileCatalog` A2UI v0.9.1 Pack:** `MASON_MOBILE_CATALOG_ID = "https://mason.dev/a2ui/v0.9/mobile"` with 17 mobile-first primitives (`AppShell`, `BottomNav`, `MobileList`, `ActionSheet`, `Fab`, `Carousel`, `StatCard`, `TextField`, `CheckBox`, plus shared layout primitives), `MASON_MOBILE_EXAMPLE`, `createMasonMobileRenderers()`, and `registerMasonMobilePack()`.
+- **Storybook & Explorer:** `Organisms/Mobile App Showcase` (`src/organisms/MobileShowcase.stories.ts`) and live Explorer previews for all 9 new components (117/117 verified links).
+
+### Changed
+- Consolidated Batch 7A & 7B motion sidecars into `src/tokens/motion.ts` under **Phase 7 — App Shells & Mobile Gestures** and added `box-sizing: border-box` to `stage()` in `src/atoms/story-utils.ts`.
+
 ## [1.1.2] - 2026-12-07
 
 ### Added

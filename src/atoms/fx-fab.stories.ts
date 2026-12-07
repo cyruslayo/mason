@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-import { registerBatch7A } from '../organisms/batch-7a';
+import { registerAll } from '../index';
 import type { FabAction, FxFab } from './fx-fab';
 import '../tokens/tokens.css';
 import { caption, row, stage, themeMatrix } from './story-utils';
 
-registerBatch7A();
+registerAll();
 
 interface FabArgs {
   icon: string;

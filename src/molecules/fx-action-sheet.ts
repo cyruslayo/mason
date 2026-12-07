@@ -8,7 +8,7 @@ import {
   ACTION_SHEET_MOTION,
   actionSheetEnterVars,
   actionSheetExitVars,
-} from '../tokens/motion-7b';
+} from '../tokens/motion';
 import { SpringValue } from '../tokens/physics';
 import '../atoms/fx-icon';
 

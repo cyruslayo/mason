@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-import { registerBatch7B } from './batch-7b';
+import { registerAll } from '../index';
 
-registerBatch7B();
+registerAll();
 import type { FxPullToRefresh } from './fx-pull-to-refresh';
 import '../tokens/tokens.css';
 import { caption, stage, themeMatrix } from '../atoms/story-utils';

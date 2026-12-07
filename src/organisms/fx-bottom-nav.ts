@@ -3,7 +3,7 @@ import { gsap } from 'gsap';
 import { FxElement } from '../atoms/base';
 import { playTick } from '../tokens/audio';
 import { prefersReducedMotion } from '../tokens/motion';
-import { BOTTOM_NAV_MOTION, bottomNavIconPopVars } from '../tokens/motion-7a';
+import { BOTTOM_NAV_MOTION, bottomNavIconPopVars } from '../tokens/motion';
 import { SpringValue } from '../tokens/physics';
 import '../atoms/fx-icon';
 

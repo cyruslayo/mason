@@ -6,6 +6,8 @@
  * components never hard-code timing.
  */
 
+import type { SpringValueOptions } from './physics';
+
 export interface SpringPreset {
   /** Spring constant (k). */
   stiffness: number;
@@ -1794,3 +1796,208 @@ export const kanbanCardVars = (): MotionVars =>
 /** GSAP vars for the post-drop settle. */
 export const kanbanDropVars = (): MotionVars =>
   flat(KANBAN_MOTION.dropDuration, KANBAN_MOTION.dropEase);
+
+/* ================================================================== *
+ * Phase 7 — App Shells & Mobile Gestures
+ *
+ * Folded in from the temporary `motion-7a.ts` and `motion-7b.ts` sidecars
+ * during the v1.2.0 post-merge integration pass. Local physics descriptors
+ * mirror `SPRING_PHYSICS` in `./physics` (tactile 320/26, snappy 340/22,
+ * spatial 170/22) to avoid a circular runtime import with `./physics`.
+ * ================================================================== */
+
+const PHASE7_PHYSICS = {
+  tactile: { stiffness: SPRINGS.tactile.stiffness, damping: SPRINGS.tactile.damping, mass: SPRINGS.tactile.mass },
+  snappy: { stiffness: SPRINGS.snappy.stiffness, damping: SPRINGS.snappy.damping, mass: SPRINGS.snappy.mass },
+  spatial: { stiffness: SPATIAL_SPRING.stiffness, damping: SPATIAL_SPRING.damping, mass: SPATIAL_SPRING.mass },
+} as const;
+
+export const BOTTOM_NAV_MOTION = {
+  /** Active indicator pill glide on SPRING_PHYSICS.tactile (320 / 26). */
+  indicatorPhysics: PHASE7_PHYSICS.tactile,
+  /** Icon press pop on SPRINGS.snappy. */
+  iconPressSpring: SPRINGS.snappy,
+  iconPressScale: 0.92,
+  iconPopScale: 1.06,
+  /** Auto-hide slide on DURATIONS.normal / EASES.outQuart. */
+  autoHideDuration: DURATIONS.normal,
+  autoHideEase: EASES.outQuart,
+  autoHideCssEase: 'cubic-bezier(0.22, 1, 0.36, 1)',
+  scrollThreshold: 12,
+  source: 'motion.ts + physics.ts · Batch 7A',
+} as const;
+
+export const FAB_MOTION = {
+  /** Press/lift on SPRINGS.snappy. */
+  pressSpring: SPRINGS.snappy,
+  hoverLift: -2,
+  pressScale: 0.94,
+  /** Speed-dial item stagger (35ms), 10px upward reveal, 0.94 -> 1 scale. */
+  speedDialStagger: 0.035,
+  speedDialTravel: 10,
+  speedDialScaleFrom: 0.94,
+  speedDialScaleTo: 1,
+  speedDialOpenDuration: SPRINGS.snappy.duration,
+  speedDialCloseDuration: DURATIONS.fast,
+  /** Icon rotation on expand. */
+  iconRotateDeg: 45,
+  source: 'motion.ts · SPRINGS.snappy · Batch 7A',
+} as const;
+
+export const APP_SHELL_MOTION = {
+  /** Desktop sidebar collapse width transition. */
+  sidebarDuration: DURATIONS.normal,
+  sidebarEase: EASES.outQuart,
+  sidebarCssEase: 'cubic-bezier(0.22, 1, 0.36, 1)',
+  /** Mobile slide-over drawer reveal on SPRING_PHYSICS.spatial (170 / 22). */
+  mobileDrawerPhysics: PHASE7_PHYSICS.spatial,
+  mobileDrawerDuration: 0.46,
+  mobileDrawerExitDuration: DURATIONS.fast,
+  scrimOpacity: 0.48,
+  source: 'motion.ts + physics.ts · SPRING_PHYSICS.spatial · Batch 7A',
+} as const;
+
+/** GSAP vars for `<fx-bottom-nav>` auto-hide slide, flattened under reduced motion. */
+export const bottomNavAutoHideVars = (): { duration: number; ease: string } =>
+  reducedVars(BOTTOM_NAV_MOTION.autoHideDuration, BOTTOM_NAV_MOTION.autoHideEase);
+
+/** GSAP vars for `<fx-bottom-nav>` icon press pop, flattened under reduced motion. */
+export const bottomNavIconPopVars = (): { duration: number; ease: string } =>
+  reducedVars(BOTTOM_NAV_MOTION.iconPressSpring.duration, BOTTOM_NAV_MOTION.iconPressSpring.ease);
+
+/** GSAP vars for `<fx-fab>` press/lift, flattened under reduced motion. */
+export const fabPressVars = (): { duration: number; ease: string } =>
+  reducedVars(FAB_MOTION.pressSpring.duration, FAB_MOTION.pressSpring.ease);
+
+/** GSAP vars for `<fx-fab>` speed-dial item stagger reveal, flattened under reduced motion. */
+export const fabSpeedDialItemVars = (
+  index: number,
+): { duration: number; delay: number; ease: string } =>
+  prefersReducedMotion()
+    ? { duration: 0.001, delay: 0, ease: 'none' }
+    : {
+        duration: FAB_MOTION.speedDialOpenDuration,
+        delay: Math.max(0, index) * FAB_MOTION.speedDialStagger,
+        ease: EASES.outQuart,
+      };
+
+/** GSAP vars for `<fx-app-shell>` desktop sidebar collapse, flattened under reduced motion. */
+export const appShellSidebarVars = (): { duration: number; ease: string } =>
+  reducedVars(APP_SHELL_MOTION.sidebarDuration, APP_SHELL_MOTION.sidebarEase);
+
+/** GSAP vars for `<fx-app-shell>` mobile drawer reveal/exit, flattened under reduced motion. */
+export const appShellDrawerVars = (open: boolean): { duration: number; ease: string } =>
+  prefersReducedMotion()
+    ? { duration: 0.001, ease: 'none' }
+    : {
+        duration: open
+          ? APP_SHELL_MOTION.mobileDrawerDuration
+          : APP_SHELL_MOTION.mobileDrawerExitDuration,
+        ease: open ? EASES.outQuart : 'power2.in',
+      };
+
+/** `<fx-drawer side="bottom" detents="...">` — multi-detent spatial snap. */
+export const DRAWER_DETENT_MOTION = {
+  spring: PHASE7_PHYSICS.spatial,
+  /** Flick velocity threshold: 0.45 px/ms = 450 px/s. */
+  flickVelocity: 0.45,
+  dragDismissRatio: 0.35,
+  exitDuration: DURATIONS.toastExit,
+  exitEase: 'power2.in',
+  source: 'derived from SPRING_PHYSICS.spatial (170/22) + DURATIONS.toastExit',
+} as const;
+
+/** `<fx-swipe-row>` — horizontal swipe-to-reveal & full-swipe settle. */
+export const SWIPE_ROW_MOTION = {
+  spring: PHASE7_PHYSICS.snappy,
+  revealThreshold: 72,
+  fullSwipeRatio: 0.58,
+  settleDuration: SPRINGS.snappy.duration,
+  source: 'derived from SPRING_PHYSICS.snappy (340/22)',
+} as const;
+
+/** `<fx-action-sheet>` — bottom sheet entry/exit on spatial spring. */
+export const ACTION_SHEET_MOTION = {
+  spring: PHASE7_PHYSICS.spatial,
+  enterDuration: 0.46,
+  enterEase: EASES.outQuart,
+  exitDuration: DURATIONS.toastExit,
+  exitEase: 'power2.in',
+  dragDismissRatio: 0.32,
+  flickVelocity: 0.45,
+  source: 'derived from SPRING_PHYSICS.spatial (170/22) + DURATIONS.toastExit',
+} as const;
+
+/** `<fx-pull-to-refresh>` — rubber-band overscroll damping & return spring. */
+export const PULL_REFRESH_MOTION = {
+  dampingFactor: 0.45,
+  resistancePivot: 240,
+  threshold: 64,
+  restingRefreshHeight: 52,
+  spring: PHASE7_PHYSICS.spatial,
+  source: 'derived from SPRING_PHYSICS.spatial (170/22)',
+} as const;
+
+/** `<fx-carousel>` — control button press feedback on snappy spring. */
+export const CAROUSEL_MOTION = {
+  spring: SPRINGS.snappy,
+  pressScale: 0.94,
+  controlDuration: DURATIONS.fast,
+  ease: EASES.out,
+  source: 'derived from SPRINGS.snappy (340/22)',
+} as const;
+
+/** Rubber-band pull distance for a raw downward pointer delta (px). */
+export const computeRubberBandPull = (rawDelta: number): number => {
+  if (rawDelta <= 0) return 0;
+  const { dampingFactor, resistancePivot } = PULL_REFRESH_MOTION;
+  return (rawDelta * dampingFactor) / (1 + rawDelta / resistancePivot);
+};
+
+/** GSAP vars for `<fx-action-sheet>` entry, flattened under reduced motion. */
+export const actionSheetEnterVars = (): { duration: number; ease: string } =>
+  reducedVars(ACTION_SHEET_MOTION.enterDuration, ACTION_SHEET_MOTION.enterEase);
+
+/** GSAP vars for `<fx-action-sheet>` exit, flattened under reduced motion. */
+export const actionSheetExitVars = (): { duration: number; ease: string } =>
+  reducedVars(ACTION_SHEET_MOTION.exitDuration, ACTION_SHEET_MOTION.exitEase);
+
+/** GSAP vars for `<fx-carousel>` control press, flattened under reduced motion. */
+export const carouselControlVars = (): { duration: number; ease: string } =>
+  reducedVars(CAROUSEL_MOTION.controlDuration, CAROUSEL_MOTION.ease);
+
+/** SpringValue options for `<fx-drawer>` detent transitions. */
+export const drawerDetentSpringOptions = (
+  overrides: SpringValueOptions = {},
+): SpringValueOptions => ({
+  stiffness: DRAWER_DETENT_MOTION.spring.stiffness,
+  damping: DRAWER_DETENT_MOTION.spring.damping,
+  mass: DRAWER_DETENT_MOTION.spring.mass,
+  restDelta: 0.5,
+  restVelocity: 0.5,
+  ...overrides,
+});
+
+/** SpringValue options for `<fx-swipe-row>` horizontal settle. */
+export const swipeRowSpringOptions = (
+  overrides: SpringValueOptions = {},
+): SpringValueOptions => ({
+  stiffness: SWIPE_ROW_MOTION.spring.stiffness,
+  damping: SWIPE_ROW_MOTION.spring.damping,
+  mass: SWIPE_ROW_MOTION.spring.mass,
+  restDelta: 0.5,
+  restVelocity: 0.5,
+  ...overrides,
+});
+
+/** SpringValue options for `<fx-pull-to-refresh>` return spring. */
+export const pullRefreshSpringOptions = (
+  overrides: SpringValueOptions = {},
+): SpringValueOptions => ({
+  stiffness: PULL_REFRESH_MOTION.spring.stiffness,
+  damping: PULL_REFRESH_MOTION.spring.damping,
+  mass: PULL_REFRESH_MOTION.spring.mass,
+  restDelta: 0.5,
+  restVelocity: 0.5,
+  ...overrides,
+});

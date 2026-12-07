@@ -1,7 +1,7 @@
 /**
  * Verifies the assembled `dist-pages/` bundle:
  *   - `.nojekyll`, `index.html`, `studio/index.html`, `storybook/index.json` exist
- *   - All 108 `storybookId` entries in `site/src/previews-*.ts` resolve in `storybook/index.json`
+ *   - All 117 `storybookId` entries in `site/src/previews-*.ts` resolve in `storybook/index.json`
  *   - Lucide SVGs exist under both `dist-pages/icons/lucide/` and `dist-pages/storybook/icons/lucide/`
  */
 import assert from 'node:assert/strict';
@@ -34,7 +34,7 @@ for (const file of previewFiles) {
   }
 }
 
-assert.equal(storybookIds.length, 108, `Expected 108 storybookId entries, found ${storybookIds.length}`);
+assert.equal(storybookIds.length, 117, `Expected 117 storybookId entries, found ${storybookIds.length}`);
 const missingIds = storybookIds.filter((id) => !sbEntries.has(id));
 assert.deepEqual(missingIds, [], `Dead storybookId links found: ${missingIds.join(', ')}`);
 
@@ -47,5 +47,5 @@ assert.ok(explorerLucide.length >= 2500, `Expected >= 2500 Explorer Lucide SVGs,
 assert.ok(storybookLucide.length >= 2500, `Expected >= 2500 Storybook Lucide SVGs, found ${storybookLucide.length}`);
 
 console.log(
-  `verify-pages-links OK: ${storybookIds.length}/108 storybookIds verified | Lucide SVGs: ${explorerLucide.length} (Explorer) + ${storybookLucide.length} (Storybook)`,
+  `verify-pages-links OK: ${storybookIds.length}/117 storybookIds verified | Lucide SVGs: ${explorerLucide.length} (Explorer) + ${storybookLucide.length} (Storybook)`,
 );

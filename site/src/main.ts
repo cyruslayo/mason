@@ -90,7 +90,7 @@ toastStack.setAttribute('position', 'bottom-right');
 // Command palette
 const palette = document.createElement('fx-command-palette');
 palette.setAttribute('hotkey', 'k');
-palette.setAttribute('placeholder', 'Search 108 components, icons, or Storybook...');
+palette.setAttribute('placeholder', 'Search 117 components, icons, or Storybook...');
 palette.setAttribute(
   'items',
   JSON.stringify([
@@ -166,7 +166,7 @@ brandText.textContent = 'Mason';
 
 const versionBadge = document.createElement('fx-badge');
 versionBadge.setAttribute('variant', 'accent');
-versionBadge.textContent = 'v1.1.1';
+versionBadge.textContent = 'v1.2.0';
 
 brandLink.append(brandIcon, brandText, versionBadge);
 
@@ -428,7 +428,7 @@ const renderOverview = (): void => {
   const b1 = document.createElement('fx-badge');
   b1.setAttribute('variant', 'accent');
   b1.setAttribute('dot', '');
-  b1.textContent = 'Mason v1.1.1';
+  b1.textContent = 'Mason v1.2.0';
   const b2 = document.createElement('fx-badge');
   b2.setAttribute('variant', 'neutral');
   b2.textContent = 'Zero Runtime Deps';
@@ -441,7 +441,7 @@ const renderOverview = (): void => {
   const subtitle = document.createElement('p');
   subtitle.className = 'overview-subtitle';
   subtitle.textContent =
-    'Explore all 108 framework-free <fx-*> Custom Elements, 2,590 self-hosted icons, OKLCH optical theming, and A2UI agent-state primitives — or jump straight into the full 732-entry Storybook.';
+    'Explore all 117 framework-free <fx-*> Custom Elements, 2,590 self-hosted icons, OKLCH optical theming, and A2UI agent-state primitives — or jump straight into the full Storybook.';
 
   const actions = document.createElement('div');
   actions.className = 'overview-actions';
@@ -474,9 +474,9 @@ const renderOverview = (): void => {
   const stats = document.createElement('div');
   stats.className = 'overview-stats';
   for (const [val, lbl] of [
-    ['108', 'Registered Tags'],
+    ['117', 'Components'],
     ['2,590', 'Offline Icons'],
-    ['9', 'Subpath Exports'],
+    ['11', 'Subpath Exports'],
     ['A2UI v0.9.1', 'Agent State Grammar'],
   ]) {
     const pill = document.createElement('div');
@@ -498,7 +498,7 @@ const renderOverview = (): void => {
   sectionHeader.setAttribute('eyebrow', 'Architecture');
   sectionHeader.setAttribute('title', '4 Atomic Tiers');
   sectionHeader.setAttribute('description', 'Every tile below mounts live <fx-*> primitives from this build.');
-  sectionHeader.setAttribute('badge', '108 elements');
+  sectionHeader.setAttribute('badge', '117 elements');
 
   const bento = document.createElement('fx-bento-grid');
   bento.className = 'tier-bento';
@@ -516,8 +516,8 @@ const renderOverview = (): void => {
       buildPreview: () => {
         const sc = document.createElement('fx-stat-card');
         sc.setAttribute('label', 'Atom Primitives');
-        sc.setAttribute('value', '37');
-        sc.setAttribute('delta', '77.6 kB gz');
+        sc.setAttribute('value', '38');
+        sc.setAttribute('delta', '+1 FAB');
         sc.setAttribute('trend', 'up');
         return sc;
       },
@@ -554,9 +554,9 @@ const renderOverview = (): void => {
             {
               name: 'Tags',
               data: [
-                { label: 'Atoms', value: 37 },
-                { label: 'Mol', value: 37 },
-                { label: 'Org', value: 17 },
+                { label: 'Atoms', value: 38 },
+                { label: 'Mol', value: 42 },
+                { label: 'Org', value: 20 },
                 { label: 'Sec', value: 17 },
               ],
             },

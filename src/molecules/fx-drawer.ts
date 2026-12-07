@@ -4,7 +4,7 @@ import { FxElement } from '../atoms/base';
 import { nextUid } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
 import { DRAWER_MOTION, prefersReducedMotion, spatialVars } from '../tokens/motion';
-import { DRAWER_DETENT_MOTION, drawerDetentSpringOptions } from '../tokens/motion-7b';
+import { DRAWER_DETENT_MOTION, drawerDetentSpringOptions } from '../tokens/motion';
 import { SpringValue } from '../tokens/physics';
 import '../atoms/fx-close-button';
 

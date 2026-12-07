@@ -854,4 +854,171 @@ export const MOLECULE_SPECS: ComponentSpec[] = [
       stage.append(vp);
     },
   },
+  {
+    tag: 'fx-list',
+    title: 'List',
+    tier: 'Molecules & Controls',
+    category: 'Mobile & Touch',
+    summary: 'Grouped, inset, or plain mobile list container with keyboard roving focus.',
+    subpath: 'mason/mobile',
+    storybookId: 'molecules-list--settings-list',
+    htmlSnippet: '<fx-list variant="inset" header="Preferences" interactive></fx-list>',
+    mount(stage) {
+      const list = document.createElement('fx-list');
+      list.setAttribute('variant', 'inset');
+      list.setAttribute('header', 'Workspace Settings');
+      list.setAttribute('interactive', '');
+      list.style.width = 'min(420px, 100%)';
+
+      for (const [val, heading, desc, icon] of [
+        ['appearance', 'Appearance', 'Darkroom OKLCH palette', 'sun'],
+        ['notifications', 'Notifications', 'Push and digest alerts', 'bell'],
+        ['security', 'Security', 'Passkeys enabled', 'shield'],
+      ]) {
+        const item = document.createElement('fx-list-item');
+        item.setAttribute('value', val);
+        item.setAttribute('heading', heading);
+        item.setAttribute('description', desc);
+        item.setAttribute('icon', icon);
+        item.setAttribute('chevron', '');
+        item.setAttribute('interactive', '');
+        list.append(item);
+      }
+      stage.append(list);
+    },
+  },
+  {
+    tag: 'fx-list-item',
+    title: 'List Item',
+    tier: 'Molecules & Controls',
+    category: 'Mobile & Touch',
+    summary: '48px+ touch-target row with leading icon, description, trailing slot, and chevron.',
+    subpath: 'mason/mobile',
+    storybookId: 'molecules-list--interactive-roving',
+    htmlSnippet: '<fx-list-item heading="Account" description="Manage profile" icon="user" chevron interactive></fx-list-item>',
+    mount(stage) {
+      const list = document.createElement('fx-list');
+      list.setAttribute('variant', 'bordered');
+      list.setAttribute('interactive', '');
+      list.style.width = 'min(420px, 100%)';
+
+      const item = document.createElement('fx-list-item');
+      item.setAttribute('value', 'profile');
+      item.setAttribute('heading', 'Release v1.2.0');
+      item.setAttribute('description', 'App Shells & Mobile Core Pack');
+      item.setAttribute('icon', 'sparkles');
+      item.setAttribute('chevron', '');
+      item.setAttribute('interactive', '');
+
+      const badge = document.createElement('fx-badge');
+      badge.setAttribute('slot', 'trailing');
+      badge.setAttribute('variant', 'accent');
+      badge.textContent = 'New';
+      item.append(badge);
+
+      list.append(item);
+      stage.append(list);
+    },
+  },
+  {
+    tag: 'fx-swipe-row',
+    title: 'Swipe Row',
+    tier: 'Molecules & Controls',
+    category: 'Mobile & Touch',
+    summary: 'Spring-damped horizontal swipe-to-reveal action row with keyboard fallback.',
+    subpath: 'mason/mobile',
+    storybookId: 'molecules-swiperow--mail-inbox',
+    htmlSnippet: '<fx-swipe-row><fx-list-item heading="Swipe me" description="Drag left or right"></fx-list-item></fx-swipe-row>',
+    mount(stage) {
+      const sr = document.createElement('fx-swipe-row');
+      sr.style.width = 'min(420px, 100%)';
+      sr.setAttribute(
+        'leading',
+        JSON.stringify([{ id: 'pin', label: 'Pin', icon: 'pin', variant: 'accent' }]),
+      );
+      sr.setAttribute(
+        'trailing',
+        JSON.stringify([
+          { id: 'archive', label: 'Archive', icon: 'folder', variant: 'neutral' },
+          { id: 'delete', label: 'Delete', icon: 'trash', variant: 'danger' },
+        ]),
+      );
+      const item = document.createElement('fx-list-item');
+      item.setAttribute('heading', 'Design Review');
+      item.setAttribute('description', 'Swipe left to archive or delete');
+      item.setAttribute('icon', 'mail');
+      sr.append(item);
+      stage.append(sr);
+    },
+  },
+  {
+    tag: 'fx-action-sheet',
+    title: 'Action Sheet',
+    tier: 'Molecules & Controls',
+    category: 'Mobile & Touch',
+    summary: 'Mobile bottom action sheet with drag-to-dismiss, icons, and destructive actions.',
+    subpath: 'mason/mobile',
+    storybookId: 'molecules-actionsheet--default',
+    htmlSnippet: '<fx-action-sheet heading="Actions" cancel-label="Cancel"></fx-action-sheet>',
+    mount(stage) {
+      const sheet = document.createElement('fx-action-sheet');
+      sheet.setAttribute('heading', 'Share Component');
+      sheet.setAttribute('description', 'Choose an export target');
+      sheet.setAttribute(
+        'actions',
+        JSON.stringify([
+          { id: 'copy', label: 'Copy ESM Import', icon: 'copy' },
+          { id: 'share', label: 'Share Link', icon: 'share' },
+          { id: 'delete', label: 'Remove Draft', icon: 'trash', destructive: true },
+        ]),
+      );
+
+      const btn = document.createElement('fx-button');
+      btn.setAttribute('variant', 'primary');
+      btn.textContent = 'Open Action Sheet';
+      btn.addEventListener('click', () => sheet.setAttribute('open', ''));
+
+      stage.append(btn, sheet);
+    },
+  },
+  {
+    tag: 'fx-pull-to-refresh',
+    title: 'Pull To Refresh',
+    tier: 'Molecules & Controls',
+    category: 'Mobile & Touch',
+    summary: 'Rubber-band overscroll refresh container with spring return and accessible trigger.',
+    subpath: 'mason/mobile',
+    storybookId: 'molecules-pulltorefresh--feed-refresh',
+    htmlSnippet: '<fx-pull-to-refresh><fx-list variant="inset"></fx-list></fx-pull-to-refresh>',
+    mount(stage) {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'display:flex;flex-direction:column;gap:10px;width:min(420px, 100%);';
+
+      const ptr = document.createElement('fx-pull-to-refresh');
+      ptr.style.cssText =
+        'height:200px;border:1px solid var(--fx-border);border-radius:var(--fx-radius-md);';
+
+      const btn = document.createElement('fx-button');
+      btn.setAttribute('size', 'sm');
+      btn.setAttribute('variant', 'secondary');
+      btn.textContent = 'Simulate Refresh';
+      btn.addEventListener('click', () => ptr.triggerRefresh());
+
+      ptr.addEventListener('fx-refresh', () => {
+        setTimeout(() => ptr.complete(), 650);
+      });
+
+      const list = document.createElement('fx-list');
+      list.setAttribute('variant', 'plain');
+      for (const title of ['Deploy succeeded', 'PR #42 merged', 'Tokens synced']) {
+        const item = document.createElement('fx-list-item');
+        item.setAttribute('heading', title);
+        item.setAttribute('icon', 'check');
+        list.append(item);
+      }
+      ptr.append(list);
+      wrap.append(btn, ptr);
+      stage.append(wrap);
+    },
+  },
 ];

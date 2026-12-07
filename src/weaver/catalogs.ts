@@ -20,11 +20,12 @@ import { defineCatalog } from '@cylayo/weaver-core';
 
 import { MASON_THEME_SCHEMA } from './theme-schema';
 
-export type MasonPackName = 'core' | 'dashboard' | 'editorial';
+export type MasonPackName = 'core' | 'dashboard' | 'editorial' | 'mobile';
 
 export const MASON_CORE_CATALOG_ID = 'https://mason.dev/a2ui/v0.9/core';
 export const MASON_DASHBOARD_CATALOG_ID = 'https://mason.dev/a2ui/v0.9/dashboard';
 export const MASON_EDITORIAL_CATALOG_ID = 'https://mason.dev/a2ui/v0.9/editorial';
+export const MASON_MOBILE_CATALOG_ID = 'https://mason.dev/a2ui/v0.9/mobile';
 
 /* ------------------------------------------------------------------ *
  * Schema fragments
@@ -889,11 +890,224 @@ export const masonEditorialCatalog = defineCatalog(buildCatalog(
   editorialComponents(),
 ));
 
+/* ------------------------------------------------------------------ *
+ * Mobile pack
+ * ------------------------------------------------------------------ */
+
+const mobileComponents = (): Record<string, JsonObject> => ({
+  ...basePrimitives(),
+  List: listPrimitive(),
+  AppShell: component(
+    'AppShell',
+    'Adaptive mobile/desktop app shell with optional navbar header, sidebar, bottom navigation, and main content.',
+    {
+      pageTitle: DYN_STRING,
+      header: COMPONENT_ID,
+      sidebar: COMPONENT_ID,
+      bottomNav: COMPONENT_ID,
+      child: COMPONENT_ID,
+      showBottomNav: {
+        type: 'string',
+        enum: ['mobile', 'always', 'never'],
+        description: 'When to show the bottom navigation bar.',
+        default: 'mobile',
+      },
+      agentState: AGENT_STATE,
+    },
+    ['id', 'component', 'child'],
+  ),
+  BottomNav: component(
+    'BottomNav',
+    'Thumb-zone bottom navigation bar with up to 5 destinations and badges.',
+    {
+      value: DYN_STRING,
+      variant: {
+        type: 'string',
+        enum: ['bar', 'floating'],
+        description: 'Visual style of the bottom bar.',
+        default: 'bar',
+      },
+      items: bindableArray(
+        objectShape(
+          {
+            id: { type: 'string' },
+            label: { type: 'string' },
+            icon: { type: 'string' },
+            badge: { type: ['string', 'number'] },
+            disabled: { type: 'boolean' },
+          },
+          ['id', 'label', 'icon'],
+        ),
+      ),
+      action: ACTION,
+    },
+    ['id', 'component', 'items'],
+  ),
+  MobileList: component(
+    'MobileList',
+    'Touch-friendly mobile list with leading icons, subtitles, trailing badges, and chevrons.',
+    {
+      variant: {
+        type: 'string',
+        enum: ['plain', 'inset', 'grouped'],
+        description: 'List surface treatment.',
+        default: 'inset',
+      },
+      interactive: { type: 'boolean', description: 'Enables row selection and keyboard roving.', default: true },
+      items: bindableArray(
+        objectShape(
+          {
+            id: { type: 'string' },
+            label: { type: 'string' },
+            subtitle: { type: 'string' },
+            icon: { type: 'string' },
+            badge: { type: 'string' },
+            trailingText: { type: 'string' },
+            chevron: { type: 'boolean' },
+          },
+          ['id', 'label'],
+        ),
+      ),
+      action: ACTION,
+    },
+    ['id', 'component', 'items'],
+  ),
+  ActionSheet: component(
+    'ActionSheet',
+    'Mobile bottom action sheet with optional destructive items and cancel button.',
+    {
+      title: DYN_STRING,
+      description: DYN_STRING,
+      open: DYN_BOOLEAN,
+      cancelLabel: DYN_STRING,
+      items: bindableArray(
+        objectShape(
+          {
+            id: { type: 'string' },
+            label: { type: 'string' },
+            icon: { type: 'string' },
+            destructive: { type: 'boolean' },
+            disabled: { type: 'boolean' },
+          },
+          ['id', 'label'],
+        ),
+      ),
+      action: ACTION,
+    },
+    ['id', 'component', 'items'],
+  ),
+  Fab: component(
+    'Fab',
+    'Floating action button with optional extended label and speed-dial actions.',
+    {
+      icon: DYN_STRING,
+      label: DYN_STRING,
+      variant: {
+        type: 'string',
+        enum: ['accent', 'surface', 'contrast'],
+        description: 'Visual emphasis.',
+        default: 'accent',
+      },
+      size: {
+        type: 'string',
+        enum: ['sm', 'md', 'lg'],
+        description: 'Button size.',
+        default: 'md',
+      },
+      position: {
+        type: 'string',
+        enum: ['bottom-right', 'bottom-left', 'bottom-center'],
+        description: 'Viewport anchor.',
+        default: 'bottom-right',
+      },
+      actions: bindableArray(
+        objectShape(
+          {
+            id: { type: 'string' },
+            label: { type: 'string' },
+            icon: { type: 'string' },
+          },
+          ['id', 'label', 'icon'],
+        ),
+      ),
+      action: ACTION,
+    },
+    ['id', 'component', 'icon'],
+  ),
+  Carousel: component(
+    'Carousel',
+    'Horizontal scroll-snap carousel with optional pagination indicators and controls.',
+    {
+      perView: { type: 'number', description: 'Slides visible per viewport.', default: 1 },
+      gap: { type: 'number', description: 'Gap between slides in px.', default: 16 },
+      loop: { type: 'boolean', description: 'Wraps navigation at ends.', default: false },
+      indicators: {
+        type: 'string',
+        enum: ['dots', 'numbers', 'none'],
+        description: 'Indicator style.',
+        default: 'dots',
+      },
+      controls: { type: 'boolean', description: 'Shows prev/next buttons.', default: true },
+      children: CHILD_LIST,
+    },
+    ['id', 'component', 'children'],
+  ),
+  StatCard: component(
+    'StatCard',
+    'KPI tile with a label, big value and optional delta trend.',
+    {
+      label: DYN_STRING,
+      value: DYN_NUMBER,
+      prefix: DYN_STRING,
+      suffix: DYN_STRING,
+      decimals: { type: 'number', description: 'Decimal places shown.', default: 0 },
+      delta: DYN_STRING,
+      trend: {
+        type: 'string',
+        enum: ['up', 'down', 'neutral'],
+        description: 'Direction of the delta.',
+        default: 'neutral',
+      },
+      sparkline: {
+        type: 'string',
+        description: 'Comma-separated sparkline values, e.g. "4,7,6,9".',
+      },
+      agentState: AGENT_STATE,
+    },
+    ['id', 'component', 'label', 'value'],
+  ),
+  TextField: component(
+    'TextField',
+    'Text input. Bind value to a string data path.',
+    {
+      label: DYN_STRING,
+      placeholder: DYN_STRING,
+      value: DYN_STRING,
+      multiline: { type: 'boolean', description: 'Renders a multi-line textarea when true.', default: false },
+    },
+    ['id', 'component', 'label'],
+  ),
+  CheckBox: component(
+    'CheckBox',
+    'Boolean toggle with a label. Bind value to a boolean data path.',
+    { label: DYN_STRING, value: DYN_BOOLEAN },
+    ['id', 'component', 'label', 'value'],
+  ),
+});
+
+export const masonMobileCatalog = defineCatalog(buildCatalog(
+  MASON_MOBILE_CATALOG_ID,
+  'Mason Mobile',
+  'Mason mobile pack: adaptive app shell, bottom nav, mobile lists, action sheets, FAB, and carousel.',
+  mobileComponents(),
+));
+
 /** Every Mason catalog pack, in a stable order. */
 export const MASON_CATALOGS = [
   masonCoreCatalog,
   masonDashboardCatalog,
   masonEditorialCatalog,
+  masonMobileCatalog,
 ] as const;
 
 /** Catalog ids accepted by {@link createMasonThemeAdapter}. */
@@ -901,4 +1115,5 @@ export const MASON_CATALOG_IDS = [
   MASON_CORE_CATALOG_ID,
   MASON_DASHBOARD_CATALOG_ID,
   MASON_EDITORIAL_CATALOG_ID,
+  MASON_MOBILE_CATALOG_ID,
 ] as const;

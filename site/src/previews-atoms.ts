@@ -861,4 +861,40 @@ export const ATOM_SPECS: ComponentSpec[] = [
       stage.append(tip);
     },
   },
+  {
+    tag: 'fx-fab',
+    title: 'Floating Action Button',
+    tier: 'Atoms',
+    category: 'Actions',
+    summary: 'Thumb-zone floating action button with extended pill mode and speed-dial menu.',
+    subpath: 'mason/mobile',
+    storybookId: 'atoms-fab--default',
+    htmlSnippet: '<fx-fab icon="plus" label="Compose" extended variant="accent"></fx-fab>',
+    mount(stage) {
+      const fab1 = document.createElement('fx-fab');
+      fab1.setAttribute('icon', 'plus');
+      fab1.setAttribute('label', 'Add');
+      fab1.style.position = 'static';
+
+      const fab2 = document.createElement('fx-fab');
+      fab2.setAttribute('icon', 'sparkles');
+      fab2.setAttribute('label', 'New Action');
+      fab2.setAttribute('extended', '');
+      fab2.style.position = 'static';
+
+      const fab3 = document.createElement('fx-fab');
+      fab3.setAttribute('icon', 'layers');
+      fab3.setAttribute('label', 'Speed Dial');
+      fab3.setAttribute(
+        'actions',
+        JSON.stringify([
+          { id: 'note', label: 'New note', icon: 'edit' },
+          { id: 'task', label: 'New task', icon: 'check-square' },
+        ]),
+      );
+      fab3.style.position = 'static';
+
+      stage.append(row(fab1, fab2, fab3));
+    },
+  },
 ];

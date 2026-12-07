@@ -1,7 +1,7 @@
 {
   "name": "mason-design-system",
   "private": true,
-  "version": "1.1.2",
+  "version": "1.2.0",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -36,6 +36,10 @@
       "types": "./dist/entries/dashboard.d.ts",
       "import": "./dist/dashboard/index.js"
     },
+    "./mobile": {
+      "types": "./dist/entries/mobile.d.ts",
+      "import": "./dist/mobile/index.js"
+    },
     "./sections": {
       "types": "./dist/entries/sections.d.ts",
       "import": "./dist/sections/index.js"
@@ -66,6 +70,7 @@
     "./dist/molecules/index.js",
     "./dist/organisms/index.js",
     "./dist/dashboard/index.js",
+    "./dist/mobile/index.js",
     "./dist/sections/index.js"
   ],
   "peerDependencies": {

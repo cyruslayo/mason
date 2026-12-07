@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('external TypeScript consumer passes strict + skipLibCheck: false across all 10 subpaths', () => {
+test('external TypeScript consumer passes strict + skipLibCheck: false across all 11 subpaths', () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mason-consumer-types-'));
   try {
     const nmDir = path.join(tmpDir, 'node_modules');
@@ -66,6 +66,15 @@ import { FxButton } from 'mason-design-system/atoms';
 import { FxCard } from 'mason-design-system/molecules';
 import { FxChart } from 'mason-design-system/organisms';
 import { FxStatCard } from 'mason-design-system/dashboard';
+import {
+  FxAppShell,
+  FxBottomNav,
+  FxFab,
+  FxSwipeRow,
+  FxActionSheet,
+  FxPullToRefresh,
+  FxCarousel,
+} from 'mason-design-system/mobile';
 import { FxKanbanBoard } from 'mason-design-system/sections';
 import { createMasonWebRuntime } from 'mason-design-system/weaver';
 import { getMasonPrompt, MASON_CATALOGS } from 'mason-design-system/weaver/catalogs';
@@ -74,9 +83,17 @@ const btn: FxButton = document.createElement('fx-button');
 const chart: FxChart = document.createElement('fx-chart');
 const shader = document.createElement('fx-shader-surface');
 const kanban: FxKanbanBoard = document.createElement('fx-kanban-board');
+const appShell: FxAppShell = document.createElement('fx-app-shell');
+const bottomNav: FxBottomNav = document.createElement('fx-bottom-nav');
+const fab: FxFab = document.createElement('fx-fab');
+const swipeRow: FxSwipeRow = document.createElement('fx-swipe-row');
+const actionSheet: FxActionSheet = document.createElement('fx-action-sheet');
+const ptr: FxPullToRefresh = document.createElement('fx-pull-to-refresh');
+const carousel: FxCarousel = document.createElement('fx-carousel');
 const prompt = getMasonPrompt('dashboard');
+const mobilePrompt = getMasonPrompt('mobile');
 
-void [createSpring, registerLucideLibrary, FxCard, FxStatCard, createMasonWebRuntime, MASON_CATALOGS, btn, chart, shader, kanban, prompt];
+void [createSpring, registerLucideLibrary, FxCard, FxStatCard, createMasonWebRuntime, MASON_CATALOGS, btn, chart, shader, kanban, appShell, bottomNav, fab, swipeRow, actionSheet, ptr, carousel, prompt, mobilePrompt];
 `,
     );
 

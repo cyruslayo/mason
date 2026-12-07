@@ -46,6 +46,11 @@ import type { ChatMessage } from '../organisms/fx-chat-thread';
 import { FxMessageBubble } from '../organisms/fx-message-bubble';
 import { FxInlineCta } from '../organisms/fx-inline-cta';
 import { FxSplitPane } from '../organisms/fx-split-pane';
+import { FxAppShell } from '../organisms/fx-app-shell';
+import type { AppShellMode, ShowBottomNav } from '../organisms/fx-app-shell';
+import { FxBottomNav } from '../organisms/fx-bottom-nav';
+import type { BottomNavItem } from '../organisms/fx-bottom-nav';
+import { FxCarousel } from '../organisms/fx-carousel';
 
 export {
   FxCommandPalette,
@@ -65,8 +70,11 @@ export {
   FxMessageBubble,
   FxInlineCta,
   FxSplitPane,
+  FxAppShell,
+  FxBottomNav,
+  FxCarousel,
 };
-export type { ChatMessage };
+export type { ChatMessage, AppShellMode, ShowBottomNav, BottomNavItem };
 
 const ORGANISM_TRANSITIVE_DEPS: ReadonlyArray<readonly [string, CustomElementConstructor]> = [
   ['fx-avatar', FxAvatar],
@@ -114,9 +122,12 @@ export const ORGANISM_ELEMENTS: ReadonlyArray<readonly [string, CustomElementCon
   ['fx-message-bubble', FxMessageBubble],
   ['fx-inline-cta', FxInlineCta],
   ['fx-split-pane', FxSplitPane],
+  ['fx-app-shell', FxAppShell],
+  ['fx-bottom-nav', FxBottomNav],
+  ['fx-carousel', FxCarousel],
 ];
 
-/** Registers all 17 Tier 3 Organism tags plus their 25 transitive dependencies. */
+/** Registers all 20 Tier 3 Organism tags plus their 25 transitive dependencies. */
 export const registerOrganisms = (): void => {
   defineElements([...ORGANISM_TRANSITIVE_DEPS, ...ORGANISM_ELEMENTS]);
 };
@@ -142,5 +153,8 @@ declare global {
     'fx-message-bubble': FxMessageBubble;
     'fx-inline-cta': FxInlineCta;
     'fx-split-pane': FxSplitPane;
+    'fx-app-shell': FxAppShell;
+    'fx-bottom-nav': FxBottomNav;
+    'fx-carousel': FxCarousel;
   }
 }

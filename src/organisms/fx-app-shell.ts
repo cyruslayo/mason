@@ -1,6 +1,6 @@
 import { FxElement } from '../atoms/base';
 import { prefersReducedMotion } from '../tokens/motion';
-import { APP_SHELL_MOTION } from '../tokens/motion-7a';
+import { APP_SHELL_MOTION } from '../tokens/motion';
 import { SpringValue } from '../tokens/physics';
 import '../atoms/fx-icon';
 import '../atoms/fx-icon-button';

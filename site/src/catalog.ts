@@ -17,17 +17,17 @@ export const TIER_META: Record<Tier, { label: string; icon: string; summary: str
   Atoms: {
     label: 'Atoms',
     icon: 'lucide:atom',
-    summary: '37 foundational primitives: buttons, inputs, badges, icons, and shader surfaces.',
+    summary: '38 foundational primitives: buttons, FABs, inputs, badges, icons, and shader surfaces.',
   },
   'Molecules & Controls': {
     label: 'Molecules & Controls',
     icon: 'lucide:boxes',
-    summary: '37 composed controls: pickers, dialogs, tabs, cards, and code blocks.',
+    summary: '42 composed controls: touch lists, swipe rows, action sheets, pickers, dialogs, and cards.',
   },
   Organisms: {
     label: 'Organisms',
     icon: 'lucide:layout-dashboard',
-    summary: '17 workspace organisms: charts, data tables, command palettes, and sidebars.',
+    summary: '20 workspace organisms: adaptive app shells, bottom nav, carousels, charts, and tables.',
   },
   Sections: {
     label: 'Sections',

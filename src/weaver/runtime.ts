@@ -32,9 +32,11 @@ import {
   MASON_CORE_CATALOG_ID,
   MASON_DASHBOARD_CATALOG_ID,
   MASON_EDITORIAL_CATALOG_ID,
+  MASON_MOBILE_CATALOG_ID,
   masonCoreCatalog,
   masonDashboardCatalog,
   masonEditorialCatalog,
+  masonMobileCatalog,
   type MasonPackName,
 } from './catalogs';
 import { getMasonPrompt } from './catalogs-entry';
@@ -44,6 +46,7 @@ import {
   createMasonCoreRenderers,
   createMasonDashboardRenderers,
   createMasonEditorialRenderers,
+  createMasonMobileRenderers,
 } from './renderers';
 import { createMasonThemeAdapter } from './theme';
 
@@ -53,6 +56,7 @@ const PACK_TO_CATALOG: Readonly<Record<MasonPackName, CatalogRegistration>> = {
   core: masonCoreCatalog,
   dashboard: masonDashboardCatalog,
   editorial: masonEditorialCatalog,
+  mobile: masonMobileCatalog,
 };
 
 export interface MasonWebRuntimeOptions {
@@ -102,18 +106,20 @@ export interface MasonWebRuntime {
   getPrompt: typeof getMasonPrompt;
 }
 
-const DEFAULT_PACKS: readonly MasonPackName[] = ['core', 'dashboard', 'editorial'];
+const DEFAULT_PACKS: readonly MasonPackName[] = ['core', 'dashboard', 'editorial', 'mobile'];
 
 const PACK_TO_CATALOG_ID: Readonly<Record<MasonPackName, string>> = {
   core: MASON_CORE_CATALOG_ID,
   dashboard: MASON_DASHBOARD_CATALOG_ID,
   editorial: MASON_EDITORIAL_CATALOG_ID,
+  mobile: MASON_MOBILE_CATALOG_ID,
 };
 
 const PACK_TO_RENDERERS: Readonly<Record<MasonPackName, () => RendererRegistration[]>> = {
   core: createMasonCoreRenderers,
   dashboard: createMasonDashboardRenderers,
   editorial: createMasonEditorialRenderers,
+  mobile: createMasonMobileRenderers,
 };
 
 const buildRuntime = (options: MasonWebRuntimeOptions): MasonWebRuntime => {

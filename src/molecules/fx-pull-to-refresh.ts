@@ -5,7 +5,7 @@ import {
   computeRubberBandPull,
   PULL_REFRESH_MOTION,
   pullRefreshSpringOptions,
-} from '../tokens/motion-7b';
+} from '../tokens/motion';
 import { SpringValue } from '../tokens/physics';
 import '../atoms/fx-icon';
 import '../atoms/fx-spinner';
