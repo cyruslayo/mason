@@ -24,6 +24,7 @@ export default defineConfig({
         'dashboard/index': 'src/entries/dashboard.ts',
         'mobile/index': 'src/entries/mobile.ts',
         'sections/index': 'src/entries/sections.ts',
+        'react/index': 'src/entries/react.ts',
         'weaver/index': 'src/weaver/index.ts',
         'weaver/catalogs': 'src/weaver/catalogs-entry.ts',
       },

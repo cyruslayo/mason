@@ -1,9 +1,13 @@
 {
   "name": "mason-design-system",
   "private": true,
-  "version": "1.3.0",
+  "version": "1.4.0",
   "license": "MIT",
   "type": "module",
+  "bin": {
+    "mason": "./bin/mason.mjs"
+  },
+  "customElements": "dist/custom-elements.json",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -52,11 +56,22 @@
       "types": "./dist/weaver/catalogs-entry.d.ts",
       "import": "./dist/weaver/catalogs.js"
     },
+    "./react": {
+      "types": "./dist/entries/react.d.ts",
+      "import": "./dist/react/index.js"
+    },
     "./tokens.css": "./dist/tokens.css",
-    "./icons/manifest": "./dist/icon-manifest.json"
+    "./icons/manifest": "./dist/icon-manifest.json",
+    "./custom-elements.json": "./dist/custom-elements.json",
+    "./tokens.json": "./dist/tokens.json",
+    "./migration-map.json": "./dist/migration-map.json",
+    "./llms.txt": "./dist/llms.txt"
   },
   "files": [
     "dist",
+    "bin",
+    "cli",
+    "skills",
     "DESIGN.md",
     "README.md",
     "CHANGELOG.md",
@@ -92,7 +107,8 @@
     "build:js": "vite build",
     "build:types": "tsc -p tsconfig.build.json",
     "build:assets": "node scripts/copy-dist-assets.mjs",
-    "build": "npm run build:js && npm run build:types && npm run build:assets",
+    "build:manifests": "node scripts/generate-manifests.mjs",
+    "build": "npm run build:js && npm run build:types && npm run build:assets && npm run build:manifests",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "site:dev": "vite --config site/vite.config.ts",

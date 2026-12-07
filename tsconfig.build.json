@@ -14,6 +14,9 @@
     "**/*.test.ts",
     "src/story-utils.ts",
     ".storybook/**",
+    "bin/**",
+    "cli/**",
+    "skills/**",
     "examples/**",
     "site/**",
     "tests/**"

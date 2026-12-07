@@ -48,8 +48,28 @@ document.body.appendChild(btn);
 | `mason-design-system/sections` | 17 marketing & page sections (`fx-hero`, `fx-pricing-table`, ...) | Registers section tags |
 | `mason-design-system/weaver` | Browser A2UI v0.9.1 runtime (`createMasonWebRuntime()`) | Registers Weaver pack tags |
 | `mason-design-system/weaver/catalogs` | **DOM-free** A2UI catalogs, theme schema, golden examples & `getMasonPrompt()` | Pure JS (Node / Edge) |
+| `mason-design-system/react` | Zero-runtime React 17/18/19 JSX `IntrinsicElements` types for all 123 `<fx-*>` tags + `onFxEvent()` | Pure / zero `<fx-*>` bundle |
 | `mason-design-system/tokens.css` | OKLCH tokens, light/dark themes, agent-state shimmers | CSS |
 | `mason-design-system/icons/manifest` | JSON manifest of all 2,590 icons | JSON |
+| `mason-design-system/custom-elements.json` | Custom Elements Manifest (`schemaVersion: "1.0.0"`) for all 123 tags | JSON |
+| `mason-design-system/tokens.json` | Structured token groups, Dark/Light values, OKLCH derivations & 5 WCAG presets | JSON |
+| `mason-design-system/migration-map.json` | Source-validated crosswalk from shadcn, MUI, Chakra, Bootstrap, Ionic & HTML | JSON |
+| `mason-design-system/llms.txt` | Token-efficient Markdown orientation guide for coding agents | Text |
+
+## Agent-First DX (`v1.4.0`)
+
+Drop `mason-design-system` into any existing app using the zero-dependency `mason` CLI:
+
+```bash
+npx mason init          # Detect framework/UI lib, write mason.setup.css & mason-jsx.d.ts, install skills
+npx mason info fx-tree-view
+npx mason map AlertDialog --from shadcn
+npx mason map --tokens --from tailwind
+npx mason audit --strict
+npx mason skills install --target auto
+```
+
+Four portable `SKILL.md` playbooks ship under `skills/`: `mason-migrate`, `mason-build`, `mason-mobile`, and `mason-weaver`.
 
 ## Weaver A2UI v0.9.1 Quickstart
 

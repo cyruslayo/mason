@@ -161,13 +161,21 @@ test('dist/mobile/index.js includes mobile tags and excludes heavy unrelated des
   }
 });
 
-test('dist/ excludes site/, examples/, and tests/ artifacts and ships valid tokens + icon manifest', () => {
+test('dist/ excludes site/, examples/, tests/, cli/, bin/, and skills/ artifacts and ships valid tokens + icon manifest', () => {
   const distFiles = walkFiles(distDir).map((f) => path.relative(distDir, f).replace(/\\/g, '/'));
   for (const file of distFiles) {
     assert.equal(file.startsWith('site/'), false, `Unexpected site/ file in dist: ${file}`);
     assert.equal(file.startsWith('examples/'), false, `Unexpected examples/ file in dist: ${file}`);
     assert.equal(file.startsWith('tests/'), false, `Unexpected tests/ file in dist: ${file}`);
+    assert.equal(file.startsWith('cli/'), false, `Unexpected cli/ file in dist: ${file}`);
+    assert.equal(file.startsWith('bin/'), false, `Unexpected bin/ file in dist: ${file}`);
+    assert.equal(file.startsWith('skills/'), false, `Unexpected skills/ file in dist: ${file}`);
   }
+
+  const reactJs = fs.readFileSync(path.join(distDir, 'react', 'index.js'), 'utf8');
+  assert.ok(reactJs.length < 5120, `dist/react/index.js should be < 5 kB, got ${reactJs.length} bytes`);
+  assert.equal(/customElements\.define/.test(reactJs), false);
+  assert.equal(/['"]fx-[a-z0-9-]+['"]/.test(reactJs), false);
 
   const tokensCss = fs.readFileSync(path.join(distDir, 'tokens.css'), 'utf8');
   assert.ok(tokensCss.length > 500, 'dist/tokens.css should be non-empty');

@@ -68,6 +68,8 @@ test('external TypeScript consumer passes strict + skipLibCheck: false across al
   FxBulkBar as RootBulkBar,
   FxTreeView as RootTreeView,
 } from 'mason-design-system';
+import 'mason-design-system/react';
+import { onFxEvent } from 'mason-design-system/react';
 import { createSpring } from 'mason-design-system/kinetic';
 import { registerLucideLibrary } from 'mason-design-system/icons';
 import { FxButton } from 'mason-design-system/atoms';
@@ -116,7 +118,7 @@ const treeView: FxTreeView = document.createElement('fx-tree-view');
 const prompt = getMasonPrompt('dashboard');
 const mobilePrompt = getMasonPrompt('mobile');
 
-void [createSpring, registerLucideLibrary, FxCard, FxStatCard, createMasonWebRuntime, MASON_CATALOGS, btn, chart, shader, kanban, appShell, bottomNav, fab, swipeRow, actionSheet, ptr, carousel, popover, selectEl, confirmEl, descList, bulkBar, treeView, confirmDialog, rootConfirmDialog, RootPopover, RootSelect, RootConfirmDialog, RootDescriptionList, RootBulkBar, RootTreeView, prompt, mobilePrompt];
+void [createSpring, registerLucideLibrary, FxCard, FxStatCard, createMasonWebRuntime, MASON_CATALOGS, btn, chart, shader, kanban, appShell, bottomNav, fab, swipeRow, actionSheet, ptr, carousel, popover, selectEl, confirmEl, descList, bulkBar, treeView, confirmDialog, rootConfirmDialog, RootPopover, RootSelect, RootConfirmDialog, RootDescriptionList, RootBulkBar, RootTreeView, prompt, mobilePrompt, onFxEvent];
 `,
     );
 
@@ -129,6 +131,85 @@ void [createSpring, registerLucideLibrary, FxCard, FxStatCard, createMasonWebRun
       });
     } catch (err) {
       assert.fail(`tsc failed:\n${err.stdout ?? ''}\n${err.stderr ?? ''}`);
+    }
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('mason-design-system/react compiles cleanly in a React 19 JSX .tsx consumer with skipLibCheck: false', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mason-react-jsx-'));
+  try {
+    const nmDir = path.join(tmpDir, 'node_modules');
+    fs.mkdirSync(nmDir, { recursive: true });
+    fs.symlinkSync(root, path.join(nmDir, 'mason-design-system'), 'junction');
+
+    fs.writeFileSync(
+      path.join(tmpDir, 'package.json'),
+      JSON.stringify({ name: 'mason-react-jsx-check', private: true, type: 'module' }, null, 2),
+    );
+
+    fs.writeFileSync(
+      path.join(tmpDir, 'react-shim.d.ts'),
+      `declare module 'react' {
+  export type ReactNode = unknown;
+}
+declare module 'react/jsx-runtime' {
+  import type { JSX as ReactJSX } from 'react';
+  export function jsx(type: unknown, props: unknown): unknown;
+  export function jsxs(type: unknown, props: unknown): unknown;
+  export const Fragment: unique symbol;
+  export type { ReactJSX as JSX };
+}
+`,
+    );
+
+    fs.writeFileSync(
+      path.join(tmpDir, 'tsconfig.json'),
+      JSON.stringify(
+        {
+          compilerOptions: {
+            target: 'ES2023',
+            module: 'ESNext',
+            moduleResolution: 'bundler',
+            lib: ['ES2023', 'DOM'],
+            jsx: 'react-jsx',
+            strict: true,
+            skipLibCheck: false,
+            noEmit: true,
+          },
+          include: ['react-shim.d.ts', 'App.tsx'],
+        },
+        null,
+        2,
+      ),
+    );
+
+    fs.writeFileSync(
+      path.join(tmpDir, 'App.tsx'),
+      `import 'mason-design-system/react';
+
+export function App() {
+  return (
+    <fx-app-shell mode="auto" show-bottom-nav="mobile">
+      <fx-button variant="primary">Deploy</fx-button>
+      <fx-tree-view label="Files" onfx-select={(e) => console.log(e.detail)}></fx-tree-view>
+      <fx-confirm-dialog heading="Delete?" variant="danger"></fx-confirm-dialog>
+    </fx-app-shell>
+  );
+}
+`,
+    );
+
+    const tscPath = path.join(root, 'node_modules', 'typescript', 'bin', 'tsc');
+    try {
+      execFileSync(process.execPath, [tscPath, '--project', path.join(tmpDir, 'tsconfig.json')], {
+        cwd: tmpDir,
+        encoding: 'utf8',
+        stdio: 'pipe',
+      });
+    } catch (err) {
+      assert.fail(`React JSX tsc failed:\n${err.stdout ?? ''}\n${err.stderr ?? ''}`);
     }
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });

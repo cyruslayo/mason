@@ -18,12 +18,14 @@ function walkFiles(dir, exts) {
   return out;
 }
 
-test('zero HTML sinks (innerHTML, outerHTML, insertAdjacentHTML, eval, new Function) in weaver, templates, site, and studio', () => {
+test('zero HTML sinks (innerHTML, outerHTML, insertAdjacentHTML, eval, new Function) in weaver, templates, site, studio, bin, cli, and manifest generator', () => {
   const dirs = [
     path.join(root, 'src', 'weaver'),
     path.join(root, 'src', 'templates'),
     path.join(root, 'site', 'src'),
     path.join(root, 'examples', 'agent-studio', 'src'),
+    path.join(root, 'bin'),
+    path.join(root, 'cli'),
   ];
   const sinkRe = /\b(?:innerHTML|outerHTML|insertAdjacentHTML|eval\s*\(|new\s+Function)\b/;
 
@@ -39,6 +41,13 @@ test('zero HTML sinks (innerHTML, outerHTML, insertAdjacentHTML, eval, new Funct
       );
     }
   }
+
+  const genManifests = path.join(root, 'scripts', 'generate-manifests.mjs');
+  assert.equal(
+    sinkRe.test(fs.readFileSync(genManifests, 'utf8')),
+    false,
+    'Forbidden HTML/eval sink found in scripts/generate-manifests.mjs',
+  );
 });
 
 test('no CSS imports leaked into dist/**/*.d.ts', () => {

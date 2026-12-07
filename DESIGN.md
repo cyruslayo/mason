@@ -71,6 +71,12 @@ System.
 > - **Updated `mason-design-system/dashboard`:** 28 curated dashboard components (+ 21 transitive Shadow DOM dependencies) including all 6 Phase 8 primitives while excluding unrelated heavy tags (`fx-video-player`, `fx-qr-code`, `fx-rich-text-editor`, `fx-kanban-board`, `fx-gallery`, `fx-hero`, `fx-shader-surface`).
 > - **5 Copy-Ready Full Page Templates (`#/templates` & Storybook `Templates/Page Templates`):** `SaaS App Shell`, `Mobile PWA`, `Workspace Settings`, `Auth & Onboarding`, and `AI Agent Workspace`.
 > - **Motion consolidation:** Phase 8 motion tokens (`POPOVER_MOTION`, `SELECT_MOTION`, `CONFIRM_DIALOG_MOTION`, `BULK_BAR_MOTION`, `TREE_VIEW_MOTION`, `shakeConfirmAction`) live in `src/tokens/motion.ts`.
+>
+> **v1.4.0 (`v1.4.0`) — Agent-First Developer Experience:**
+> - **Build-Time Manifests:** `dist/custom-elements.json` (`1.0.0`, 123 tags), `dist/tokens.json`, `dist/migration-map.json` (6-ecosystem crosswalk), and `dist/llms.txt` generated automatically during `npm run build`.
+> - **Zero-Dependency `mason` CLI:** `mason init`, `mason info`, `mason map`, `mason audit [--strict]`, and `mason skills install`.
+> - **4 Portable Agent Skills (`skills/`):** `mason-migrate`, `mason-build`, `mason-mobile`, and `mason-weaver`.
+> - **Zero-Runtime React JSX Types (`mason-design-system/react`):** `FxIntrinsicElements` for all 123 `<fx-*>` tags + `onFxEvent()`.
 
 ---
 

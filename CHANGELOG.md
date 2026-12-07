@@ -2,6 +2,19 @@
 
 All notable changes to `mason-design-system` are documented in this file.
 
+## [1.4.0] - 2026-12-07
+
+### Added
+- **Build-Time Ground-Truth Manifests (`scripts/generate-manifests.mjs`):**
+  - `dist/custom-elements.json` (`schemaVersion: "1.0.0"`, all 123 `<fx-*>` tags with attributes, members, events, slots, CSS parts, recommended subpaths, House Rule #5 notes, and 5 Full Page Templates).
+  - `dist/tokens.json` (structured token groups, Dark/Light defaults, OKLCH `color-mix()` derivations, and 5 WCAG 2.1 AA accent presets).
+  - `dist/migration-map.json` (source-validated crosswalk across `shadcn`, `mui`, `chakra`, `bootstrap`, `ionic`, and `html`, plus `--fx-*` token crosswalk).
+  - `dist/llms.txt` (compact Markdown orientation guide for coding agents).
+- **Zero-Runtime React JSX Types (`mason-design-system/react`):** `FxIntrinsicElements` for all 123 `<fx-*>` tags across React 17/18/19 (`JSX.IntrinsicElements` and `react` module augmentation) plus `onFxEvent()` helper, with zero React dependency.
+- **Zero-Dependency `mason` CLI (`bin/mason.mjs` + `cli/`):** `mason init`, `mason info`, `mason map`, `mason audit [--strict]`, and `mason skills <list|install>`.
+- **4 Portable Agent Skills (`skills/`):** `mason-migrate`, `mason-build`, `mason-mobile`, and `mason-weaver` (`SKILL.md`).
+- **Permanent Test Suites:** `tests/manifests.test.mjs` and `tests/cli.test.mjs`, plus React JSX, CLI security-hygiene, and new export checks across existing suites.
+
 ## [1.3.0] - 2026-12-07
 
 ### Added
