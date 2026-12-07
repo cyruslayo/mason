@@ -1,11 +1,38 @@
 {
   "name": "mason-design-system",
-  "private": true,
-  "version": "1.4.1",
+  "version": "1.4.2",
+  "description": "Framework-agnostic Web Components (<fx-*>) built for kinetic interfaces, OKLCH materiality, and live A2UI agent streams.",
   "license": "MIT",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cyruslayo/mason.git"
+  },
+  "homepage": "https://cyruslayo.github.io/mason/",
+  "bugs": {
+    "url": "https://github.com/cyruslayo/mason/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "web-components",
+    "design-system",
+    "custom-elements",
+    "oklch",
+    "a2ui",
+    "weaver",
+    "mcp",
+    "mobile",
+    "accessibility",
+    "wcag"
+  ],
   "bin": {
-    "mason": "./bin/mason.mjs"
+    "mason": "./bin/mason.mjs",
+    "mason-design-system": "./bin/mason.mjs"
   },
   "customElements": "dist/custom-elements.json",
   "main": "./dist/index.js",
@@ -69,6 +96,7 @@
   },
   "files": [
     "dist",
+    "!dist/**/*.map",
     "bin",
     "cli",
     "skills",

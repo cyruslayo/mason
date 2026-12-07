@@ -82,6 +82,11 @@ System.
 > - **Stdio MCP Server (`npx mason-design-system mcp`):** Zero-dependency newline-delimited JSON-RPC 2.0 server (`cli/mcp/`) exposing **6 tools** (`search_components`, `get_component`, `get_tokens`, `get_template`, `map_from_library`, `audit_workspace`), **4 resources** (`mason://llms.txt`, `mason://custom-elements`, `mason://tokens`, `mason://migration-map`), and **4 prompts** (`mason-migrate`, `mason-build`, `mason-mobile`, `mason-weaver`).
 > - **Enriched Template Manifests:** `dist/custom-elements.json` embeds `htmlSnippet`, `esmSnippet`, and `subpaths` for all 5 Full Page Templates.
 > - **Non-Destructive `.mcp.json` Wiring:** `mason init` merges `mcpServers.mason` into `.mcp.json` (with `--no-mcp` opt-out), and `mason mcp --print-config` prints client configs.
+>
+> **v1.4.2 (`v1.4.2`) — Pre-Publish Hardening, Dual `bin` Alias & Provenance Workflow:**
+> - **Dual `bin` Alias & npm Metadata:** `package.json` exposes both `mason` and `mason-design-system`, removes `"private": true`, adds repository/homepage/bugs/engines/publishConfig/keywords, and excludes `dist/**/*.map` from published tarballs.
+> - **Cold Tarball Install Test (`tests/tarball.test.mjs`):** Verifies `.tgz` hygiene, isolated `npm install`, dual `.bin` shims, stdio MCP `get_template`/`audit_workspace`, and subpath export resolution.
+> - **Provenance Release Pipeline (`.github/workflows/publish.yml`):** Tag-triggered (`v*`) & `workflow_dispatch` (`dry_run`) workflow with version-tag gate, full CI verification, and `npm publish --provenance --access public`.
 
 ---
 

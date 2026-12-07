@@ -2,6 +2,19 @@
 
 All notable changes to `mason-design-system` are documented in this file.
 
+## [1.4.2] - 2026-12-07
+
+### Added
+- **Dual `bin` Alias:** `package.json` now exposes both `mason` and `mason-design-system` binaries pointing to `./bin/mason.mjs` so cold `npx -y mason-design-system ...` works directly.
+- **Cold Tarball Install Test (`tests/tarball.test.mjs`):** Packs a real `.tgz` archive, installs it in an isolated `os.tmpdir()` consumer project, verifies both `node_modules/.bin/mason` and `node_modules/.bin/mason-design-system`, exercises `init`, `info`, `map`, `audit`, stdio MCP `get_template` + `audit_workspace`, and verifies ESM export resolution.
+- **Automated Provenance Publish Workflow (`.github/workflows/publish.yml`):** Tag-triggered (`v*`) and manual `workflow_dispatch` (`dry_run`) release pipeline with strict tag-to-`package.json` version gating, full typecheck/build/test gates, and `npm publish --provenance --access public` (supporting npm OIDC Trusted Publishing or `NPM_TOKEN`).
+- **Line-Ending Enforcement (`.gitattributes`):** Enforces LF line endings (`text eol=lf`) on `bin/*.mjs` and `scripts/*.mjs`.
+
+### Changed
+- **npm Publish Readiness (`package.json`):** Removed `"private": true`, added `repository`, `homepage`, `bugs`, `engines` (`>=20.0.0`), `publishConfig` (`access: "public"`), `description`, and `keywords`.
+- **Leaner Published Tarball:** Excluded `dist/**/*.map` source maps from `"files"` (`!dist/**/*.map`), cutting packed tarball size by more than half while preserving all `.js`, `.d.ts`, `.css`, `.json`, and `.txt` manifests.
+- Added `*.tgz` to `.gitignore`.
+
 ## [1.4.1] - 2026-12-07
 
 ### Added

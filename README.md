@@ -56,18 +56,18 @@ document.body.appendChild(btn);
 | `mason-design-system/migration-map.json` | Source-validated crosswalk from shadcn, MUI, Chakra, Bootstrap, Ionic & HTML | JSON |
 | `mason-design-system/llms.txt` | Token-efficient Markdown orientation guide for coding agents | Text |
 
-## Agent-First DX (`v1.4.1`)
+## Agent-First DX (`v1.4.2`)
 
-Drop `mason-design-system` into any existing app using the zero-dependency `mason` CLI and built-in stdio MCP server:
+Drop `mason-design-system` into any existing app using the zero-dependency `mason` CLI (available as both `mason` and `mason-design-system`) and built-in stdio MCP server:
 
 ```bash
-npx mason init          # Detect framework/UI lib, write mason.setup.css, mason-jsx.d.ts, .mcp.json & skills
+npx -y mason-design-system init   # Detect framework/UI lib, write mason.setup.css, mason-jsx.d.ts, .mcp.json & skills
 npx mason info fx-tree-view
 npx mason map AlertDialog --from shadcn
 npx mason map --tokens --from tailwind
 npx mason audit --strict
 npx mason skills install --target auto
-npx mason mcp --print-config   # Print .mcp.json / Codex client config snippet
+npx mason mcp --print-config      # Print .mcp.json / Codex client config snippet
 ```
 
 ### Built-In Stdio MCP Server (`npx mason-design-system mcp`)
@@ -119,13 +119,21 @@ const runtime = createWeaverRuntime({
 
 ```bash
 npm run build         # Build dist/ ESM bundles, .d.ts declarations, and assets
-npm test              # Run permanent node:test suite (5 suites)
+npm test              # Run permanent node:test suite (9 suites)
 npm run typecheck     # Typecheck src/ and .storybook/
 npm run site:dev      # Run Mason Component Explorer locally
 npm run studio:server # Run Agent Studio HTTP/SSE backend (port 6120; requires built dist/)
 npm run studio:dev    # Run Agent Studio Vite frontend (port 6121)
 npm run storybook     # Run Storybook locally (port 6006)
 ```
+
+## Publishing & Provenance Releases
+
+Releases are automated via `.github/workflows/publish.yml`:
+
+- **Tag-triggered (`v*`):** Verifies the Git tag matches `package.json` `version`, runs all typechecks, `npm run build`, and `npm test` (including `tests/tarball.test.mjs`), then publishes with `npm publish --provenance --access public`.
+- **Dry-run dispatch:** Trigger `Publish to npm` manually with `dry_run: true` to run `npm publish --dry-run --access public` without publishing.
+- **Authentication:** Supports npm OIDC Trusted Publishing (`id-token: write`) configured on npmjs.com or an `NPM_TOKEN` repository secret.
 
 ## License
 
