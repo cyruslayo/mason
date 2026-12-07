@@ -157,3 +157,84 @@ export const LightDark: Story = {
       return wrap;
     }),
 };
+
+export const MultiDetent: Story = {
+  render: () => {
+    const wrapper = stage({ align: 'start' });
+    wrapper.style.boxSizing = 'border-box';
+    const { wrap, drawer } = createPanel({
+      title: 'Explore places',
+      side: 'bottom',
+      size: 'md',
+      dismissible: true,
+    });
+    drawer.setAttribute('detents', '0.35,0.65,0.92');
+    drawer.setAttribute('active-detent', '0');
+
+    const controls = document.createElement('div');
+    controls.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;';
+    ['Peek (35%)', 'Half (65%)', 'Full (92%)'].forEach((label, idx) => {
+      const btn = makeButton(label);
+      btn.addEventListener('click', () => {
+        if (!drawer.isOpen) drawer.show();
+        drawer.snapToDetent(idx);
+      });
+      controls.append(btn);
+    });
+    drawer.prepend(controls);
+
+    const log = document.createElement('p');
+    log.textContent = 'fx-detent-change: —';
+    log.style.cssText =
+      'margin:0;font-family:var(--fx-font-mono);font-size:0.6875rem;color:var(--fx-ink-muted);';
+    wrap.addEventListener('fx-detent-change', (event) => {
+      const detail = (event as CustomEvent<{ index: number; detent: number }>).detail;
+      log.textContent = `fx-detent-change: { index: ${detail.index}, detent: ${detail.detent} }`;
+    });
+
+    wrapper.append(
+      caption('multi-detent bottom sheet · detents="0.35,0.65,0.92"'),
+      wrap,
+      log,
+      attachLog(wrap),
+    );
+    return wrapper;
+  },
+};
+
+export const NonModalPeek: Story = {
+  render: () => {
+    const wrapper = stage({ align: 'start' });
+    wrapper.style.boxSizing = 'border-box';
+    let count = 0;
+
+    const bgCard = document.createElement('div');
+    bgCard.style.cssText =
+      'display:flex;align-items:center;gap:12px;padding:16px;border-radius:var(--fx-radius-md);border:1px solid var(--fx-border);background:var(--fx-surface-elevated);';
+    const bgBtn = makeButton('Background Action (Clicks: 0)');
+    bgBtn.dataset.testid = 'bg-action';
+    bgBtn.addEventListener('click', () => {
+      count += 1;
+      bgBtn.textContent = `Background Action (Clicks: ${count})`;
+    });
+    bgCard.append(bgBtn);
+
+    const { wrap, drawer } = createPanel({
+      title: 'Live map sheet',
+      side: 'bottom',
+      size: 'md',
+      dismissible: true,
+    });
+    drawer.setAttribute('modal', 'false');
+    drawer.setAttribute('detents', '0.32,0.72');
+    drawer.setAttribute('active-detent', '0');
+
+    wrapper.append(
+      caption('non-modal peek · modal="false" keeps underlying canvas interactive'),
+      bgCard,
+      wrap,
+      attachLog(wrap),
+    );
+    return wrapper;
+  },
+};
