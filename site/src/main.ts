@@ -179,7 +179,7 @@ searchBtn.type = 'button';
 searchBtn.className = 'search-trigger';
 searchBtn.setAttribute('aria-label', 'Open command palette');
 const searchIcon = document.createElement('fx-icon');
-searchIcon.setAttribute('name', 'search');
+searchIcon.setAttribute('name', 'lucide:search');
 searchIcon.setAttribute('size', 'sm');
 const searchText = document.createElement('span');
 searchText.textContent = 'Search';
@@ -285,7 +285,17 @@ sbNavLink.className = 'storybook-nav-link';
 sbNavLink.href = './storybook/';
 sbNavLink.textContent = 'Storybook ↗';
 
-navActions.append(searchBtn, swatchBar, themeBtn, studioNavLink, sbNavLink);
+const mobileMenuBtn = document.createElement('fx-icon-button');
+mobileMenuBtn.className = 'mobile-menu-btn';
+mobileMenuBtn.setAttribute('variant', 'secondary');
+mobileMenuBtn.setAttribute('size', 'md');
+mobileMenuBtn.setAttribute('label', 'Open navigation');
+const mobileMenuIcon = document.createElement('fx-icon');
+mobileMenuIcon.setAttribute('name', 'lucide:menu');
+mobileMenuIcon.setAttribute('size', 'sm');
+mobileMenuBtn.append(mobileMenuIcon);
+
+navActions.append(searchBtn, swatchBar, themeBtn, studioNavLink, sbNavLink, mobileMenuBtn);
 navbar.append(brandLink, navActions);
 
 // Shell + Sidebar + Main
@@ -319,10 +329,12 @@ sidebar.addEventListener('fx-navigate', (ev: Event) => {
   const href = detail?.item?.href;
   if (href) {
     navigateTo(href);
+    closeMobileDrawer();
   } else if (detail?.item?.id) {
     const id = detail.item.id;
     if (id === 'overview' || id === 'icons' || BY_TAG.has(id)) {
       navigateTo(id);
+      closeMobileDrawer();
     }
   }
 });
@@ -349,7 +361,40 @@ main.tabIndex = -1;
 main.className = 'explorer-main';
 
 shell.append(sidebar, main);
-appRoot.append(navbar, shell, palette, toastStack);
+const mobileNavDrawer = document.createElement('fx-drawer');
+mobileNavDrawer.className = 'mobile-nav-drawer';
+mobileNavDrawer.setAttribute('side', 'left');
+mobileNavDrawer.setAttribute('size', 'sm');
+mobileNavDrawer.setAttribute('title', 'Mason Explorer');
+
+const closeMobileDrawer = (): void => {
+  mobileNavDrawer.removeAttribute('open');
+};
+
+mobileMenuBtn.addEventListener('click', () => {
+  mobileNavDrawer.setAttribute('open', '');
+});
+
+mobileStudioLink.addEventListener('click', closeMobileDrawer);
+mobileSbLink.addEventListener('click', closeMobileDrawer);
+
+const explorerMobileMq = window.matchMedia('(max-width: 860px)');
+const syncSidebarPlacement = (): void => {
+  if (explorerMobileMq.matches) {
+    if (sidebar.parentElement !== mobileNavDrawer) {
+      mobileNavDrawer.append(sidebar);
+    }
+  } else {
+    closeMobileDrawer();
+    if (sidebar.parentElement !== shell) {
+      shell.prepend(sidebar);
+    }
+  }
+};
+syncSidebarPlacement();
+explorerMobileMq.addEventListener('change', syncSidebarPlacement);
+
+appRoot.append(navbar, shell, mobileNavDrawer, palette, toastStack);
 
 let activeCleanup: (() => void) | null = null;
 

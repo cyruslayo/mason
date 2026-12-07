@@ -127,6 +127,7 @@ if (!appRoot) {
 }
 
 // Application state
+const compactMedia = window.matchMedia('(max-width: 860px)');
 let activePack: MasonPackName = 'dashboard';
 let activeThemeMode: 'dark' | 'light' = 'dark';
 let activeAccent: string = ACCENT_SWATCHES[0].hex;
@@ -136,15 +137,16 @@ document.documentElement.style.setProperty('--fx-on-accent', activeOnAccent);
 let activeSurfaceId: string | null = null;
 let activeMount: MasonMount | null = null;
 let activeAbortController: AbortController | null = null;
-let diagnosticsExpanded = true;
+let diagnosticsExpanded = !compactMedia.matches;
 let activeDiagTab: 'prompt' | 'trace' | 'log' = 'prompt';
+let mobileView: 'console' | 'stage' = 'console';
 let pendingChatPrompt = '';
 let pendingChatMode: 'create' | 'edit' = 'create';
 let chatMessages: ChatMessage[] = [];
 const knownSurfaces = new Set<string>();
 
 // Build shell DOM without HTML sinks
-const shell = el('div', { class: 'studio-shell' });
+const shell = el('div', { class: 'studio-shell', 'data-mobile-view': mobileView });
 
 // 1. Top <fx-navbar>
 const navbar = el('fx-navbar', { sticky: '' });
@@ -200,16 +202,60 @@ const explorerLink = el('a', { class: 'studio-nav-link', href: '../' }, '← Exp
 const storybookLink = el('a', { class: 'studio-nav-link', href: '../storybook/' }, 'Storybook ↗');
 navLinks.append(explorerLink, storybookLink);
 
-navControls.append(packGroup, swatchGroup, themeToggleBtn, paletteBtn, navLinks);
+const mobileStudioMenuBtn = el('fx-icon-button', {
+  class: 'mobile-studio-menu-btn',
+  variant: 'secondary',
+  size: 'md',
+  label: 'Studio settings & navigation',
+});
+const mobileMenuIcon = el('fx-icon', { name: 'lucide:sliders-horizontal', size: 'sm' });
+mobileStudioMenuBtn.append(mobileMenuIcon);
+
+navControls.append(packGroup, swatchGroup, themeToggleBtn, paletteBtn, navLinks, mobileStudioMenuBtn);
 navbar.append(brandWrap, navControls);
 
-const mobileUtilityBar = el('div', { class: 'mobile-utility-bar' });
+const mobileStudioBar = el('div', { class: 'mobile-studio-bar' });
+const mobileViewTabs = el('div', { class: 'mobile-view-tabs', role: 'tablist', 'aria-label': 'Studio workspace view' });
+const mobileConsoleTab = el('button', {
+  type: 'button',
+  class: 'mobile-view-tab',
+  role: 'tab',
+  'aria-selected': 'true',
+  'data-view': 'console',
+}, 'Console');
+const mobileStageTab = el('button', {
+  type: 'button',
+  class: 'mobile-view-tab',
+  role: 'tab',
+  'aria-selected': 'false',
+  'data-view': 'stage',
+}, 'Live Stage');
+mobileViewTabs.append(mobileConsoleTab, mobileStageTab);
+const mobilePackSlot = el('div', { class: 'mobile-pack-slot' });
+mobileStudioBar.append(mobileViewTabs, mobilePackSlot);
+
+const mobileStudioDrawer = el('fx-drawer', {
+  class: 'mobile-studio-drawer',
+  side: 'right',
+  size: 'sm',
+  title: 'Studio Controls',
+});
+const drawerBody = el('div', { class: 'mobile-drawer-body' });
+const drawerThemeBtn = el('fx-button', { size: 'sm', variant: 'secondary', 'aria-pressed': 'true' }, 'Light Mode');
 const mobileSwatchGroup = createSwatchGroup();
-const mobileNavLinks = el('div', { class: 'studio-nav-links' });
+const mobileNavLinks = el('div', { class: 'mobile-drawer-links' });
 const mobileExplorerLink = el('a', { class: 'studio-nav-link', href: '../' }, '← Explorer');
 const mobileStorybookLink = el('a', { class: 'studio-nav-link', href: '../storybook/' }, 'Storybook ↗');
 mobileNavLinks.append(mobileExplorerLink, mobileStorybookLink);
-mobileUtilityBar.append(mobileSwatchGroup, mobileNavLinks);
+drawerBody.append(
+  el('div', { class: 'drawer-section-label' }, 'Accent Color'),
+  mobileSwatchGroup,
+  el('div', { class: 'drawer-section-label' }, 'Appearance'),
+  drawerThemeBtn,
+  el('div', { class: 'drawer-section-label' }, 'Navigate'),
+  mobileNavLinks,
+);
+mobileStudioDrawer.append(drawerBody);
 
 // 2. Main <fx-split-pane>
 const splitPane = el('fx-split-pane', {
@@ -242,10 +288,11 @@ const diagTabs = el('fx-tabs', {
     { value: 'log', label: 'Stream Log' },
   ]),
 });
-const diagToggleBtn = el('fx-button', { size: 'sm', variant: 'ghost' }, 'Collapse');
+const diagToggleBtn = el('fx-button', { size: 'sm', variant: 'ghost' }, diagnosticsExpanded ? 'Collapse' : 'Expand');
 diagHeader.append(diagTabs, diagToggleBtn);
 
 const diagBody = el('div', { class: 'diagnostics-body' });
+diagBody.hidden = !diagnosticsExpanded;
 
 // Tab 1: Live Prompt
 const tabPromptPane = el('div', { class: 'diag-tab-pane' });
@@ -322,7 +369,7 @@ const commandPalette = el('fx-command-palette', {
 });
 const toastStack = el('fx-toast-stack', { position: 'bottom-right' });
 
-shell.append(navbar, mobileUtilityBar, splitPane, commandPalette, toastStack);
+shell.append(navbar, mobileStudioBar, splitPane, mobileStudioDrawer, commandPalette, toastStack);
 appRoot.append(shell);
 
 // Helpers for UI updates
@@ -423,7 +470,21 @@ const masonRuntime = createMasonWebRuntime({
 
 const session = createA2UITransportSession({ runtime: masonRuntime.runtime });
 
+function setMobileView(view: 'console' | 'stage') {
+  mobileView = view;
+  shell.setAttribute('data-mobile-view', view);
+  mobileConsoleTab.setAttribute('aria-selected', view === 'console' ? 'true' : 'false');
+  mobileStageTab.setAttribute('aria-selected', view === 'stage' ? 'true' : 'false');
+  if (compactMedia.matches) {
+    splitPane.setAttribute('position', view === 'console' ? '100' : '0');
+  }
+}
+
 function mountSurface(surfaceId: string) {
+  if (compactMedia.matches) {
+    setMobileView('stage');
+  }
+  mobileStageTab.setAttribute('data-has-surface', 'true');
   if (activeMount && activeSurfaceId === surfaceId) {
     activeMount.refresh();
     return;
@@ -575,8 +636,12 @@ function toggleThemeMode() {
   void fxTransition(() => {
     activeThemeMode = activeThemeMode === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', activeThemeMode);
-    themeToggleBtn.textContent = activeThemeMode === 'dark' ? 'Light Mode' : 'Dark Mode';
-    themeToggleBtn.setAttribute('aria-pressed', activeThemeMode === 'dark' ? 'true' : 'false');
+    const label = activeThemeMode === 'dark' ? 'Light Mode' : 'Dark Mode';
+    const pressed = activeThemeMode === 'dark' ? 'true' : 'false';
+    themeToggleBtn.textContent = label;
+    themeToggleBtn.setAttribute('aria-pressed', pressed);
+    drawerThemeBtn.textContent = label;
+    drawerThemeBtn.setAttribute('aria-pressed', pressed);
     applyThemeToSurfaceHost();
   });
 }
@@ -727,6 +792,12 @@ for (const btn of swatchButtons) {
 }
 
 themeToggleBtn.addEventListener('click', toggleThemeMode);
+drawerThemeBtn.addEventListener('click', toggleThemeMode);
+mobileStudioMenuBtn.addEventListener('click', () => mobileStudioDrawer.setAttribute('open', ''));
+mobileConsoleTab.addEventListener('click', () => setMobileView('console'));
+mobileStageTab.addEventListener('click', () => setMobileView('stage'));
+mobileExplorerLink.addEventListener('click', () => mobileStudioDrawer.removeAttribute('open'));
+mobileStorybookLink.addEventListener('click', () => mobileStudioDrawer.removeAttribute('open'));
 paletteBtn.addEventListener('click', () => commandPalette.show());
 
 chatThread.addEventListener('fx-send', (evt) => {
@@ -831,10 +902,26 @@ commandPalette.addEventListener('fx-select', (evt) => {
   }
 });
 
-// Responsive split-pane orientation
-const compactMedia = window.matchMedia('(max-width: 860px)');
+// Responsive split-pane orientation & pack placement
 const syncSplitOrientation = () => {
-  splitPane.setAttribute('orientation', compactMedia.matches ? 'vertical' : 'horizontal');
+  const isMobile = compactMedia.matches;
+  splitPane.setAttribute('orientation', isMobile ? 'vertical' : 'horizontal');
+  if (isMobile) {
+    splitPane.setAttribute('min', '0');
+    splitPane.setAttribute('max', '100');
+    splitPane.setAttribute('position', mobileView === 'console' ? '100' : '0');
+    if (packGroup.parentElement !== mobilePackSlot) {
+      mobilePackSlot.append(packGroup);
+    }
+  } else {
+    splitPane.setAttribute('min', '25');
+    splitPane.setAttribute('max', '55');
+    splitPane.setAttribute('position', '36');
+    mobileStudioDrawer.removeAttribute('open');
+    if (packGroup.parentElement !== navControls) {
+      navControls.prepend(packGroup);
+    }
+  }
 };
 syncSplitOrientation();
 compactMedia.addEventListener('change', syncSplitOrientation);

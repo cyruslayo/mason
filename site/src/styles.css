@@ -171,6 +171,10 @@ body {
   display: none;
 }
 
+.mobile-menu-btn {
+  display: none;
+}
+
 .explorer-main {
   flex: 1;
   min-width: 0;
@@ -471,20 +475,45 @@ body {
 }
 
 @media (max-width: 860px) {
+  .mobile-menu-btn {
+    display: inline-flex;
+    --_size: 44px;
+  }
+
   .explorer-shell {
     flex-direction: column;
     overflow-x: clip;
   }
 
+  .mobile-nav-drawer .explorer-sidebar,
   .explorer-sidebar {
-    position: relative;
+    position: static;
     top: 0;
     height: auto;
     width: 100%;
+    border: 0;
   }
 
   .explorer-sidebar::part(collapse-button) {
     display: none;
+  }
+
+  .explorer-main {
+    padding: 16px;
+  }
+
+  .overview-hero-inner {
+    padding: 20px 16px;
+    gap: 14px;
+  }
+
+  .overview-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .overview-actions {
+    gap: 8px;
   }
 
   .accent-swatch {
