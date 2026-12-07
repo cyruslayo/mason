@@ -3,6 +3,7 @@ import path from 'node:path';
 import { detectProject } from '../detect.mjs';
 import { loadTokensManifest } from '../manifests.mjs';
 import { installSkills } from './skills.mjs';
+import { buildMcpConfigSnippet } from './mcp.mjs';
 
 export function runInitCommand(_args, flags) {
   const dir = path.resolve(typeof flags.dir === 'string' ? flags.dir : process.cwd());
@@ -11,6 +12,7 @@ export function runInitCommand(_args, flags) {
   const theme = flags.theme === 'light' ? 'light' : 'dark';
   const accentKey = typeof flags.accent === 'string' ? flags.accent.toLowerCase() : 'indigo';
   const withSkills = flags.skills !== false;
+  const withMcp = flags.mcp !== false;
 
   const tokens = loadTokensManifest();
   const preset = tokens.accentPresets[accentKey] ?? tokens.accentPresets.indigo;
@@ -93,6 +95,42 @@ export function runInitCommand(_args, flags) {
         written: item.written,
       });
     }
+  }
+
+  // 4. Non-destructive .mcp.json registration
+  if (withMcp) {
+    const mcpPath = path.join(dir, '.mcp.json');
+    const hadExisting = fs.existsSync(mcpPath);
+    let existing = {};
+    if (hadExisting) {
+      const raw = fs.readFileSync(mcpPath, 'utf8').trim();
+      if (raw) {
+        existing = JSON.parse(raw);
+      }
+    }
+    const existingServers =
+      existing.mcpServers && typeof existing.mcpServers === 'object' && !Array.isArray(existing.mcpServers)
+        ? existing.mcpServers
+        : {};
+    const masonSnippet = buildMcpConfigSnippet().mcpServers.mason;
+    const nextConfig = {
+      ...existing,
+      mcpServers: {
+        ...existingServers,
+        mason: masonSnippet,
+      },
+    };
+    if (!dryRun) {
+      fs.writeFileSync(mcpPath, JSON.stringify(nextConfig, null, 2) + '\n', 'utf8');
+    }
+    actions.push({
+      type: hadExisting ? 'merge' : 'write',
+      path: '.mcp.json',
+      description: hadExisting
+        ? 'Merged mcpServers.mason into existing .mcp.json (preserved existing servers)'
+        : 'Registered Mason stdio MCP server (mcpServers.mason)',
+      written: !dryRun,
+    });
   }
 
   const recommendedSubpath =

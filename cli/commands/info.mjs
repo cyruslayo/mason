@@ -1,4 +1,99 @@
-import { getAllDeclarations, loadCustomElements } from '../manifests.mjs';
+import { findClosestTags, getAllDeclarations, loadCustomElements } from '../manifests.mjs';
+
+export function getComponentInfo(tagRaw) {
+  const cem = loadCustomElements();
+  const decls = getAllDeclarations(cem);
+  const normalized = String(tagRaw ?? '')
+    .trim()
+    .replace(/^<|>$/g, '')
+    .toLowerCase();
+
+  if (!normalized) {
+    return { found: false, normalized: '', suggestions: [] };
+  }
+
+  const exact = decls.find(
+    (d) => d.tagName === normalized || d.tagName === `fx-${normalized}`,
+  );
+
+  if (!exact) {
+    const probe = normalized.startsWith('fx-') ? normalized : `fx-${normalized}`;
+    const suggestions = findClosestTags(
+      probe,
+      decls.map((d) => d.tagName),
+      3,
+    );
+    return { found: false, normalized, suggestions };
+  }
+
+  const attrsSample = exact.attributes
+    .slice(0, 2)
+    .map((a) => `${a.name}="..."`)
+    .join(' ');
+  const htmlSnippet = `<${exact.tagName}${attrsSample ? ' ' + attrsSample : ''}></${exact.tagName}>`;
+  const esmSnippet = [
+    "import 'mason-design-system/tokens.css';",
+    `import { ${exact.name} } from '${exact.recommendedSubpath}';`,
+  ].join('\n');
+
+  return {
+    found: true,
+    element: exact,
+    htmlSnippet,
+    esmSnippet,
+  };
+}
+
+export function searchComponents({
+  query,
+  tier,
+  subpath,
+  hasAgentState,
+  limit,
+} = {}) {
+  const cem = loadCustomElements();
+  const decls = getAllDeclarations(cem);
+  const q = typeof query === 'string' ? query.trim().replace(/^<|>$/g, '').toLowerCase() : '';
+  const tierNorm = typeof tier === 'string' ? tier.trim().toLowerCase() : '';
+  const subpathNorm = typeof subpath === 'string' ? subpath.trim() : '';
+
+  const filtered = decls.filter((d) => {
+    if (tierNorm && d.tier !== tierNorm) return false;
+    if (subpathNorm) {
+      const fullSubpath = subpathNorm.startsWith('mason-design-system')
+        ? subpathNorm
+        : `mason-design-system/${subpathNorm.replace(/^\//, '')}`;
+      if (!d.subpaths.includes(fullSubpath)) return false;
+    }
+    if (typeof hasAgentState === 'boolean' && d.hasAgentState !== hasAgentState) {
+      return false;
+    }
+    if (q) {
+      const matchesQuery =
+        d.tagName.includes(q) ||
+        d.name.toLowerCase().includes(q) ||
+        d.summary.toLowerCase().includes(q) ||
+        d.tier.toLowerCase().includes(q);
+      if (!matchesQuery) return false;
+    }
+    return true;
+  });
+
+  const sliced =
+    typeof limit === 'number' && Number.isFinite(limit) && limit > 0
+      ? filtered.slice(0, Math.floor(limit))
+      : filtered;
+
+  return sliced.map((d) => ({
+    tagName: d.tagName,
+    name: d.name,
+    tier: d.tier,
+    summary: d.summary,
+    recommendedSubpath: d.recommendedSubpath,
+    storybookId: d.storybookId,
+    hasAgentState: d.hasAgentState,
+  }));
+}
 
 export function runInfoCommand(args, flags) {
   const queryRaw = (args[0] ?? '').trim();
@@ -9,24 +104,9 @@ export function runInfoCommand(args, flags) {
     return 1;
   }
 
-  const cem = loadCustomElements();
-  const decls = getAllDeclarations(cem);
-  const templates = cem.mason?.templates ?? [];
-
-  const normalized = queryRaw.replace(/^<|>$/g, '').toLowerCase();
-  const exact = decls.find((d) => d.tagName === normalized);
-
-  if (exact) {
-    const attrsSample = exact.attributes
-      .slice(0, 2)
-      .map((a) => `${a.name}="..."`)
-      .join(' ');
-    const htmlSnippet = `<${exact.tagName}${attrsSample ? ' ' + attrsSample : ''}></${exact.tagName}>`;
-    const esmSnippet = [
-      "import 'mason-design-system/tokens.css';",
-      `import { ${exact.name} } from '${exact.recommendedSubpath}';`,
-    ].join('\n');
-
+  const info = getComponentInfo(queryRaw);
+  if (info.found) {
+    const { element: exact, htmlSnippet, esmSnippet } = info;
     const payload = {
       matchType: 'exact',
       element: exact,
@@ -71,23 +151,11 @@ export function runInfoCommand(args, flags) {
     return 0;
   }
 
-  // Fuzzy keyword search across 123 tags + 5 templates
-  const elementMatches = decls
-    .filter(
-      (d) =>
-        d.tagName.includes(normalized) ||
-        d.name.toLowerCase().includes(normalized) ||
-        d.summary.toLowerCase().includes(normalized) ||
-        d.tier.toLowerCase().includes(normalized),
-    )
-    .map((d) => ({
-      tagName: d.tagName,
-      name: d.name,
-      tier: d.tier,
-      recommendedSubpath: d.recommendedSubpath,
-      summary: d.summary,
-    }));
+  const cem = loadCustomElements();
+  const templates = cem.mason?.templates ?? [];
+  const normalized = queryRaw.replace(/^<|>$/g, '').toLowerCase();
 
+  const elementMatches = searchComponents({ query: normalized });
   const templateMatches = templates
     .filter(
       (t) =>

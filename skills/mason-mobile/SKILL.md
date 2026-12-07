@@ -37,4 +37,4 @@ Use `<fx-app-shell mode="mobile" show-bottom-nav="always" safe-area>` (or `mode=
 - Verify `44x44px` minimum hit targets on all interactive controls.
 - Ensure `safe-area` is enabled on `<fx-navbar>` and `<fx-app-shell>` for `env(safe-area-inset-*)`.
 - Test at `390x844` in both `data-theme="dark"` and `data-theme="light"` with zero horizontal overflow.
-- Run `npx mason audit --strict`.
+- When `mason` MCP is connected, inspect mobile components with `search_components({ subpath: "mobile" })`, `get_component(...)`, and `get_template({ slug: "mobile-pwa" })`, then run `audit_workspace({ strict: true })` (fallback: `npx mason audit --strict`).

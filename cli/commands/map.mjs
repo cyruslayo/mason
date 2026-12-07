@@ -1,27 +1,73 @@
 import { loadMigrationMap } from '../manifests.mjs';
 
+export function mapFromLibrary({ query, from, tokens = false } = {}) {
+  const q = typeof query === 'string' ? query.trim().toLowerCase() : '';
+  const fromNorm = typeof from === 'string' && from.trim() ? from.trim().toLowerCase() : null;
+  const map = loadMigrationMap();
+
+  if (fromNorm && !map.ecosystems.includes(fromNorm)) {
+    return {
+      ok: false,
+      error: `Unknown ecosystem "${fromNorm}". Expected one of: ${map.ecosystems.join(', ')}`,
+      ecosystems: map.ecosystems,
+    };
+  }
+
+  if (tokens) {
+    const tokenData = fromNorm ? { [fromNorm]: map.tokens[fromNorm] } : map.tokens;
+    return {
+      ok: true,
+      mode: 'tokens',
+      ecosystems: fromNorm ? [fromNorm] : map.ecosystems,
+      tokens: tokenData,
+    };
+  }
+
+  const matches = map.patterns.filter((p) => {
+    const ecosystemAliases = fromNorm
+      ? p.aliases[fromNorm] ?? []
+      : Object.values(p.aliases).flat();
+
+    if (!q) return ecosystemAliases.length > 0;
+
+    return (
+      p.id.includes(q) ||
+      p.category.toLowerCase().includes(q) ||
+      p.targets.some((t) => t.includes(q)) ||
+      (p.helper && p.helper.toLowerCase().includes(q)) ||
+      ecosystemAliases.some((a) => a.toLowerCase().includes(q))
+    );
+  });
+
+  return {
+    ok: true,
+    mode: 'patterns',
+    query: q || null,
+    from: fromNorm,
+    count: matches.length,
+    matches,
+  };
+}
+
 export function runMapCommand(args, flags) {
   const query = (args[0] ?? '').trim().toLowerCase();
   const from = typeof flags.from === 'string' ? flags.from.toLowerCase() : null;
   const showTokens = Boolean(flags.tokens);
   const json = Boolean(flags.json);
 
-  const map = loadMigrationMap();
+  const result = mapFromLibrary({ query, from, tokens: showTokens });
 
-  if (from && !map.ecosystems.includes(from)) {
-    console.error(
-      `Unknown ecosystem "${from}". Expected one of: ${map.ecosystems.join(', ')}`,
-    );
+  if (!result.ok) {
+    console.error(result.error);
     return 1;
   }
 
-  if (showTokens) {
-    const tokenData = from ? { [from]: map.tokens[from] } : map.tokens;
+  if (result.mode === 'tokens') {
     if (json) {
-      console.log(JSON.stringify({ ecosystems: from ? [from] : map.ecosystems, tokens: tokenData }, null, 2));
+      console.log(JSON.stringify({ ecosystems: result.ecosystems, tokens: result.tokens }, null, 2));
       return 0;
     }
-    for (const [eco, mapping] of Object.entries(tokenData)) {
+    for (const [eco, mapping] of Object.entries(result.tokens)) {
       console.log(`Token crosswalk (${eco} -> --fx-*):`);
       for (const [src, dst] of Object.entries(mapping)) {
         console.log(`  ${src}  ->  ${dst}`);
@@ -30,24 +76,9 @@ export function runMapCommand(args, flags) {
     return 0;
   }
 
-  const matches = map.patterns.filter((p) => {
-    const ecosystemAliases = from
-      ? p.aliases[from] ?? []
-      : Object.values(p.aliases).flat();
-
-    if (!query) return ecosystemAliases.length > 0;
-
-    return (
-      p.id.includes(query) ||
-      p.category.toLowerCase().includes(query) ||
-      p.targets.some((t) => t.includes(query)) ||
-      (p.helper && p.helper.toLowerCase().includes(query)) ||
-      ecosystemAliases.some((a) => a.toLowerCase().includes(query))
-    );
-  });
-
+  const { matches } = result;
   if (json) {
-    console.log(JSON.stringify({ query: query || null, from, count: matches.length, matches }, null, 2));
+    console.log(JSON.stringify({ query: result.query, from: result.from, count: matches.length, matches }, null, 2));
     return matches.length > 0 ? 0 : 1;
   }
 

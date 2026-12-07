@@ -77,6 +77,11 @@ System.
 > - **Zero-Dependency `mason` CLI:** `mason init`, `mason info`, `mason map`, `mason audit [--strict]`, and `mason skills install`.
 > - **4 Portable Agent Skills (`skills/`):** `mason-migrate`, `mason-build`, `mason-mobile`, and `mason-weaver`.
 > - **Zero-Runtime React JSX Types (`mason-design-system/react`):** `FxIntrinsicElements` for all 123 `<fx-*>` tags + `onFxEvent()`.
+>
+> **v1.4.1 (`v1.4.1`) — Built-In Zero-Dependency Stdio MCP Server & `.mcp.json` Integration:**
+> - **Stdio MCP Server (`npx mason-design-system mcp`):** Zero-dependency newline-delimited JSON-RPC 2.0 server (`cli/mcp/`) exposing **6 tools** (`search_components`, `get_component`, `get_tokens`, `get_template`, `map_from_library`, `audit_workspace`), **4 resources** (`mason://llms.txt`, `mason://custom-elements`, `mason://tokens`, `mason://migration-map`), and **4 prompts** (`mason-migrate`, `mason-build`, `mason-mobile`, `mason-weaver`).
+> - **Enriched Template Manifests:** `dist/custom-elements.json` embeds `htmlSnippet`, `esmSnippet`, and `subpaths` for all 5 Full Page Templates.
+> - **Non-Destructive `.mcp.json` Wiring:** `mason init` merges `mcpServers.mason` into `.mcp.json` (with `--no-mcp` opt-out), and `mason mcp --print-config` prints client configs.
 
 ---
 

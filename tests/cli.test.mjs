@@ -70,8 +70,15 @@ test('mason init --dir <tmp> --skills --yes detects React + shadcn, writes setup
     assert.ok(dryJson.detected.uiLibraries.includes('shadcn'));
     assert.equal(fs.existsSync(path.join(tmpDir, 'src', 'mason.setup.css')), false);
     assert.equal(fs.existsSync(path.join(tmpDir, 'src', 'mason-jsx.d.ts')), false);
+    assert.equal(fs.existsSync(path.join(tmpDir, '.mcp.json')), false);
 
-    // Real init writes setup CSS, JSX d.ts, and 4 skills while preserving App.tsx
+    // Pre-seed .mcp.json with another server to verify non-destructive merge
+    fs.writeFileSync(
+      path.join(tmpDir, '.mcp.json'),
+      JSON.stringify({ mcpServers: { other: { command: 'node', args: ['other.js'] } } }, null, 2),
+    );
+
+    // Real init writes setup CSS, JSX d.ts, 4 skills, and merges .mcp.json while preserving App.tsx & other MCP servers
     const real = runMason(['init', '--dir', tmpDir, '--skills', '--yes', '--json']);
     assert.equal(real.status, 0);
     assert.ok(fs.existsSync(path.join(tmpDir, 'src', 'mason.setup.css')));
@@ -79,6 +86,12 @@ test('mason init --dir <tmp> --skills --yes detects React + shadcn, writes setup
     for (const skill of ['mason-migrate', 'mason-build', 'mason-mobile', 'mason-weaver']) {
       assert.ok(fs.existsSync(path.join(tmpDir, '.agents', 'skills', skill, 'SKILL.md')));
     }
+    const mcpJson = JSON.parse(fs.readFileSync(path.join(tmpDir, '.mcp.json'), 'utf8'));
+    assert.deepEqual(mcpJson.mcpServers.other, { command: 'node', args: ['other.js'] });
+    assert.deepEqual(mcpJson.mcpServers.mason, {
+      command: 'npx',
+      args: ['-y', 'mason-design-system', 'mcp'],
+    });
     assert.equal(
       fs.readFileSync(path.join(tmpDir, 'src', 'App.tsx'), 'utf8'),
       'export const App = () => null;\n',
@@ -163,5 +176,30 @@ test('mason skills install --target claude --dir <tmp> --json copies all 4 skill
     }
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('mason init creates .mcp.json by default and respects --no-mcp', () => {
+  const freshDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mason-mcp-init-fresh-'));
+  const optOutDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mason-mcp-init-optout-'));
+  try {
+    const freshRes = runMason(['init', '--dir', freshDir, '--no-skills', '--yes', '--json']);
+    assert.equal(freshRes.status, 0);
+    const mcpJson = JSON.parse(fs.readFileSync(path.join(freshDir, '.mcp.json'), 'utf8'));
+    assert.deepEqual(mcpJson, {
+      mcpServers: {
+        mason: {
+          command: 'npx',
+          args: ['-y', 'mason-design-system', 'mcp'],
+        },
+      },
+    });
+
+    const optOutRes = runMason(['init', '--dir', optOutDir, '--no-skills', '--no-mcp', '--yes', '--json']);
+    assert.equal(optOutRes.status, 0);
+    assert.equal(fs.existsSync(path.join(optOutDir, '.mcp.json')), false);
+  } finally {
+    fs.rmSync(freshDir, { recursive: true, force: true });
+    fs.rmSync(optOutDir, { recursive: true, force: true });
   }
 });

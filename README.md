@@ -56,18 +56,27 @@ document.body.appendChild(btn);
 | `mason-design-system/migration-map.json` | Source-validated crosswalk from shadcn, MUI, Chakra, Bootstrap, Ionic & HTML | JSON |
 | `mason-design-system/llms.txt` | Token-efficient Markdown orientation guide for coding agents | Text |
 
-## Agent-First DX (`v1.4.0`)
+## Agent-First DX (`v1.4.1`)
 
-Drop `mason-design-system` into any existing app using the zero-dependency `mason` CLI:
+Drop `mason-design-system` into any existing app using the zero-dependency `mason` CLI and built-in stdio MCP server:
 
 ```bash
-npx mason init          # Detect framework/UI lib, write mason.setup.css & mason-jsx.d.ts, install skills
+npx mason init          # Detect framework/UI lib, write mason.setup.css, mason-jsx.d.ts, .mcp.json & skills
 npx mason info fx-tree-view
 npx mason map AlertDialog --from shadcn
 npx mason map --tokens --from tailwind
 npx mason audit --strict
 npx mason skills install --target auto
+npx mason mcp --print-config   # Print .mcp.json / Codex client config snippet
 ```
+
+### Built-In Stdio MCP Server (`npx mason-design-system mcp`)
+
+`mason init` automatically registers `mcpServers.mason` in `.mcp.json` (non-destructively preserving any existing servers). The zero-dependency stdio JSON-RPC 2.0 server exposes:
+
+- **6 Tools:** `search_components`, `get_component`, `get_tokens`, `get_template`, `map_from_library`, `audit_workspace`
+- **4 Resources:** `mason://llms.txt`, `mason://custom-elements`, `mason://tokens`, `mason://migration-map`
+- **4 Prompts:** `mason-migrate`, `mason-build`, `mason-mobile`, `mason-weaver`
 
 Four portable `SKILL.md` playbooks ship under `skills/`: `mason-migrate`, `mason-build`, `mason-mobile`, and `mason-weaver`.
 

@@ -107,22 +107,41 @@ function parseSiteCatalog() {
 }
 
 /**
- * Extract the 5 page templates from `site/src/templates.ts`.
+ * Extract the 5 page templates from `site/src/templates.ts`, including
+ * `htmlSnippet`, `esmSnippet`, and minimal recommended `subpaths`.
  */
 function parseSiteTemplates() {
   const raw = readText('site/src/templates.ts');
   const templates = [];
-  const tplRe = /\{\s*slug:\s*['"]([^'"]+)['"],\s*title:\s*['"]([^'"]+)['"],\s*category:\s*['"]([^'"]+)['"],\s*summary:\s*\n?\s*['"]([^'"]+)['"],\s*tags:\s*\[([\s\S]*?)\],\s*subpath:\s*['"]([^'"]+)['"],\s*storybookId:\s*['"]([^'"]+)['"]/g;
+  const tplRe =
+    /\{\s*slug:\s*['"]([^'"]+)['"],\s*title:\s*['"]([^'"]+)['"],\s*category:\s*['"]([^'"]+)['"],\s*summary:\s*\n?\s*['"]([^'"]+)['"],\s*tags:\s*\[([\s\S]*?)\],\s*subpath:\s*['"]([^'"]+)['"],\s*storybookId:\s*['"]([^'"]+)['"]([\s\S]*?)\n\s*mount\(/g;
   for (const m of raw.matchAll(tplRe)) {
     const tags = [...m[5].matchAll(/['"](fx-[a-z0-9-]+)['"]/g)].map((t) => t[1]);
+    const subpath = m[6];
+    const rest = m[8];
+    const htmlMatch = rest.match(/htmlSnippet:\s*`([\s\S]*?)`/);
+    const esmMatch = rest.match(/esmSnippet:\s*`([\s\S]*?)`/);
+    const htmlSnippet = htmlMatch ? htmlMatch[1].trim() : '';
+    const esmSnippet = esmMatch ? esmMatch[1].trim() : '';
+
+    const subpathsSet = new Set([subpath]);
+    for (const imp of esmSnippet.matchAll(/['"](mason-design-system(?:\/[a-z0-9-]+)?)['"]/g)) {
+      if (imp[1] !== 'mason-design-system/tokens.css') {
+        subpathsSet.add(imp[1]);
+      }
+    }
+
     templates.push({
       slug: m[1],
       title: m[2],
       category: m[3],
       summary: m[4].replace(/\s+/g, ' ').trim(),
       tags,
-      subpath: m[6],
+      subpath,
+      subpaths: [...subpathsSet],
       storybookId: m[7],
+      htmlSnippet,
+      esmSnippet,
     });
   }
   return templates;
@@ -562,6 +581,20 @@ function buildCustomElementsManifest() {
     throw new Error(`Expected 123 custom elements, found ${tagMap.size}`);
   }
 
+  if (templates.length !== 5) {
+    throw new Error(`Expected 5 page templates, found ${templates.length}`);
+  }
+  for (const tpl of templates) {
+    if (!tpl.htmlSnippet || !tpl.esmSnippet || !tpl.subpaths?.length) {
+      throw new Error(`Incomplete template metadata for "${tpl.slug}"`);
+    }
+    for (const tag of tpl.tags) {
+      if (!tagMap.has(tag)) {
+        throw new Error(`Unknown template tag "${tag}" in "${tpl.slug}"`);
+      }
+    }
+  }
+
   const subpathTags = {};
   for (const [sp, set] of Object.entries(subpathSets)) {
     subpathTags[sp] = [...set].sort();
@@ -764,12 +797,14 @@ function buildLlmsTxt(manifest, tagMap, templates) {
     '- Imperative helpers: `await confirmDialog({ heading, variant: "danger", confirmText })` and `toast.show({ title, variant })`.',
   );
   lines.push('');
-  lines.push('## CLI Commands');
-  lines.push('- `npx mason init` — detect framework/UI library, create `mason.setup.css`, `mason-jsx.d.ts`, install skills');
+  lines.push('## CLI & MCP Commands');
+  lines.push('- `npx mason init` — detect framework/UI library, create `mason.setup.css`, `mason-jsx.d.ts`, `.mcp.json`, install skills');
   lines.push('- `npx mason info <tag-or-query>` — inspect attributes, events, slots, parts, and snippets');
   lines.push('- `npx mason map <query> --from <shadcn|mui|chakra|bootstrap|ionic|html>` — component & `--tokens` crosswalk');
   lines.push('- `npx mason audit [--strict]` — static check for unknown tags, missing imports, House Rule #5, and HTML sinks');
   lines.push('- `npx mason skills install` — install `mason-migrate`, `mason-build`, `mason-mobile`, `mason-weaver`');
+  lines.push('- `npx mason mcp` — start zero-dependency stdio MCP server (6 tools, 4 resources, 4 prompts)');
+  lines.push('- `npx mason mcp --print-config` — print `.mcp.json` / client MCP config snippet');
   lines.push('');
   lines.push('## 5 Full Page Templates');
   for (const tpl of templates) {

@@ -43,6 +43,16 @@ test('dist/custom-elements.json has schemaVersion 1.0.0 and all 123 <fx-*> decla
   const shader = byTag.get('fx-shader-surface');
   assert.ok(shader);
   assert.ok(shader.attributes.some((a) => a.name === 'scrim'));
+
+  for (const tpl of cem.mason.templates) {
+    assert.ok(tpl.htmlSnippet && tpl.htmlSnippet.length > 0, `Missing htmlSnippet for ${tpl.slug}`);
+    assert.ok(tpl.esmSnippet && tpl.esmSnippet.length > 0, `Missing esmSnippet for ${tpl.slug}`);
+    assert.ok(Array.isArray(tpl.subpaths) && tpl.subpaths.length > 0, `Missing subpaths for ${tpl.slug}`);
+    assert.ok(Array.isArray(tpl.tags) && tpl.tags.length > 0, `Missing tags for ${tpl.slug}`);
+    for (const tag of tpl.tags) {
+      assert.ok(byTag.has(tag), `Template ${tpl.slug} references unknown tag ${tag}`);
+    }
+  }
 });
 
 test('dist/tokens.json parses cleanly with Dark/Light defaults, OKLCH derivations, and 5 WCAG presets', () => {

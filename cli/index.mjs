@@ -4,6 +4,7 @@ import { runInfoCommand } from './commands/info.mjs';
 import { runMapCommand } from './commands/map.mjs';
 import { runAuditCommand } from './commands/audit.mjs';
 import { runSkillsCommand } from './commands/skills.mjs';
+import { runMcpCommand } from './commands/mcp.mjs';
 
 function parseArgv(argv) {
   const positionals = [];
@@ -56,8 +57,8 @@ Usage:
   mason <command> [options]
 
 Commands:
-  init [--dir <path>] [--theme dark|light] [--accent indigo|emerald|vermilion|amber|cyan] [--skills|--no-skills] [--dry-run] [--yes] [--json]
-      Detect framework & UI library, create mason.setup.css & mason-jsx.d.ts, and install agent skills.
+  init [--dir <path>] [--theme dark|light] [--accent indigo|emerald|vermilion|amber|cyan] [--skills|--no-skills] [--mcp|--no-mcp] [--dry-run] [--yes] [--json]
+      Detect framework & UI library, create mason.setup.css, mason-jsx.d.ts & .mcp.json, and install agent skills.
 
   info <tag-or-query> [--json]
       Inspect a <fx-*> custom element (attributes, events, slots, parts, subpath, snippets) or search all 123 tags & 5 templates.
@@ -70,6 +71,9 @@ Commands:
 
   skills <list|install> [--target auto|claude|cursor|codex|gemini|agents|all] [--dir <path>] [--dry-run] [--json]
       List or install portable Mason SKILL.md agent playbooks.
+
+  mcp [--print-config] [--client claude|cursor|codex|generic]
+      Start the zero-dependency stdio MCP server (or print .mcp.json client config).
 `);
 }
 
@@ -100,6 +104,8 @@ export async function runCli(argv) {
       return runAuditCommand(rest, flags);
     case 'skills':
       return runSkillsCommand(rest, flags);
+    case 'mcp':
+      return runMcpCommand(rest, flags);
     default:
       console.error(`Unknown command "${cmd}". Run "mason --help" for usage.`);
       return 1;

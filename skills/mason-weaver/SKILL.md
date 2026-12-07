@@ -55,3 +55,4 @@ Use `createMasonThemeAdapter()` to sync `data-theme="dark" | "light"` and `--fx-
 
 - Catch malformed A2UI payloads with `describeWeaverError()` and feed the diagnostic back to the model for 1-shot self-repair.
 - Use `replayWeaverTrace()` to deterministically replay recorded SSE sessions during testing.
+- When `mason` MCP is connected, use `search_components({ hasAgentState: true })`, `get_tokens(...)`, and `audit_workspace({ strict: true })` (fallback: `npx mason audit --strict`) to verify generated surfaces and host integration.

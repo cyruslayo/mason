@@ -9,21 +9,16 @@ Replace an incumbent UI library with `mason-design-system` (`<fx-*>`) screen by 
 
 ## Phase 1: Bootstrap & Inventory
 
-1. Install and initialize Mason in the target repo:
+1. Install and initialize Mason in the target repo (also registers `mcpServers.mason` in `.mcp.json`):
    ```bash
    npm install mason-design-system
    npx mason init
    ```
-2. Check the detected UI library crosswalk and token mapping:
-   ```bash
-   npx mason map --from shadcn --json
-   npx mason map --tokens --from shadcn
-   ```
-   Supported `--from` values: `shadcn`, `mui`, `chakra`, `bootstrap`, `ionic`, `html`.
+2. **Prefer Mason MCP tools when connected** (`mason` MCP server), falling back to CLI when MCP is not enabled:
+   - Crosswalk & tokens: call `map_from_library({ from: "shadcn" })` and `map_from_library({ from: "shadcn", tokens: true })` (fallback: `npx mason map --from shadcn --json` / `npx mason map --tokens --from shadcn`).
+   - Supported `--from` values: `shadcn`, `mui`, `chakra`, `bootstrap`, `ionic`, `html`.
 3. Inspect any target element before writing markup:
-   ```bash
-   npx mason info fx-data-table
-   ```
+   - Call `get_component({ tag: "fx-data-table" })` or `search_components({ query: "table" })` (fallback: `npx mason info fx-data-table`).
 
 ## Phase 2: Theme & Shell First
 
@@ -53,7 +48,5 @@ Replace an incumbent UI library with `mason-design-system` (`<fx-*>`) screen by 
 
 1. Remove unused CSS/component imports from the incumbent UI library only after all screens using them are migrated.
 2. Run the static auditor in strict mode and fix every error/warning:
-   ```bash
-   npx mason audit --strict
-   ```
+   - Call `audit_workspace({ strict: true })` via MCP (fallback: `npx mason audit --strict`).
 3. Visually verify both `data-theme="dark"` and `data-theme="light"` at desktop (`1440px`) and mobile (`390px`) widths with zero horizontal overflow.

@@ -30,6 +30,18 @@ export function loadMigrationMap() {
   return readJson(path.join(DIST_DIR, 'migration-map.json'), 'dist/migration-map.json');
 }
 
+export function loadDistFileRaw(filename) {
+  const filePath = path.join(DIST_DIR, filename);
+  if (!fs.existsSync(filePath)) {
+    throw new Error(`Missing dist/${filename} at ${filePath}. Run "npm run build" first.`);
+  }
+  return fs.readFileSync(filePath, 'utf8');
+}
+
+export function loadLlmsTxt() {
+  return loadDistFileRaw('llms.txt');
+}
+
 export function getAllDeclarations(cem) {
   const out = [];
   for (const mod of cem.modules ?? []) {
@@ -55,15 +67,16 @@ export function levenshtein(a, b) {
   return dp[m][n];
 }
 
-export function findClosestTag(tagName, validTags) {
-  let best = null;
-  let bestDist = Infinity;
+export function findClosestTags(tagName, validTags, max = 3) {
+  const scored = [];
   for (const candidate of validTags) {
     const d = levenshtein(tagName, candidate);
-    if (d < bestDist) {
-      bestDist = d;
-      best = candidate;
-    }
+    if (d <= 6) scored.push({ tag: candidate, dist: d });
   }
-  return bestDist <= 6 ? best : null;
+  scored.sort((a, b) => a.dist - b.dist || a.tag.localeCompare(b.tag));
+  return scored.slice(0, max).map((s) => s.tag);
+}
+
+export function findClosestTag(tagName, validTags) {
+  return findClosestTags(tagName, validTags, 1)[0] ?? null;
 }

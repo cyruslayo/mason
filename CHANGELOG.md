@@ -2,6 +2,22 @@
 
 All notable changes to `mason-design-system` are documented in this file.
 
+## [1.4.1] - 2026-12-07
+
+### Added
+- **Built-In Zero-Dependency Stdio MCP Server (`cli/mcp/` + `mason mcp`):**
+  - `npx mason-design-system mcp` starts a newline-delimited JSON-RPC 2.0 stdio server using Node built-ins only, with strict stdout hygiene (diagnostics to `stderr`).
+  - **6 MCP Tools:** `search_components`, `get_component`, `get_tokens`, `get_template`, `map_from_library`, and `audit_workspace` sharing pure helper logic with `cli/commands/`.
+  - **4 MCP Resources:** `mason://llms.txt`, `mason://custom-elements`, `mason://tokens`, and `mason://migration-map`.
+  - **4 MCP Prompts:** `mason-migrate`, `mason-build`, `mason-mobile`, and `mason-weaver`.
+  - `mason mcp --print-config [--client claude|cursor|codex|generic]` prints ready-to-paste client configuration.
+- **Non-Destructive `.mcp.json` Integration:** `mason init` creates or merges `mcpServers.mason` into `.mcp.json` while preserving existing `mcpServers` entries (opt-out via `--no-mcp`, dry-run safe).
+- **Enriched Template Manifests:** `dist/custom-elements.json` now includes `htmlSnippet`, `esmSnippet`, and `subpaths` for all 5 Full Page Templates.
+- **Permanent Stdio MCP Test Suite (`tests/mcp.test.mjs`):** Spawns `node bin/mason.mjs mcp` over stdio pipes to verify handshake, tools, resources, prompts, protocol error codes, and zero stray stdout output.
+
+### Changed
+- Updated all 4 `skills/mason-*/SKILL.md` playbooks to prefer Mason MCP tools when connected, with `npx mason-design-system` CLI fallback.
+
 ## [1.4.0] - 2026-12-07
 
 ### Added

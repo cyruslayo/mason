@@ -19,7 +19,7 @@ Always import `mason-design-system/tokens.css` once at the app root and set `dat
 
 ## 2. Start from the 5 Full Page Templates
 
-Inspect any template or component via CLI:
+When the `mason` MCP server is connected, prefer `get_template({ slug: "saas-app-shell" })`, `search_components(...)`, `get_component({ tag: "fx-tree-view" })`, and `get_tokens(...)`; otherwise use the CLI:
 ```bash
 npx mason info saas-app-shell
 npx mason info fx-tree-view
@@ -50,4 +50,4 @@ if (ok) toast.show({ title: 'Deployment started', variant: 'success' });
 
 - Never use `title="..."` on `<fx-hero>`, `<fx-navbar>`, `<fx-list-item>`, `<fx-action-sheet>`, `<fx-popover>`, `<fx-confirm-dialog>`, or `<fx-description-list>` (use `heading="..."` or `page-title="..."`).
 - Always pair `--fx-accent` with `--fx-on-accent` in CSS overrides.
-- Run `npx mason audit --strict` before shipping.
+- Run `audit_workspace({ strict: true })` via MCP (fallback: `npx mason audit --strict`) before shipping.
