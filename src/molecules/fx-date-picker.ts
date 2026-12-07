@@ -15,6 +15,14 @@ import './fx-calendar';
 
 type DatePickerMode = 'single' | 'range';
 
+export interface DatePickerPreset {
+  id: string;
+  label: string;
+  days?: number;
+  start?: string;
+  end?: string;
+}
+
 const MODES: readonly DatePickerMode[] = ['single', 'range'];
 
 const MONTHS_SHORT = [
@@ -51,71 +59,73 @@ const formatDate = (raw: string | null): string => {
   return `${MONTHS_SHORT[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
 };
 
+const formatRange = (startRaw: string, endRaw: string): string => {
+  const start = parseIso(startRaw);
+  const end = parseIso(endRaw);
+  if (!start) return '';
+  if (!end) return `${MONTHS_SHORT[start.getMonth()]} ${start.getDate()}, ${start.getFullYear()} – …`;
+
+  if (start.getFullYear() === end.getFullYear()) {
+    return `${MONTHS_SHORT[start.getMonth()]} ${start.getDate()} – ${MONTHS_SHORT[end.getMonth()]} ${end.getDate()}, ${end.getFullYear()}`;
+  }
+  return `${MONTHS_SHORT[start.getMonth()]} ${start.getDate()}, ${start.getFullYear()} – ${MONTHS_SHORT[end.getMonth()]} ${end.getDate()}, ${end.getFullYear()}`;
+};
+
 const supportsAnchorPositioning = (): boolean =>
   typeof CSS !== 'undefined' && typeof CSS.supports === 'function'
     ? CSS.supports('top: anchor(bottom)') && CSS.supports('position-anchor: --x')
     : false;
 
-type PresetKey = 'today' | 'last7' | 'last30' | 'thisMonth' | 'lastMonth';
+const deepActiveElement = (): HTMLElement | null => {
+  if (typeof document === 'undefined') return null;
+  let active: Element | null = document.activeElement;
+  while (active && active.shadowRoot && active.shadowRoot.activeElement) {
+    active = active.shadowRoot.activeElement;
+  }
+  return active instanceof HTMLElement ? active : null;
+};
 
-interface Preset {
-  key: PresetKey;
-  label: string;
-  range: () => { start: string; end: string };
-}
-
-const PRESETS: readonly Preset[] = [
-  {
-    key: 'today',
-    label: 'Today',
-    range: () => {
-      const today = isoOf(new Date());
-      return { start: today, end: today };
-    },
-  },
-  {
-    key: 'last7',
-    label: 'Last 7 days',
-    range: () => {
-      const end = new Date();
-      const start = new Date();
-      start.setDate(end.getDate() - 6);
-      return { start: isoOf(start), end: isoOf(end) };
-    },
-  },
-  {
-    key: 'last30',
-    label: 'Last 30 days',
-    range: () => {
-      const end = new Date();
-      const start = new Date();
-      start.setDate(end.getDate() - 29);
-      return { start: isoOf(start), end: isoOf(end) };
-    },
-  },
-  {
-    key: 'thisMonth',
-    label: 'This month',
-    range: () => {
-      const now = new Date();
-      return {
-        start: isoOf(new Date(now.getFullYear(), now.getMonth(), 1)),
-        end: isoOf(new Date(now.getFullYear(), now.getMonth() + 1, 0)),
-      };
-    },
-  },
-  {
-    key: 'lastMonth',
-    label: 'Last month',
-    range: () => {
-      const now = new Date();
-      return {
-        start: isoOf(new Date(now.getFullYear(), now.getMonth() - 1, 1)),
-        end: isoOf(new Date(now.getFullYear(), now.getMonth(), 0)),
-      };
-    },
-  },
+const BUILTIN_PRESETS: readonly DatePickerPreset[] = [
+  { id: 'last-7', label: 'Last 7 days', days: 7 },
+  { id: 'last-30', label: 'Last 30 days', days: 30 },
+  { id: 'last-90', label: 'Last 90 days', days: 90 },
+  { id: 'this-month', label: 'This month' },
 ];
+
+const resolvePresetRange = (preset: DatePickerPreset): { start: string; end: string } => {
+  if (preset.start && preset.end) {
+    return { start: preset.start, end: preset.end };
+  }
+  const now = new Date();
+  if (preset.id === 'this-month') {
+    return {
+      start: isoOf(new Date(now.getFullYear(), now.getMonth(), 1)),
+      end: isoOf(new Date(now.getFullYear(), now.getMonth() + 1, 0)),
+    };
+  }
+  const days = Math.max(1, preset.days ?? 7);
+  const start = new Date(now);
+  start.setDate(now.getDate() - (days - 1));
+  return { start: isoOf(start), end: isoOf(now) };
+};
+
+const normalizePresets = (input: unknown): DatePickerPreset[] => {
+  if (!Array.isArray(input)) return [];
+  return input.flatMap((entry): DatePickerPreset[] => {
+    if (!entry || typeof entry !== 'object') return [];
+    const candidate = entry as Partial<DatePickerPreset>;
+    if (typeof candidate.id !== 'string' || typeof candidate.label !== 'string') return [];
+    return [
+      {
+        id: candidate.id,
+        label: candidate.label,
+        days: typeof candidate.days === 'number' ? candidate.days : undefined,
+        start: typeof candidate.start === 'string' ? candidate.start : undefined,
+        end: typeof candidate.end === 'string' ? candidate.end : undefined,
+      },
+    ];
+  });
+};
 
 const styles = `
   :host {
@@ -127,7 +137,11 @@ const styles = `
   }
 
   :host([hidden]) {
-    display: none;
+    display: none !important;
+  }
+
+  [hidden] {
+    display: none !important;
   }
 
   .field {
@@ -239,10 +253,6 @@ const styles = `
     box-shadow: var(--fx-ring);
   }
 
-  .clear[hidden] {
-    display: none;
-  }
-
   /* Top-layer panel. Base rule stays display:none so the UA's closed popover
      state is preserved; the flex row only applies once the popover is open. */
   .panel {
@@ -251,6 +261,7 @@ const styles = `
     margin: 0;
     display: none;
     gap: 0;
+    max-width: calc(100vw - 16px);
     border-radius: var(--fx-radius-lg, 14px);
     border: 1px solid var(--fx-border-strong, rgba(255, 255, 255, 0.16));
     background: var(--fx-surface-elevated, #121316);
@@ -302,10 +313,6 @@ const styles = `
     background: color-mix(in srgb, var(--fx-surface-hover) 60%, transparent);
   }
 
-  .presets[hidden] {
-    display: none;
-  }
-
   .preset {
     padding: 7px 12px;
     border-radius: var(--fx-radius-sm, 6px);
@@ -327,7 +334,7 @@ const styles = `
 
   .preset[data-active] {
     color: var(--fx-accent-text, var(--fx-accent));
-    background: color-mix(in srgb, var(--fx-accent) 12%, transparent);
+    background: var(--fx-accent-subtle, color-mix(in srgb, var(--fx-accent) 14%, transparent));
   }
 
   .preset:focus-visible {
@@ -345,10 +352,12 @@ const styles = `
     flex-direction: column;
     gap: 8px;
     padding: 8px;
+    min-width: 0;
   }
 
   .body fx-calendar {
     max-width: 288px;
+    width: 100%;
   }
 
   .time-row {
@@ -357,10 +366,6 @@ const styles = `
     gap: 8px;
     padding: 6px 4px 2px;
     border-top: 1px solid var(--fx-border, rgba(255, 255, 255, 0.08));
-  }
-
-  .time-row[hidden] {
-    display: none;
   }
 
   .time-row label {
@@ -442,6 +447,39 @@ const styles = `
     cursor: not-allowed;
   }
 
+  @media (max-width: 639px) {
+    .trigger {
+      min-height: 44px;
+    }
+
+    .panel:popover-open,
+    .panel[data-open] {
+      flex-direction: column;
+      max-height: min(85dvh, 560px);
+      overflow-y: auto;
+    }
+
+    .presets {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-right: 0;
+      border-bottom: 1px solid var(--fx-border, rgba(255, 255, 255, 0.08));
+    }
+
+    .preset {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+    }
+
+    .footer-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .trigger,
     .preset,
@@ -490,6 +528,8 @@ export class FxDatePicker extends FxElement {
       'label',
       'mode',
       'value',
+      'start',
+      'end',
       'start-date',
       'end-date',
       'min',
@@ -519,7 +559,9 @@ export class FxDatePicker extends FxElement {
   private pendingStart = '';
   private pendingEnd = '';
   private pendingValue = '';
-  private activePreset: PresetKey | null = null;
+  private activePreset: string | null = null;
+  private customPresets: DatePickerPreset[] | null = null;
+  private previousFocus: HTMLElement | null = null;
   private readonly uid = nextUid('fx-date-picker');
 
   protected styles(): string {
@@ -528,6 +570,17 @@ export class FxDatePicker extends FxElement {
 
   protected content(): string {
     return content;
+  }
+
+  private reconcilePreConnectProps(): void {
+    const props = ['mode', 'value', 'start', 'end', 'presets'] as const;
+    for (const prop of props) {
+      if (Object.prototype.hasOwnProperty.call(this, prop)) {
+        const val = (this as unknown as Record<string, unknown>)[prop];
+        delete (this as unknown as Record<string, unknown>)[prop];
+        (this as unknown as Record<string, unknown>)[prop] = val;
+      }
+    }
   }
 
   protected init(): void {
@@ -560,27 +613,124 @@ export class FxDatePicker extends FxElement {
     this.minuteInput.addEventListener('blur', this.onTimeCommit);
     this.hourInput.addEventListener('keydown', this.onTimeKeyDown);
     this.minuteInput.addEventListener('keydown', this.onTimeKeyDown);
+
+    this.reconcilePreConnectProps();
   }
 
   public get isOpen(): boolean {
     return this.open;
   }
 
-  public get value(): string {
-    return this.getAttribute('value') ?? '';
-  }
-
-  public set value(next: string) {
-    setAttr(this, 'value', next);
-  }
-
-  private mode(): DatePickerMode {
+  public get mode(): DatePickerMode {
     const raw = this.getAttribute('mode');
     return MODES.includes(raw as DatePickerMode) ? (raw as DatePickerMode) : 'single';
   }
 
+  public set mode(next: DatePickerMode) {
+    setAttr(this, 'mode', next);
+  }
+
+  public get start(): string {
+    const explicit = this.getAttribute('start') ?? this.getAttribute('start-date');
+    if (explicit) return explicit;
+    if (this.mode === 'range') {
+      const val = this.getAttribute('value') ?? '';
+      if (val.includes('..')) return val.split('..')[0] ?? '';
+    }
+    return '';
+  }
+
+  public set start(next: string) {
+    if (next) {
+      setAttr(this, 'start', next);
+      setAttr(this, 'start-date', next);
+    } else {
+      this.removeAttribute('start');
+      this.removeAttribute('start-date');
+    }
+    this.syncRangeValueAttr();
+  }
+
+  public get end(): string {
+    const explicit = this.getAttribute('end') ?? this.getAttribute('end-date');
+    if (explicit) return explicit;
+    if (this.mode === 'range') {
+      const val = this.getAttribute('value') ?? '';
+      if (val.includes('..')) return val.split('..')[1] ?? '';
+    }
+    return '';
+  }
+
+  public set end(next: string) {
+    if (next) {
+      setAttr(this, 'end', next);
+      setAttr(this, 'end-date', next);
+    } else {
+      this.removeAttribute('end');
+      this.removeAttribute('end-date');
+    }
+    this.syncRangeValueAttr();
+  }
+
+  public get value(): string {
+    if (this.mode === 'range') {
+      const s = this.start;
+      const e = this.end;
+      if (s && e) return `${s}..${e}`;
+    }
+    return this.getAttribute('value') ?? '';
+  }
+
+  public set value(next: string) {
+    if (this.mode === 'range' && next.includes('..')) {
+      const [s, e] = next.split('..');
+      if (s) {
+        setAttr(this, 'start', s);
+        setAttr(this, 'start-date', s);
+      } else {
+        this.removeAttribute('start');
+        this.removeAttribute('start-date');
+      }
+      if (e) {
+        setAttr(this, 'end', e);
+        setAttr(this, 'end-date', e);
+      } else {
+        this.removeAttribute('end');
+        this.removeAttribute('end-date');
+      }
+    }
+    if (next) setAttr(this, 'value', next);
+    else this.removeAttribute('value');
+  }
+
+  public get presets(): DatePickerPreset[] | boolean {
+    if (this.customPresets) return this.customPresets;
+    return this.hasPresets();
+  }
+
+  public set presets(next: DatePickerPreset[] | boolean) {
+    if (Array.isArray(next)) {
+      this.customPresets = normalizePresets(next);
+      this.setAttribute('presets', '');
+    } else {
+      this.customPresets = null;
+      if (next) this.setAttribute('presets', '');
+      else this.removeAttribute('presets');
+    }
+    if (this.open) this.syncCalendar();
+  }
+
+  private syncRangeValueAttr(): void {
+    if (this.mode !== 'range') return;
+    const s = this.getAttribute('start') ?? this.getAttribute('start-date') ?? '';
+    const e = this.getAttribute('end') ?? this.getAttribute('end-date') ?? '';
+    if (s && e) setAttr(this, 'value', `${s}..${e}`);
+    else if (this.hasAttribute('value') && (this.getAttribute('value') ?? '').includes('..')) {
+      this.removeAttribute('value');
+    }
+  }
+
   private clearable(): boolean {
-    // Declared default is `true`; only an explicit `clearable="false"` disables.
     return this.getAttribute('clearable') !== 'false';
   }
 
@@ -588,12 +738,35 @@ export class FxDatePicker extends FxElement {
     return this.flag('show-time');
   }
 
+  private hasPresets(): boolean {
+    if (this.customPresets && this.customPresets.length > 0) return true;
+    const attr = this.getAttribute('presets');
+    if (attr === null || attr === 'false') return false;
+    return true;
+  }
+
+  private resolvedPresets(): readonly DatePickerPreset[] {
+    if (this.customPresets && this.customPresets.length > 0) {
+      return this.customPresets;
+    }
+    const attr = this.getAttribute('presets');
+    if (attr && attr.trim().startsWith('[')) {
+      try {
+        const parsed = normalizePresets(JSON.parse(attr));
+        if (parsed.length > 0) return parsed;
+      } catch {
+        // Fallback to built-in presets.
+      }
+    }
+    return BUILTIN_PRESETS;
+  }
+
   protected sync(): void {
     if (!this.trigger) return;
 
     const label = this.getAttribute('label') ?? '';
     const disabled = this.flag('disabled');
-    const mode = this.mode();
+    const mode = this.mode;
 
     this.labelEl.textContent = label;
     this.labelEl.hidden = label.length === 0;
@@ -604,7 +777,7 @@ export class FxDatePicker extends FxElement {
 
     const hasValue =
       mode === 'range'
-        ? Boolean(this.getAttribute('start-date'))
+        ? Boolean(this.start)
         : Boolean(this.getAttribute('value'));
     this.clearButton.hidden = !this.clearable() || !hasValue || disabled;
 
@@ -612,22 +785,18 @@ export class FxDatePicker extends FxElement {
 
     if (!this.open) return;
 
-    // Keep the popover's calendar mirroring the live attributes.
     this.syncCalendar();
   }
 
   private renderReadout(): void {
-    const mode = this.mode();
-    const placeholder = this.getAttribute('placeholder') ?? (mode === 'range' ? 'Select dates' : 'Select date');
+    const mode = this.mode;
+    const placeholder =
+      this.getAttribute('placeholder') ?? (mode === 'range' ? 'Select dates' : 'Select date');
 
     if (mode === 'range') {
-      const start = formatDate(this.getAttribute('start-date'));
-      const end = formatDate(this.getAttribute('end-date'));
-      if (start && end) {
-        this.readout.textContent = `${start} → ${end}`;
-        this.readout.removeAttribute('data-placeholder');
-      } else if (start) {
-        this.readout.textContent = `${start} → …`;
+      const formatted = formatRange(this.start, this.end);
+      if (formatted) {
+        this.readout.textContent = formatted;
         this.readout.removeAttribute('data-placeholder');
       } else {
         this.readout.textContent = placeholder;
@@ -638,7 +807,9 @@ export class FxDatePicker extends FxElement {
 
     const value = formatDate(this.getAttribute('value'));
     if (value) {
-      const suffix = this.showTime() ? ` · ${this.hourInput.value}:${this.minuteInput.value}` : '';
+      const suffix = this.showTime()
+        ? ` · ${this.hourInput.value}:${this.minuteInput.value}`
+        : '';
       this.readout.textContent = `${value}${suffix}`;
       this.readout.removeAttribute('data-placeholder');
     } else {
@@ -648,7 +819,7 @@ export class FxDatePicker extends FxElement {
   }
 
   private syncCalendar(): void {
-    const mode = this.mode();
+    const mode = this.mode;
     this.calendar.setAttribute('mode', mode);
 
     const min = this.getAttribute('min');
@@ -672,7 +843,7 @@ export class FxDatePicker extends FxElement {
     }
 
     this.timeRow.hidden = mode !== 'single' || !this.showTime();
-    this.presetsEl.hidden = mode !== 'range' || !this.flag('presets');
+    this.presetsEl.hidden = mode !== 'range' || !this.hasPresets();
 
     this.renderPresets();
     this.updateFooter();
@@ -680,15 +851,15 @@ export class FxDatePicker extends FxElement {
 
   private renderPresets(): void {
     this.presetsEl.replaceChildren();
-    if (this.mode() !== 'range' || !this.flag('presets')) return;
+    if (this.mode !== 'range' || !this.hasPresets()) return;
 
-    for (const preset of PRESETS) {
+    for (const preset of this.resolvedPresets()) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'preset';
       button.textContent = preset.label;
-      button.dataset.key = preset.key;
-      if (preset.key === this.activePreset) button.setAttribute('data-active', '');
+      button.dataset.key = preset.id;
+      if (preset.id === this.activePreset) button.setAttribute('data-active', '');
       if (this.flag('disabled')) button.disabled = true;
       button.addEventListener('click', () => this.applyPreset(preset));
       this.presetsEl.append(button);
@@ -698,7 +869,7 @@ export class FxDatePicker extends FxElement {
   private updateFooter(): void {
     const disabled = this.flag('disabled');
     const hasPending =
-      this.mode() === 'range'
+      this.mode === 'range'
         ? Boolean(this.pendingStart)
         : Boolean(this.pendingValue);
 
@@ -708,13 +879,14 @@ export class FxDatePicker extends FxElement {
 
   private snapshotPending(): void {
     this.pendingValue = this.getAttribute('value') ?? '';
-    this.pendingStart = this.getAttribute('start-date') ?? '';
-    this.pendingEnd = this.getAttribute('end-date') ?? '';
+    this.pendingStart = this.start;
+    this.pendingEnd = this.end;
   }
 
   private show(): void {
     if (this.open || this.flag('disabled')) return;
     this.open = true;
+    this.previousFocus = deepActiveElement();
 
     this.snapshotPending();
     this.activePreset = null;
@@ -762,9 +934,16 @@ export class FxDatePicker extends FxElement {
     this.open = false;
     this.trigger.setAttribute('aria-expanded', 'false');
 
+    const restoreFocus = (): void => {
+      if (!returnFocus) return;
+      const target = this.previousFocus ?? this.trigger;
+      this.previousFocus = null;
+      if (target && target.isConnected) target.focus({ preventScroll: true });
+    };
+
     if (prefersReducedMotion()) {
       this.finishHide();
-      if (returnFocus) this.trigger.focus();
+      restoreFocus();
       return;
     }
 
@@ -778,7 +957,7 @@ export class FxDatePicker extends FxElement {
       ease: vars.ease,
       onComplete: () => {
         if (!this.open) this.finishHide();
-        if (returnFocus && !this.open) this.trigger.focus();
+        if (!this.open) restoreFocus();
       },
     });
   }
@@ -797,19 +976,20 @@ export class FxDatePicker extends FxElement {
   }
 
   private place(): void {
-    if (supportsAnchorPositioning()) {
+    if (supportsAnchorPositioning() && window.innerWidth >= 640) {
       this.panel.removeAttribute('style');
       return;
     }
 
     const rect = this.trigger.getBoundingClientRect();
     const panelRect = this.panel.getBoundingClientRect();
-    const width = panelRect.width || 340;
+    const maxW = Math.max(240, window.innerWidth - 16);
+    const width = Math.min(panelRect.width || 340, maxW);
     const height = panelRect.height || 380;
     const spaceBelow = window.innerHeight - rect.bottom;
     const placeAbove = spaceBelow < height + 12 && rect.top > spaceBelow;
 
-    const left = Math.max(6, Math.min(rect.left, window.innerWidth - width - 6));
+    const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
     this.panel.style.left = `${Math.round(left)}px`;
 
     if (placeAbove) {
@@ -849,14 +1029,27 @@ export class FxDatePicker extends FxElement {
     );
   }
 
-  private emitChange(): void {
-    const mode = this.mode();
+  private emitChange(presetId?: string): void {
+    const mode = this.mode;
     if (mode === 'range') {
+      const start = this.start;
+      const end = this.end;
+      const value = start && end ? `${start}..${end}` : '';
+      this.dispatchEvent(
+        new CustomEvent('fx-range-change', {
+          detail: { start, end, ...(presetId ? { presetId } : {}) },
+          bubbles: true,
+          composed: true,
+        }),
+      );
       this.dispatchEvent(
         new CustomEvent('fx-change', {
           detail: {
-            startDate: this.getAttribute('start-date') ?? '',
-            endDate: this.getAttribute('end-date') ?? '',
+            startDate: start,
+            endDate: end,
+            start,
+            end,
+            value,
           },
           bubbles: true,
           composed: true,
@@ -874,37 +1067,58 @@ export class FxDatePicker extends FxElement {
     );
   }
 
-  private commit(): void {
-    const mode = this.mode();
+  private commit(presetId?: string): void {
+    const mode = this.mode;
     if (mode === 'range') {
-      setAttr(this, 'start-date', this.pendingStart);
-      if (this.pendingEnd) setAttr(this, 'end-date', this.pendingEnd);
-      else this.removeAttribute('end-date');
+      let s = this.pendingStart;
+      let e = this.pendingEnd;
+      if (s && e && s.localeCompare(e) > 0) {
+        [s, e] = [e, s];
+      }
+      if (s) {
+        setAttr(this, 'start', s);
+        setAttr(this, 'start-date', s);
+      } else {
+        this.removeAttribute('start');
+        this.removeAttribute('start-date');
+      }
+      if (e) {
+        setAttr(this, 'end', e);
+        setAttr(this, 'end-date', e);
+      } else {
+        this.removeAttribute('end');
+        this.removeAttribute('end-date');
+      }
+      this.syncRangeValueAttr();
     } else {
-      const time = this.showTime() ? `T${this.hourInput.value.padStart(2, '0')}:${this.minuteInput.value.padStart(2, '0')}` : '';
+      const time = this.showTime()
+        ? `T${this.hourInput.value.padStart(2, '0')}:${this.minuteInput.value.padStart(2, '0')}`
+        : '';
       setAttr(this, 'value', `${this.pendingValue}${time}`);
     }
 
     this.renderReadout();
     playTick();
-    this.emitChange();
+    this.emitChange(presetId);
   }
 
-  private applyPreset(preset: Preset): void {
-    const { start, end } = preset.range();
+  private applyPreset(preset: DatePickerPreset): void {
+    const { start, end } = resolvePresetRange(preset);
     this.pendingStart = start;
     this.pendingEnd = end;
-    this.activePreset = preset.key;
+    this.activePreset = preset.id;
     this.syncCalendar();
-    this.commit();
+    this.commit(preset.id);
     this.close();
   }
 
   private onCalendarChange = (event: Event): void => {
-    const detail = (event as CustomEvent<{ value?: string; startDate?: string; endDate?: string }>).detail;
+    const detail = (
+      event as CustomEvent<{ value?: string; startDate?: string; endDate?: string }>
+    ).detail;
     this.activePreset = null;
 
-    if (this.mode() === 'range') {
+    if (this.mode === 'range') {
       this.pendingStart = detail.startDate ?? '';
       this.pendingEnd = detail.endDate ?? '';
       if (this.pendingEnd) {
@@ -919,8 +1133,6 @@ export class FxDatePicker extends FxElement {
     this.pendingValue = detail.value ?? '';
     this.updateFooter();
 
-    // Single-date selection is a terminal choice: commit and dismiss, matching
-    // the quickest path a user expects from a date field.
     if (this.pendingValue) {
       this.commit();
       this.close();
@@ -929,18 +1141,21 @@ export class FxDatePicker extends FxElement {
 
   private onApply = (): void => {
     if (this.flag('disabled')) return;
-    this.commit();
+    this.commit(this.activePreset ?? undefined);
     this.close();
   };
 
   private onClear = (): void => {
     if (this.flag('disabled')) return;
 
-    if (this.mode() === 'range') {
+    if (this.mode === 'range') {
       this.pendingStart = '';
       this.pendingEnd = '';
+      this.removeAttribute('start');
+      this.removeAttribute('end');
       this.removeAttribute('start-date');
       this.removeAttribute('end-date');
+      this.removeAttribute('value');
     } else {
       this.pendingValue = '';
       this.removeAttribute('value');
@@ -963,7 +1178,9 @@ export class FxDatePicker extends FxElement {
   private onTimeCommit = (): void => {
     const normalize = (input: HTMLInputElement, max: number): void => {
       const value = Number(input.value);
-      input.value = String(Number.isFinite(value) ? Math.max(0, Math.min(max, Math.round(value))) : 0).padStart(2, '0');
+      input.value = String(
+        Number.isFinite(value) ? Math.max(0, Math.min(max, Math.round(value))) : 0,
+      ).padStart(2, '0');
     };
     normalize(this.hourInput, 23);
     normalize(this.minuteInput, 59);

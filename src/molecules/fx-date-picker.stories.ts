@@ -24,8 +24,14 @@ const create = (args: DatePickerArgs): HTMLElement => {
   node.setAttribute('label', args.label);
   node.setAttribute('mode', args.mode);
   if (args.value) node.setAttribute('value', args.value);
-  if (args.startDate) node.setAttribute('start-date', args.startDate);
-  if (args.endDate) node.setAttribute('end-date', args.endDate);
+  if (args.startDate) {
+    node.setAttribute('start', args.startDate);
+    node.setAttribute('start-date', args.startDate);
+  }
+  if (args.endDate) {
+    node.setAttribute('end', args.endDate);
+    node.setAttribute('end-date', args.endDate);
+  }
   if (args.min) node.setAttribute('min', args.min);
   if (args.max) node.setAttribute('max', args.max);
   if (args.placeholder) node.setAttribute('placeholder', args.placeholder);
@@ -45,11 +51,16 @@ const log = (node: HTMLElement): HTMLElement => {
   output.style.fontSize = '0.6875rem';
   output.style.color = 'var(--fx-ink-muted)';
 
+  node.addEventListener('fx-range-change', (event) => {
+    const detail = (event as CustomEvent<{ start: string; end: string; presetId?: string }>).detail;
+    output.textContent = `fx-range-change: { start: "${detail.start}", end: "${detail.end}"${detail.presetId ? `, presetId: "${detail.presetId}"` : ''} }`;
+  });
+
   node.addEventListener('fx-change', (event) => {
     const detail = (event as CustomEvent<Record<string, string>>).detail;
-    output.textContent = detail.startDate !== undefined
-      ? `fx-change: { startDate: "${detail.startDate}", endDate: "${detail.endDate}" }`
-      : `fx-change: { value: "${detail.value}" }`;
+    if (detail.startDate === undefined) {
+      output.textContent = `fx-change: { value: "${detail.value}" }`;
+    }
   });
 
   return output;
@@ -122,6 +133,26 @@ export const Range: Story = {
   },
 };
 
+export const RangePicker: Story = {
+  render: () =>
+    themeMatrix(() =>
+      create({
+        label: 'Date range',
+        mode: 'range',
+        value: '',
+        startDate: '2026-12-01',
+        endDate: '2026-12-14',
+        min: '',
+        max: '',
+        placeholder: 'Select range',
+        presets: false,
+        showTime: false,
+        clearable: true,
+        disabled: false,
+      }),
+    ),
+};
+
 export const RangeWithPresets: Story = {
   args: {
     label: 'Reporting period',
@@ -132,6 +163,23 @@ export const RangeWithPresets: Story = {
     presets: true,
     placeholder: 'Select a range',
   },
+  render: () =>
+    themeMatrix(() =>
+      create({
+        label: 'Reporting period',
+        mode: 'range',
+        value: '',
+        startDate: '',
+        endDate: '',
+        min: '',
+        max: '',
+        placeholder: 'Select a range',
+        presets: true,
+        showTime: false,
+        clearable: true,
+        disabled: false,
+      }),
+    ),
 };
 
 export const WithBounds: Story = {
