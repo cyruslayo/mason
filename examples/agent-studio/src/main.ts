@@ -5,9 +5,11 @@ import {
   createMasonThemeAdapter,
   createMasonWebRuntime,
   MASON_CATALOG_IDS,
+  MASON_CATALOGS,
   MASON_CORE_CATALOG_ID,
   MASON_DASHBOARD_CATALOG_ID,
   MASON_EDITORIAL_CATALOG_ID,
+  MASON_MOBILE_CATALOG_ID,
   type MasonMount,
   type MasonPackName,
 } from 'mason/weaver';
@@ -26,15 +28,10 @@ import {
   type BrowserA2UIHttpSseDiagnostic,
 } from '@cylayo/weaver-web';
 
-import {
-  masonCoreCatalog,
-  masonDashboardCatalog,
-  masonEditorialCatalog,
-} from '../../../src/weaver/catalogs';
 import { createBrowserMockFetch } from './browser-mock-fetch';
 import './styles.css';
 
-type StudioPackName = Exclude<MasonPackName, 'mobile'>;
+type StudioPackName = MasonPackName;
 
 interface HealthPayload {
   ok: boolean;
@@ -96,12 +93,27 @@ const PACK_PROMPTS: Readonly<Record<StudioPackName, ReadonlyArray<{ label: strin
       prompt: 'Composable A2UI surfaces for modern web teams',
     },
   ],
+  mobile: [
+    {
+      label: 'On-Call Incident Inbox',
+      prompt: 'On-Call Companion',
+    },
+    {
+      label: 'Field-Ops Dispatch',
+      prompt: 'Field-Ops Dispatch',
+    },
+    {
+      label: 'Mobile Release Triage',
+      prompt: 'Release Triage',
+    },
+  ],
 };
 
 const PACK_TO_CATALOG: Readonly<Record<StudioPackName, string>> = {
   dashboard: MASON_DASHBOARD_CATALOG_ID,
   core: MASON_CORE_CATALOG_ID,
   editorial: MASON_EDITORIAL_CATALOG_ID,
+  mobile: MASON_MOBILE_CATALOG_ID,
 };
 
 const ROUTE_ID = 'mason-studio-route';
@@ -131,6 +143,7 @@ if (!appRoot) {
 // Application state
 const compactMedia = window.matchMedia('(max-width: 860px)');
 let activePack: StudioPackName = 'dashboard';
+let activeViewport: 'full' | 'mobile' = 'full';
 let activeThemeMode: 'dark' | 'light' = 'dark';
 let activeAccent: string = ACCENT_SWATCHES[0].hex;
 let activeOnAccent: string = ACCENT_SWATCHES[0].onAccent;
@@ -167,6 +180,7 @@ const packGroup = el('fx-button-group', {
     { value: 'dashboard', label: 'Dashboard' },
     { value: 'core', label: 'Core' },
     { value: 'editorial', label: 'Editorial' },
+    { value: 'mobile', label: 'Mobile' },
   ]),
 });
 
@@ -341,7 +355,35 @@ const stageMeta = el('div', { class: 'stage-meta' });
 const stageCatalogText = el('span', undefined, `Catalog: ${PACK_TO_CATALOG[activePack]}`);
 const stageSurfaceText = el('span', undefined, 'Surface: —');
 stageMeta.append(stageCatalogText, stageSurfaceText);
-statusInner.append(stageStateBadge, stageMeta);
+
+const viewportToggle = el('div', {
+  class: 'viewport-toggle',
+  role: 'group',
+  'aria-label': 'Stage viewport frame',
+});
+const viewportFullBtn = el(
+  'button',
+  {
+    type: 'button',
+    class: 'viewport-toggle-btn',
+    'data-viewport': 'full',
+    'aria-pressed': 'true',
+  },
+  'Full',
+);
+const viewportMobileBtn = el(
+  'button',
+  {
+    type: 'button',
+    class: 'viewport-toggle-btn',
+    'data-viewport': 'mobile',
+    'aria-pressed': 'false',
+  },
+  'Mobile 390×844',
+);
+viewportToggle.append(viewportFullBtn, viewportMobileBtn);
+
+statusInner.append(stageStateBadge, stageMeta, viewportToggle);
 statusShader.append(statusInner);
 
 const stageScroll = el('div', { class: 'stage-scroll' });
@@ -354,12 +396,22 @@ const emptyStateCard = el('fx-empty-state', {
 const emptyActions = el('div', { slot: 'actions', class: 'diag-actions' });
 const emptyLaunchDash = el('fx-button', { variant: 'primary', size: 'sm' }, 'Launch Dashboard Demo');
 const emptyLaunchCore = el('fx-button', { variant: 'secondary', size: 'sm' }, 'Launch Core Approval');
-emptyActions.append(emptyLaunchDash, emptyLaunchCore);
+const emptyLaunchMobile = el('fx-button', { variant: 'secondary', size: 'sm' }, 'Launch Mobile App');
+emptyActions.append(emptyLaunchDash, emptyLaunchCore, emptyLaunchMobile);
 emptyStateCard.append(emptyActions);
 emptyStage.append(emptyStateCard);
 
+const stageDeviceFrame = el('div', {
+  class: 'stage-device-frame',
+  'data-viewport': activeViewport,
+});
+const deviceStatusBar = el('div', { class: 'device-status-bar', 'aria-hidden': 'true' });
+const devicePill = el('span', { class: 'device-pill' });
+deviceStatusBar.append(devicePill);
+
 const surfaceHost = el('div', { class: 'surface-host', hidden: '' });
-stageScroll.append(emptyStage, surfaceHost);
+stageDeviceFrame.append(deviceStatusBar, emptyStage, surfaceHost);
+stageScroll.append(stageDeviceFrame);
 stagePane.append(statusShader, stageScroll);
 
 splitPane.append(consolePane, stagePane);
@@ -626,10 +678,22 @@ function renderQuickChips() {
   }
 }
 
+function setStageViewport(viewport: 'full' | 'mobile') {
+  activeViewport = viewport;
+  stageDeviceFrame.setAttribute('data-viewport', viewport);
+  viewportFullBtn.setAttribute('aria-pressed', viewport === 'full' ? 'true' : 'false');
+  viewportMobileBtn.setAttribute('aria-pressed', viewport === 'mobile' ? 'true' : 'false');
+}
+
 function switchPack(pack: StudioPackName) {
   activePack = pack;
   packGroup.setAttribute('value', pack);
   stageCatalogText.textContent = `Catalog: ${PACK_TO_CATALOG[pack]}`;
+  if (pack === 'mobile') {
+    setStageViewport('mobile');
+  } else if (pack === 'dashboard' || pack === 'editorial') {
+    setStageViewport('full');
+  }
   renderQuickChips();
   refreshPromptDiagnostics();
 }
@@ -669,7 +733,7 @@ function runTraceReplay() {
   const trace = traceRecorder.getTrace();
   const basic = createBasicCatalogV091Registration();
   const created = createWeaverRuntime({
-    catalogs: [basic, masonCoreCatalog, masonDashboardCatalog, masonEditorialCatalog],
+    catalogs: [basic, ...MASON_CATALOGS],
     safety: { maxResolvedInstances: 4000 },
   });
   if (!created.ok) {
@@ -780,10 +844,18 @@ async function sendPrompt(promptText: string) {
 // Event wiring
 packGroup.addEventListener('fx-change', (evt) => {
   const detail = (evt as CustomEvent<{ value?: string }>).detail;
-  if (detail?.value === 'dashboard' || detail?.value === 'core' || detail?.value === 'editorial') {
+  if (
+    detail?.value === 'dashboard' ||
+    detail?.value === 'core' ||
+    detail?.value === 'editorial' ||
+    detail?.value === 'mobile'
+  ) {
     switchPack(detail.value);
   }
 });
+
+viewportFullBtn.addEventListener('click', () => setStageViewport('full'));
+viewportMobileBtn.addEventListener('click', () => setStageViewport('mobile'));
 
 for (const btn of swatchButtons) {
   btn.addEventListener('click', () => {
@@ -852,12 +924,19 @@ emptyLaunchCore.addEventListener('click', () => {
   void sendPrompt(PACK_PROMPTS.core[0].prompt);
 });
 
+emptyLaunchMobile.addEventListener('click', () => {
+  switchPack('mobile');
+  void sendPrompt(PACK_PROMPTS.mobile[0].prompt);
+});
+
 commandPalette.setAttribute(
   'items',
   JSON.stringify([
     { id: 'pack-dashboard', label: 'Switch Pack: Dashboard', group: 'Packs', shortcut: '1' },
     { id: 'pack-core', label: 'Switch Pack: Core', group: 'Packs', shortcut: '2' },
     { id: 'pack-editorial', label: 'Switch Pack: Editorial', group: 'Packs', shortcut: '3' },
+    { id: 'pack-mobile', label: 'Switch Pack: Mobile', group: 'Packs', shortcut: '4' },
+    { id: 'toggle-viewport', label: 'Toggle Stage Viewport (Full / Mobile 390×844)', group: 'Stage', shortcut: 'M' },
     { id: 'toggle-theme', label: 'Toggle Light / Dark Theme', group: 'Appearance', shortcut: 'T' },
     { id: 'run-demo', label: 'Stream Quick Demo for Active Pack', group: 'Agent', shortcut: 'R' },
     { id: 'replay-trace', label: 'Replay & Verify Weaver Trace', group: 'Diagnostics', shortcut: 'V' },
@@ -878,6 +957,12 @@ commandPalette.addEventListener('fx-select', (evt) => {
       break;
     case 'pack-editorial':
       switchPack('editorial');
+      break;
+    case 'pack-mobile':
+      switchPack('mobile');
+      break;
+    case 'toggle-viewport':
+      setStageViewport(activeViewport === 'full' ? 'mobile' : 'full');
       break;
     case 'toggle-theme':
       toggleThemeMode();

@@ -5,7 +5,11 @@ import {
   createBasicCatalogV091Registration,
   createWeaverRuntime,
 } from '@cylayo/weaver-core';
-import { MASON_CATALOGS, MASON_DASHBOARD_CATALOG_ID } from 'mason-design-system/weaver/catalogs';
+import {
+  MASON_CATALOGS,
+  MASON_DASHBOARD_CATALOG_ID,
+  MASON_MOBILE_CATALOG_ID,
+} from 'mason-design-system/weaver/catalogs';
 import {
   createFenceStrippingJsonlExtractor,
   streamLiveLlm,
@@ -152,21 +156,24 @@ test('Gemini 1-shot self-repair catches NonExistentWidget and repairs via descri
   assert.equal(emitted.length, 3);
 });
 
-test('mock-scenarios streams all 3 packs and handles action round-trips cleanly', async () => {
+test('mock-scenarios streams all 4 packs and handles action round-trips cleanly', async () => {
   const catalogs = [createBasicCatalogV091Registration(), ...MASON_CATALOGS];
 
-  for (const pack of ['dashboard', 'core', 'editorial']) {
+  for (const pack of ['dashboard', 'core', 'editorial', 'mobile']) {
     const rt = createWeaverRuntime({ catalogs });
     assert.equal(rt.ok, true);
 
     const emitted = [];
-    const { surfaceId } = await streamMockChat({
+    const { surfaceId, catalogId } = await streamMockChat({
       prompt: `Test ${pack}`,
       pack,
       delayMs: 0,
       emit: (env) => emitted.push(env),
     });
 
+    if (pack === 'mobile') {
+      assert.equal(catalogId, MASON_MOBILE_CATALOG_ID);
+    }
     assert.ok(emitted.length > 0);
     for (const env of emitted) {
       assert.equal(rt.value.process(env).ok, true, `Mock envelope failed for ${pack}`);
@@ -183,5 +190,57 @@ test('mock-scenarios streams all 3 packs and handles action round-trips cleanly'
       emit: (env) => replies.push(env),
     });
     assert.ok(replies.length >= 2, `Expected action replies for ${actionName}`);
+  }
+});
+
+test('mobile mock-scenario streams progressive states and handles interactive mobile actions', async () => {
+  const catalogs = [createBasicCatalogV091Registration(), ...MASON_CATALOGS];
+  const rt = createWeaverRuntime({ catalogs });
+  assert.equal(rt.ok, true);
+
+  const emitted = [];
+  const { surfaceId, catalogId } = await streamMockChat({
+    prompt: 'On-Call Companion',
+    pack: 'mobile',
+    delayMs: 0,
+    emit: (env) => emitted.push(env),
+  });
+
+  assert.equal(surfaceId, 'studio-mobile');
+  assert.equal(catalogId, MASON_MOBILE_CATALOG_ID);
+  assert.ok(emitted.length >= 10, 'Expected progressive mobile SSE frames');
+
+  for (const env of emitted) {
+    assert.equal(rt.value.process(env).ok, true);
+  }
+
+  const stateSequence = emitted
+    .filter((env) => 'updateComponents' in env)
+    .map((env) => env.updateComponents.components.find((c) => c.id === 'root')?.agentState);
+  assert.deepEqual(stateSequence, ['streaming', 'updated']);
+
+  for (const actionName of [
+    'mobile_switch_tab',
+    'mobile_select_alert',
+    'mobile_ack_top',
+    'mobile_open_sheet',
+    'mobile_sheet_action',
+    'mobile_escalate',
+  ]) {
+    const replies = [];
+    const currentDataModel = rt.value.getSurface(surfaceId)?.dataModel ?? {};
+    await handleMockAction({
+      action: { name: actionName, surfaceId, context: { currentTab: 'inbox' } },
+      dataModel: currentDataModel,
+      surfaceId,
+      delayMs: 0,
+      emit: (env) => replies.push(env),
+    });
+    assert.ok(replies.length >= 2, `Expected delta replies for ${actionName}`);
+    for (const env of replies) {
+      assert.equal(rt.value.process(env).ok, true, `Action delta failed for ${actionName}`);
+    }
+    const resolved = rt.value.resolveSurface(surfaceId);
+    assert.equal(resolved.ok, true, `Surface failed to resolve after ${actionName}`);
   }
 });

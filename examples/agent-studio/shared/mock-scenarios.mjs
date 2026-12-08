@@ -8,11 +8,20 @@
  */
 
 import { createA2UIV091Producer } from '@cylayo/weaver-core';
+import {
+  MASON_CORE_CATALOG_ID,
+  MASON_DASHBOARD_CATALOG_ID,
+  MASON_EDITORIAL_CATALOG_ID,
+  MASON_MOBILE_CATALOG_ID,
+} from 'mason-design-system/weaver/catalogs';
 
-export const MASON_CORE_CATALOG_ID = 'https://mason.dev/a2ui/v0.9/core';
-export const MASON_DASHBOARD_CATALOG_ID = 'https://mason.dev/a2ui/v0.9/dashboard';
-export const MASON_EDITORIAL_CATALOG_ID = 'https://mason.dev/a2ui/v0.9/editorial';
-export const PACK_NAMES = ['dashboard', 'core', 'editorial'];
+export {
+  MASON_CORE_CATALOG_ID,
+  MASON_DASHBOARD_CATALOG_ID,
+  MASON_EDITORIAL_CATALOG_ID,
+  MASON_MOBILE_CATALOG_ID,
+};
+export const PACK_NAMES = ['dashboard', 'core', 'editorial', 'mobile'];
 
 const producer = createA2UIV091Producer();
 
@@ -411,6 +420,211 @@ function editorialComponents(promptTitle) {
   ];
 }
 
+const DEFAULT_MOBILE_NAV_ITEMS = [
+  { id: 'inbox', label: 'Inbox', icon: 'inbox', badge: 3 },
+  { id: 'services', label: 'Services', icon: 'server', badge: 2 },
+  { id: 'runbooks', label: 'Runbooks', icon: 'book-open' },
+  { id: 'oncall', label: 'On-Call', icon: 'phone-call' },
+];
+
+const MOBILE_TAB_DATA = {
+  inbox: {
+    sectionTitle: 'Incident Inbox',
+    listHeading: 'Active Alerts',
+    alerts: [
+      { id: 'alert-1', label: 'API Gateway p99 > 480ms', subtitle: 'eu-west-1 · Edge Proxy', icon: 'alert-triangle', badge: 'SEV-1', chevron: true },
+      { id: 'alert-2', label: 'Replica Lag 1.8s', subtitle: 'pg-read-04 · Primary Sync', icon: 'database', badge: 'SEV-2', chevron: true },
+      { id: 'alert-3', label: 'Canary Rollout v2.4.1', subtitle: '25% traffic · Healthy', icon: 'rocket', badge: 'Live', chevron: true },
+    ],
+  },
+  services: {
+    sectionTitle: 'Service Health',
+    listHeading: 'Monitored Clusters',
+    alerts: [
+      { id: 'svc-1', label: 'checkout-api', subtitle: '99.94% · 142ms p95', icon: 'check-circle', badge: 'Healthy', chevron: true },
+      { id: 'svc-2', label: 'billing-worker', subtitle: 'Queue depth: 18 jobs', icon: 'activity', badge: 'Warm', chevron: true },
+      { id: 'svc-3', label: 'auth-edge', subtitle: '0.01% 5xx · 3 regions', icon: 'shield', badge: 'Healthy', chevron: true },
+    ],
+  },
+  runbooks: {
+    sectionTitle: 'Triage Runbooks',
+    listHeading: 'Ready Playbooks',
+    alerts: [
+      { id: 'rb-1', label: 'Drain EU-West Edge Node', subtitle: 'Est. 45s · Zero-drop', icon: 'sliders', badge: 'Ready', chevron: true },
+      { id: 'rb-2', label: 'Promote Read Replica', subtitle: 'Failover checklist', icon: 'refresh-cw', badge: 'Verified', chevron: true },
+    ],
+  },
+  oncall: {
+    sectionTitle: 'On-Call Rotation',
+    listHeading: 'Current Responders',
+    alerts: [
+      { id: 'oc-1', label: 'Primary: Maya Lin', subtitle: 'Shift ends in 4h 20m', icon: 'user', badge: 'Active', chevron: true },
+      { id: 'oc-2', label: 'Secondary: Devon Patel', subtitle: 'Escalation backup', icon: 'users', badge: 'Standby', chevron: true },
+    ],
+  },
+};
+
+const MOBILE_TAB_ORDER = ['inbox', 'services', 'runbooks', 'oncall'];
+
+const DEFAULT_MOBILE_SHEET_ITEMS = [
+  { id: 'drain-edge', label: 'Drain EU-West Edge', icon: 'sliders' },
+  { id: 'page-secondary', label: 'Page Secondary On-Call', icon: 'phone-call' },
+  { id: 'rollback-canary', label: 'Rollback Canary v2.4.1', icon: 'rotate-ccw', destructive: true },
+];
+
+function mobileComponents(pageTitle, state) {
+  return [
+    {
+      id: 'root',
+      component: 'AppShell',
+      pageTitle,
+      showBottomNav: 'always',
+      bottomNav: 'mobile-nav',
+      child: 'mobile-body',
+      agentState: state,
+    },
+    {
+      id: 'mobile-body',
+      component: 'Column',
+      children: [
+        'mobile-header-row',
+        'mobile-kpi-carousel',
+        'mobile-alerts-heading',
+        'mobile-alerts-list',
+        'mobile-action-bar',
+        'mobile-sheet',
+        'mobile-fab',
+      ],
+    },
+    {
+      id: 'mobile-header-row',
+      component: 'Row',
+      justify: 'spaceBetween',
+      align: 'center',
+      children: ['mobile-tab-title', 'mobile-status-badge'],
+    },
+    { id: 'mobile-tab-title', component: 'Text', text: { path: '/mobile/sectionTitle' }, variant: 'h3' },
+    {
+      id: 'mobile-status-badge',
+      component: 'Badge',
+      text: { path: '/mobile/statusLabel' },
+      variant: state === 'updated' ? 'success' : 'accent',
+      dot: true,
+    },
+    {
+      id: 'mobile-kpi-carousel',
+      component: 'Carousel',
+      perView: 1,
+      gap: 12,
+      indicators: 'dots',
+      controls: true,
+      children: ['mobile-kpi-open', 'mobile-kpi-mttr'],
+    },
+    {
+      id: 'mobile-kpi-open',
+      component: 'StatCard',
+      label: 'Active Incidents',
+      value: { path: '/mobile/openCount' },
+      delta: { path: '/mobile/openDelta' },
+      trend: 'down',
+      sparkline: '6,5,5,4,3,2',
+      agentState: state,
+    },
+    {
+      id: 'mobile-kpi-mttr',
+      component: 'StatCard',
+      label: 'Median Ack Time',
+      value: { path: '/mobile/ackMinutes' },
+      suffix: 'm',
+      delta: '-1.4m',
+      trend: 'up',
+      sparkline: '8,7,6,5,4,3',
+      agentState: state,
+    },
+    { id: 'mobile-alerts-heading', component: 'Text', text: { path: '/mobile/listHeading' }, variant: 'h4' },
+    {
+      id: 'mobile-alerts-list',
+      component: 'MobileList',
+      variant: 'inset',
+      interactive: true,
+      items: { path: '/alerts' },
+      action: {
+        event: {
+          name: 'mobile_select_alert',
+          context: {
+            activeTab: { path: '/mobile/activeTab' },
+          },
+        },
+      },
+    },
+    {
+      id: 'mobile-action-bar',
+      component: 'Row',
+      justify: 'spaceBetween',
+      align: 'center',
+      children: ['mobile-ack-btn', 'mobile-sheet-btn'],
+    },
+    {
+      id: 'mobile-ack-btn',
+      component: 'Button',
+      variant: 'primary',
+      child: 'mobile-ack-label',
+      action: {
+        event: {
+          name: 'mobile_ack_top',
+          context: {
+            activeTab: { path: '/mobile/activeTab' },
+          },
+        },
+      },
+    },
+    { id: 'mobile-ack-label', component: 'Text', text: 'Acknowledge Top Alert' },
+    {
+      id: 'mobile-sheet-btn',
+      component: 'Button',
+      variant: 'secondary',
+      child: 'mobile-sheet-btn-label',
+      action: { event: { name: 'mobile_open_sheet' } },
+    },
+    { id: 'mobile-sheet-btn-label', component: 'Text', text: 'Quick Actions' },
+    {
+      id: 'mobile-sheet',
+      component: 'ActionSheet',
+      title: 'Incident Triage',
+      description: 'Run an on-call runbook action',
+      open: { path: '/mobile/sheetOpen' },
+      cancelLabel: 'Dismiss',
+      items: { path: '/sheetItems' },
+      action: { event: { name: 'mobile_sheet_action' } },
+    },
+    {
+      id: 'mobile-fab',
+      component: 'Fab',
+      icon: 'plus',
+      label: 'Escalate',
+      variant: 'accent',
+      size: 'md',
+      position: 'bottom-right',
+      action: { event: { name: 'mobile_escalate' } },
+    },
+    {
+      id: 'mobile-nav',
+      component: 'BottomNav',
+      value: { path: '/mobile/activeTab' },
+      variant: 'bar',
+      items: { path: '/navItems' },
+      action: {
+        event: {
+          name: 'mobile_switch_tab',
+          context: {
+            currentTab: { path: '/mobile/activeTab' },
+          },
+        },
+      },
+    },
+  ];
+}
+
 /**
  * Streams a deterministic mock A2UI v0.9.1 sequence for the requested pack.
  */
@@ -557,6 +771,57 @@ export async function streamMockChat({
       }),
     );
     return { surfaceId: sid, catalogId: MASON_EDITORIAL_CATALOG_ID };
+  }
+
+  if (pack === 'mobile') {
+    const sid = surfaceId || 'studio-mobile';
+    const pageTitle =
+      prompt.trim().length > 0 && prompt.trim().length <= 42
+        ? prompt.trim()
+        : 'On-Call Companion';
+
+    emit(
+      producer.createSurface({
+        surfaceId: sid,
+        catalogId: MASON_MOBILE_CATALOG_ID,
+        sendDataModel: true,
+        theme: cleanTheme,
+      }),
+    );
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/activeTab', value: 'inbox' }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/sectionTitle', value: MOBILE_TAB_DATA.inbox.sectionTitle }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/listHeading', value: MOBILE_TAB_DATA.inbox.listHeading }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/statusLabel', value: 'Streaming' }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/openCount', value: 1 }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/openDelta', value: 'Syncing' }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/ackMinutes', value: 4.2 }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/sheetOpen', value: false }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/navItems', value: DEFAULT_MOBILE_NAV_ITEMS }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/sheetItems', value: DEFAULT_MOBILE_SHEET_ITEMS }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/alerts', value: [MOBILE_TAB_DATA.inbox.alerts[0]] }));
+    emit(
+      producer.updateComponents({
+        surfaceId: sid,
+        components: mobileComponents(pageTitle, 'streaming'),
+      }),
+    );
+
+    await wait(delay, signal);
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/openCount', value: 3 }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/openDelta', value: '-2 vs 1h' }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/ackMinutes', value: 3.1 }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/alerts', value: MOBILE_TAB_DATA.inbox.alerts }));
+
+    await wait(delay, signal);
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/statusLabel', value: 'Synced' }));
+    emit(
+      producer.updateComponents({
+        surfaceId: sid,
+        components: mobileComponents(pageTitle, 'updated'),
+      }),
+    );
+
+    return { surfaceId: sid, catalogId: MASON_MOBILE_CATALOG_ID };
   }
 
   // Default: Dashboard flow
@@ -773,6 +1038,107 @@ export async function handleMockAction({
         surfaceId: sid,
         path: '/newsletter/description',
         value: `Action "${name}" confirmed via A2UI HTTP/SSE round-trip.`,
+      }),
+    );
+    return;
+  }
+
+  if (name === 'mobile_switch_tab') {
+    const currentTab =
+      typeof context.currentTab === 'string'
+        ? context.currentTab
+        : typeof dataModel?.mobile?.activeTab === 'string'
+          ? dataModel.mobile.activeTab
+          : 'inbox';
+    const currentIdx = MOBILE_TAB_ORDER.indexOf(currentTab);
+    const nextTab = MOBILE_TAB_ORDER[(currentIdx + 1) % MOBILE_TAB_ORDER.length];
+    const tabPayload = MOBILE_TAB_DATA[nextTab] ?? MOBILE_TAB_DATA.inbox;
+
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/activeTab', value: nextTab }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/sectionTitle', value: tabPayload.sectionTitle }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/listHeading', value: tabPayload.listHeading }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/statusLabel', value: `Tab: ${nextTab}` }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/alerts', value: tabPayload.alerts }));
+    emit(
+      producer.updateComponents({
+        surfaceId: sid,
+        components: mobileComponents('On-Call Companion', 'updated'),
+      }),
+    );
+    return;
+  }
+
+  if (name === 'mobile_select_alert' || name === 'mobile_ack_top') {
+    const currentAlerts = Array.isArray(dataModel?.alerts) ? dataModel.alerts : MOBILE_TAB_DATA.inbox.alerts;
+    let ackedOne = false;
+    const nextAlerts = currentAlerts.map((item) => {
+      if (!ackedOne && item && item.badge !== 'Acked') {
+        ackedOne = true;
+        return { ...item, badge: 'Acked' };
+      }
+      return item;
+    });
+    const prevOpen = typeof dataModel?.mobile?.openCount === 'number' ? dataModel.mobile.openCount : 3;
+    const nextOpen = ackedOne ? Math.max(0, prevOpen - 1) : prevOpen;
+
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/alerts', value: nextAlerts }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/openCount', value: nextOpen }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/openDelta', value: 'Acked' }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/statusLabel', value: 'Acknowledged' }));
+    emit(
+      producer.updateComponents({
+        surfaceId: sid,
+        components: mobileComponents('On-Call Companion', 'updated'),
+      }),
+    );
+    return;
+  }
+
+  if (name === 'mobile_open_sheet') {
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/sheetOpen', value: true }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/statusLabel', value: 'Triage Open' }));
+    emit(
+      producer.updateComponents({
+        surfaceId: sid,
+        components: mobileComponents('On-Call Companion', 'updated'),
+      }),
+    );
+    return;
+  }
+
+  if (name === 'mobile_sheet_action') {
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/sheetOpen', value: false }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/statusLabel', value: 'Runbook Dispatched' }));
+    emit(
+      producer.updateComponents({
+        surfaceId: sid,
+        components: mobileComponents('On-Call Companion', 'updated'),
+      }),
+    );
+    return;
+  }
+
+  if (name === 'mobile_escalate') {
+    const currentAlerts = Array.isArray(dataModel?.alerts) ? dataModel.alerts : MOBILE_TAB_DATA.inbox.alerts;
+    const nextAlerts = [
+      {
+        id: `alert-esc-${currentAlerts.length + 1}`,
+        label: 'Escalated Pager · Core API',
+        subtitle: 'Paged secondary on-call',
+        icon: 'bell',
+        badge: 'SEV-1',
+        chevron: true,
+      },
+      ...currentAlerts,
+    ];
+    const prevOpen = typeof dataModel?.mobile?.openCount === 'number' ? dataModel.mobile.openCount : 3;
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/alerts', value: nextAlerts }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/openCount', value: prevOpen + 1 }));
+    emit(producer.updateDataModel({ surfaceId: sid, path: '/mobile/statusLabel', value: 'Escalated' }));
+    emit(
+      producer.updateComponents({
+        surfaceId: sid,
+        components: mobileComponents('On-Call Companion', 'updated'),
       }),
     );
   }

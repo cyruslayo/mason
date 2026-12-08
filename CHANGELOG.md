@@ -2,6 +2,16 @@
 
 All notable changes to `mason-design-system` are documented in this file.
 
+## [1.4.3] - 2026-12-08
+
+### Added
+- **Agent Studio Mobile Pack (`MASON_MOBILE_CATALOG_ID`):** Added the 4th A2UI v0.9.1 pack (`mobile`) across `examples/agent-studio/shared/mock-scenarios.mjs`, `browser-mock-fetch.ts`, `server/server.mjs`, `server/llm-provider.mjs`, and the Studio UI, streaming `<fx-app-shell>`, `<fx-stat-card>`, `<fx-carousel>`, `<fx-list>`, `<fx-bottom-nav>`, `<fx-action-sheet>`, and `<fx-fab>` with interactive delta updates and 0-divergence `replayWeaverTrace()` support.
+- **`390×844` Device-Frame Toggle:** Added a `Full` | `Mobile 390×844` viewport frame toggle to the Agent Studio stage toolbar (auto-switching on `Mobile` / `Dashboard` / `Editorial` pack changes while allowing manual override) with a rounded phone bezel and status-bar pill.
+
+### Changed
+- **Normalized `package.json` `bin` Paths (`npm pkg fix`):** Normalized `"bin"` entries to `"bin/mason.mjs"` so `npm pack --dry-run` emits zero `bin` cleanup warnings while preserving `repository.url` for npm Sigstore provenance.
+- **GitHub Actions Upgrade:** Upgraded `actions/checkout@v4` -> `@v5` and `actions/setup-node@v4` -> `@v5` across `.github/workflows/ci.yml`, `pages.yml`, and `publish.yml`, and aligned workflows on Node `24` (ensuring npm `11.5.1+` for OIDC Trusted Publishing).
+
 ## [1.4.2] - 2026-12-07
 
 ### Added

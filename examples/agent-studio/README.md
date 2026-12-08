@@ -11,6 +11,7 @@ Live agentic reference application connecting **`mason/weaver` (`v1.1.0`)** and 
   - `mock-agent.mjs`: Thin Node wrapper over `../shared/mock-scenarios.mjs` honoring `MOCK_DELAY_MS`.
   - `llm-provider.mjs`: Pluggable live LLM streaming adapter supporting OpenAI (and OpenAI-compatible endpoints via `LLM_BASE_URL`), Google Gemini, and Anthropic Claude. Uses `getMasonPrompt()` from `mason-design-system/weaver/catalogs` (`mode: "create"` on first turn, `"edit"` on follow-ups), strips Markdown code fences via `JsonlDecoder`, validates every envelope against a server-side `WeaverRuntime` built with `MASON_CATALOGS`, and performs a 1-shot self-repair retry using `describeWeaverError()` on validation failure.
 - **Frontend (`examples/agent-studio/src/`):**
+  - Supports all 4 A2UI v0.9.1 packs (`Dashboard`, `Core`, `Editorial`, and `Mobile`), with a `Full` | `Mobile 390×844` device-frame toggle on the live stage toolbar that auto-activates the `390×844` phone bezel for the `Mobile` pack.
   - Dogfoods `<fx-navbar>`, `<fx-split-pane>`, `<fx-chat-thread>`, `<fx-button-group>`, `<fx-tabs>`, `<fx-chip>`, `<fx-copy-button>`, `<fx-shader-surface>`, `<fx-command-palette>`, `<fx-empty-state>`, and `<fx-toast-stack>` with zero HTML sinks.
   - Connects `createMasonWebRuntime()` + `createA2UITransportSession()` + `createBrowserA2UIHttpSseTransport()` + `createWeaverTraceRecorder()` + `replayWeaverTrace()`.
 

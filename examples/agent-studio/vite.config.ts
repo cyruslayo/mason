@@ -12,6 +12,7 @@ export default defineConfig(({ command }) => ({
       'mason/tokens.css': path.resolve(__dirname, '../../src/tokens/tokens.css'),
       'mason/weaver': path.resolve(__dirname, '../../src/weaver/index.ts'),
       'mason/kinetic': path.resolve(__dirname, '../../src/entries/kinetic.ts'),
+      'mason-design-system/weaver/catalogs': path.resolve(__dirname, '../../src/weaver/catalogs-entry.ts'),
       mason: path.resolve(__dirname, '../../src/index.ts'),
     },
   },

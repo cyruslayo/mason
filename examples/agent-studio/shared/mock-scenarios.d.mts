@@ -1,7 +1,8 @@
 export const MASON_CORE_CATALOG_ID: string;
 export const MASON_DASHBOARD_CATALOG_ID: string;
 export const MASON_EDITORIAL_CATALOG_ID: string;
-export const PACK_NAMES: readonly ['dashboard', 'core', 'editorial'];
+export const MASON_MOBILE_CATALOG_ID: string;
+export const PACK_NAMES: readonly ['dashboard', 'core', 'editorial', 'mobile'];
 
 export interface MockStreamOptions {
   prompt?: string;
