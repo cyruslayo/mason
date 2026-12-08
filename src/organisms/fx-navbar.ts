@@ -548,7 +548,7 @@ export class FxNavbar extends FxElement {
     const drawer = document.createElement('fx-drawer') as FxDrawer;
     drawer.setAttribute('side', 'right');
     drawer.setAttribute('size', 'sm');
-    drawer.setAttribute('title', this.getAttribute('brand-label') ?? 'Menu');
+    drawer.setAttribute('heading', this.getAttribute('brand-label') ?? 'Menu');
 
     this.drawerList = document.createElement('ul');
     this.drawerList.className = 'drawer-nav';

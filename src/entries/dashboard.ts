@@ -47,7 +47,7 @@ import { FxStatCard } from '../molecules/fx-stat-card';
 import { FxBadge } from '../atoms/fx-badge';
 import { FxTabs } from '../molecules/fx-tabs';
 import { FxToastStack, toast } from '../molecules/fx-toast-stack';
-import type { ToastOptions, ToastHandle } from '../molecules/fx-toast-stack';
+import type { ToastOptions, ToastHandle, ToastVariant } from '../molecules/fx-toast-stack';
 import { FxDialog } from '../molecules/fx-dialog';
 import { FxDrawer } from '../molecules/fx-drawer';
 import { FxButton } from '../atoms/fx-button';
@@ -108,6 +108,7 @@ export {
 export type {
   ToastOptions,
   ToastHandle,
+  ToastVariant,
   PopoverPlacement,
   PopoverTriggerMode,
   SelectMobileSheet,
@@ -189,6 +190,27 @@ registerDashboard();
 
 declare global {
   interface HTMLElementTagNameMap {
+    'fx-breadcrumb': FxBreadcrumb;
+    'fx-calendar': FxCalendar;
+    'fx-checkbox': FxCheckbox;
+    'fx-chip': FxChip;
+    'fx-close-button': FxCloseButton;
+    'fx-copy-button': FxCopyButton;
+    'fx-date-picker': FxDatePicker;
+    'fx-empty-state': FxEmptyState;
+    'fx-featured-icon': FxFeaturedIcon;
+    'fx-icon': FxIcon;
+    'fx-input': FxInput;
+    'fx-kbd': FxKbd;
+    'fx-link': FxLink;
+    'fx-menu': FxMenu;
+    'fx-multi-select': FxMultiSelect;
+    'fx-number-flow': FxNumberFlow;
+    'fx-pagination': FxPagination;
+    'fx-search-input': FxSearchInput;
+    'fx-skeleton': FxSkeleton;
+    'fx-spinner': FxSpinner;
+    'fx-tooltip': FxTooltip;
     'fx-navbar': FxNavbar;
     'fx-sidebar': FxSidebar;
     'fx-page-header': FxPageHeader;

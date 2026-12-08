@@ -81,6 +81,16 @@ test('mason init --dir <tmp> --skills --yes detects React + shadcn, writes setup
     // Real init writes setup CSS, JSX d.ts, 4 skills, and merges .mcp.json while preserving App.tsx & other MCP servers
     const real = runMason(['init', '--dir', tmpDir, '--skills', '--yes', '--json']);
     assert.equal(real.status, 0);
+    const realJson = JSON.parse(real.stdout);
+    assert.ok(Array.isArray(realJson.nextSteps) && realJson.nextSteps.length > 0);
+    for (const step of realJson.nextSteps) {
+      assert.equal(
+        /\bnpx\s+mason\s+/.test(step),
+        false,
+        `Bare "npx mason " found in nextSteps: ${step}`,
+      );
+    }
+    assert.ok(realJson.nextSteps.some((s) => s.includes('npx mason-design-system')));
     assert.ok(fs.existsSync(path.join(tmpDir, 'src', 'mason.setup.css')));
     assert.ok(fs.existsSync(path.join(tmpDir, 'src', 'mason-jsx.d.ts')));
     for (const skill of ['mason-migrate', 'mason-build', 'mason-mobile', 'mason-weaver']) {
@@ -119,6 +129,10 @@ export function Bad() {
       <fx-btn>Save</fx-btn>
       <fx-data-table></fx-data-table>
       <fx-hero title="Oops"></fx-hero>
+      <fx-dialog title="Old"></fx-dialog>
+      <fx-drawer title="Old"></fx-drawer>
+      <fx-alert title="Old"></fx-alert>
+      <fx-empty-state title="Old"></fx-empty-state>
     </div>
   );
 }
@@ -140,6 +154,18 @@ export function Bad() {
     assert.equal(unknownErr.suggestion, 'fx-button');
     assert.ok(errorRules.has('unimported-tag'));
     assert.ok(errorRules.has('house-rule-5-title-shadow'));
+    const titleShadowTags = new Set(
+      badReport.errors.filter((e) => e.rule === 'house-rule-5-title-shadow').map((e) => e.tag),
+    );
+    assert.ok(titleShadowTags.has('fx-hero'));
+    const heroErr = badReport.errors.find(
+      (e) => e.rule === 'house-rule-5-title-shadow' && e.tag === 'fx-hero',
+    );
+    assert.equal(heroErr.preferredAttr, 'headline');
+    assert.ok(titleShadowTags.has('fx-dialog'));
+    assert.ok(titleShadowTags.has('fx-drawer'));
+    assert.ok(titleShadowTags.has('fx-alert'));
+    assert.ok(titleShadowTags.has('fx-empty-state'));
     assert.ok(errorRules.has('unsafe-html-sink'));
     assert.ok(warnRules.has('accent-contrast-hazard'));
     assert.ok(warnRules.has('missing-tokens-css'));

@@ -773,7 +773,7 @@ export class FxDataTable extends FxElement {
       this.emptyEl.hidden = false;
       const empty = document.createElement('fx-empty-state');
       empty.setAttribute('icon', 'search');
-      empty.setAttribute('title', this.emptyTitle());
+      empty.setAttribute('heading', this.emptyTitle());
       empty.setAttribute('description', 'Try adjusting your filters or adding new records.');
       empty.setAttribute('compact', '');
       this.emptyEl.append(empty);

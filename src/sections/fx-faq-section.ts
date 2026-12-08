@@ -155,7 +155,7 @@ const content = `
     <div class="body" part="body">
       <fx-search-input class="search" part="search" placeholder="Search questions…" clearable hidden></fx-search-input>
       <fx-accordion class="list" part="list"></fx-accordion>
-      <fx-empty-state class="empty" part="empty" compact icon="search" title="No matching questions" description="Try a different search term." hidden></fx-empty-state>
+      <fx-empty-state class="empty" part="empty" compact icon="search" heading="No matching questions" description="Try a different search term." hidden></fx-empty-state>
     </div>
   </section>
 `;

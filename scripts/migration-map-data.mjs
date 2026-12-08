@@ -418,7 +418,7 @@ export const MIGRATION_PATTERNS = [
       destructive: 'variant="danger"',
       confirmKeyword: 'confirmText (type-to-confirm)',
     },
-    notes: 'Prefer await confirmDialog({ heading, variant: "danger", confirmText: "DELETE" }) returning Promise<boolean>. Never use title="...".',
+    notes: 'Prefer await confirmDialog({ heading, variant: "danger", confirmLabel: "Delete" }) returning Promise<boolean>; add confirmText: "DELETE" only for opt-in type-to-confirm irreversible actions. Never use title="...".',
   },
   {
     id: 'sheet-drawer',
@@ -1067,10 +1067,10 @@ export const MIGRATION_PATTERNS = [
     targets: ['fx-hero'],
     subpath: 'mason-design-system/sections',
     propsMap: {
-      title: 'heading (House Rule #5)',
-      subtitle: 'subheading',
+      title: 'headline (House Rule #5)',
+      subtitle: 'subheadline',
     },
-    notes: 'CRITICAL: Use heading="..." (never title="...") and heading-level="1" for page H1.',
+    notes: 'CRITICAL: Use headline="..." (never title="...") and heading-level="1" for page H1.',
   },
   {
     id: 'pricing-table',

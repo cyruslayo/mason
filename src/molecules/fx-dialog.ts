@@ -14,6 +14,16 @@ import '../atoms/fx-close-button';
 type DialogSize = 'sm' | 'md' | 'lg';
 
 const SIZES: readonly DialogSize[] = ['sm', 'md', 'lg'];
+type RequestCloseReason = 'escape' | 'backdrop' | 'close-button' | 'drag';
+
+const deepActiveElement = (): HTMLElement | null => {
+  if (typeof document === 'undefined') return null;
+  let active: Element | null = document.activeElement;
+  while (active && active.shadowRoot && active.shadowRoot.activeElement) {
+    active = active.shadowRoot.activeElement;
+  }
+  return active instanceof HTMLElement ? active : null;
+};
 
 const styles = `
   :host {
@@ -124,6 +134,8 @@ const styles = `
   }
 
   .body {
+    flex: 1;
+    min-height: 0;
     padding: 4px 20px 20px;
     overflow-y: auto;
     color: var(--fx-ink-muted);
@@ -178,7 +190,7 @@ export class FxDialog extends FxElement {
   static override readonly delegatesFocus: boolean = false;
 
   static get observedAttributes(): string[] {
-    return ['open', 'title', 'description', 'size', 'dismissible'];
+    return ['open', 'heading', 'title', 'description', 'size', 'dismissible'];
   }
 
   private dialog!: HTMLDialogElement;
@@ -194,6 +206,7 @@ export class FxDialog extends FxElement {
   private isOpenState = false;
   private closing = false;
   private didInit = false;
+  private previousFocus: HTMLElement | null = null;
 
   protected styles(): string {
     return styles;
@@ -217,10 +230,29 @@ export class FxDialog extends FxElement {
     this.descriptionEl.id = `${this.uid}-description`;
 
     this.closeButton.addEventListener('fx-close', this.onCloseClick);
+    this.dialog.addEventListener('keydown', this.onKeyDown);
     this.dialog.addEventListener('cancel', this.onCancel);
     this.dialog.addEventListener('click', this.onBackdropClick);
     this.dialog.addEventListener('close', this.onNativeClose);
     this.footerSlot.addEventListener('slotchange', this.updateFooter);
+  }
+
+  public get open(): boolean {
+    return this.flag('open');
+  }
+
+  public set open(next: boolean) {
+    if (next) this.setAttribute('open', '');
+    else this.removeAttribute('open');
+  }
+
+  public get heading(): string {
+    return this.getAttribute('heading') ?? '';
+  }
+
+  public set heading(next: string) {
+    if (next) this.setAttribute('heading', next);
+    else this.removeAttribute('heading');
   }
 
   public show(): void {
@@ -231,6 +263,10 @@ export class FxDialog extends FxElement {
   public hide(reason = 'api'): void {
     if (!this.isOpenState) return;
     this.closeDown(reason);
+  }
+
+  public close(reason = 'api'): void {
+    this.hide(reason);
   }
 
   public get isOpen(): boolean {
@@ -249,7 +285,7 @@ export class FxDialog extends FxElement {
   protected sync(): void {
     if (!this.dialog) return;
 
-    const title = this.getAttribute('title') ?? '';
+    const title = this.getAttribute('heading') || this.getAttribute('title') || '';
     const description = this.getAttribute('description') ?? '';
     const dismissible = this.isDismissible();
 
@@ -291,6 +327,7 @@ export class FxDialog extends FxElement {
   private openUp(animate: boolean): void {
     if (this.isOpenState) return;
     this.isOpenState = true;
+    this.previousFocus = deepActiveElement();
     this.dialog.removeAttribute('data-closing');
 
     try {
@@ -373,6 +410,8 @@ export class FxDialog extends FxElement {
     if (this.dialog.open) this.dialog.close();
     if (this.hasAttribute('open')) this.removeAttribute('open');
 
+    this.restoreFocus();
+
     this.dispatchEvent(
       new CustomEvent('fx-close', {
         detail: { reason },
@@ -382,18 +421,54 @@ export class FxDialog extends FxElement {
     );
   }
 
+  private restoreFocus(): void {
+    const restore = this.previousFocus;
+    this.previousFocus = null;
+    if (restore && restore.isConnected) {
+      try {
+        restore.focus({ preventScroll: true });
+      } catch {
+        // Ignore if element is no longer focusable.
+      }
+    }
+  }
+
+  private dispatchRequestClose(reason: RequestCloseReason): boolean {
+    const reqEvent = new CustomEvent('fx-request-close', {
+      bubbles: true,
+      composed: true,
+      cancelable: true,
+      detail: { reason },
+    });
+    return this.dispatchEvent(reqEvent);
+  }
+
   private onCloseClick = (event: Event): void => {
     event.stopPropagation();
-    this.closeDown('close');
+    if (!this.dispatchRequestClose('close-button')) return;
+    this.closeDown('close-button');
+  };
+
+  private onKeyDown = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape') return;
+    if (event.defaultPrevented) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!this.isDismissible()) return;
+    if (!this.dispatchRequestClose('escape')) return;
+    this.closeDown('escape');
   };
 
   private onCancel = (event: Event): void => {
     event.preventDefault();
-    if (this.isDismissible()) this.closeDown('escape');
+    if (!this.isDismissible()) return;
+    if (!this.dispatchRequestClose('escape')) return;
+    this.closeDown('escape');
   };
 
   private onBackdropClick = (event: MouseEvent): void => {
     if (event.target === this.dialog && this.isDismissible()) {
+      if (!this.dispatchRequestClose('backdrop')) return;
       this.closeDown('backdrop');
     }
   };
@@ -402,6 +477,7 @@ export class FxDialog extends FxElement {
     if (this.isOpenState && !this.closing) {
       this.isOpenState = false;
       if (this.hasAttribute('open')) this.removeAttribute('open');
+      this.restoreFocus();
     }
   };
 }

@@ -132,7 +132,7 @@ const buildMobileShowcase = (viewport: 'mobile' | 'desktop'): HTMLElement => {
   drawer.setAttribute('side', 'bottom');
   drawer.setAttribute('detents', '0.3,0.6,0.9');
   drawer.setAttribute('detent', '1');
-  drawer.setAttribute('title', 'Thread Inspector');
+  drawer.setAttribute('heading', 'Thread Inspector');
   const drawerBody = document.createElement('p');
   drawerBody.style.margin = '0';
   drawerBody.textContent = 'Drag the handle to snap across 30%, 60%, and 90% detents.';

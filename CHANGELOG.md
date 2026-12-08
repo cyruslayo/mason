@@ -2,6 +2,18 @@
 
 All notable changes to `mason-design-system` are documented in this file.
 
+## [1.4.4] - 2026-12-08
+
+### Added
+- **Canonical `heading` Attribute & Property (`fx-dialog`, `fx-drawer`, `fx-alert`, `fx-empty-state`):** Added `heading` / `heading=` without setting `title` on the host element, while keeping `title=` as a backwards-compatible fallback.
+- **Cancelable `fx-request-close` & Shadow-Piercing Focus Return:** Dispatches cancelable `fx-request-close` (`detail: { reason }`) on user dismiss (`escape`, `backdrop`, `close-button`, `drag`) for `fx-dialog` and `fx-drawer`, respects nested `defaultPrevented` Escape events, and restores focus across Shadow DOM boundaries on `fx-dialog` close.
+- **Warning Toast Variant (`<fx-toast-stack>`, `toast.show()`):** Added `variant: 'warning'` using semantic warning tokens in the polite `role="status"` live region, and exported `ToastVariant`.
+- **Safe `value-prefix` Alias (`<fx-stat-card>`):** Added `value-prefix` / `valuePrefix` to avoid shadowing `Element.prefix` (with `prefix=` preserved as a fallback).
+
+### Fixed
+- **Subpath `.d.ts` Parity:** Declared all transitive dependency tags in `HTMLElementTagNameMap` across `src/entries/*.ts` so every `(subpath, tag)` in `dist/custom-elements.json` `subpathTags` is present in `dist/entries/<subpath>.d.ts`.
+- **Manifest, CLI & Docs Accuracy:** Emitted `fx-confirm`, `fx-cancel`, and `fx-request-close` into `dist/custom-elements.json`, extended `mason audit` House Rule #5 checks to `fx-dialog`/`fx-drawer`/`fx-alert`/`fx-empty-state` (and `headline` on `fx-hero`), updated `confirmDialog()` delete docs, and replaced bare `npx mason` with `npx mason-design-system`.
+
 ## [1.4.3] - 2026-12-08
 
 ### Added

@@ -213,7 +213,7 @@ const buildDialog = (): { trigger: HTMLElement; dialog: HTMLElement } => {
   trigger.setAttribute('data-testid', 'dialog-trigger');
 
   const dialog = document.createElement('fx-dialog');
-  dialog.setAttribute('title', 'Share feedback');
+  dialog.setAttribute('heading', 'Share feedback');
   dialog.setAttribute('description', 'Batch 3A controls, composed inside a 3B dialog.');
   dialog.setAttribute('size', 'md');
 
@@ -293,7 +293,7 @@ const buildShowcase = (): HTMLElement => {
 
   const alert = document.createElement('fx-alert');
   alert.setAttribute('variant', 'info');
-  alert.setAttribute('title', 'Composed from parallel branches');
+  alert.setAttribute('heading', 'Composed from parallel branches');
   setFlag(alert, 'dismissible', true);
   alert.textContent =
     'Breadcrumb, search, menu, stat card, media pill and dialog came from three independent worktrees and render together with no glue code.';

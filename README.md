@@ -62,12 +62,12 @@ Drop `mason-design-system` into any existing app using the zero-dependency `maso
 
 ```bash
 npx -y mason-design-system init   # Detect framework/UI lib, write mason.setup.css, mason-jsx.d.ts, .mcp.json & skills
-npx mason info fx-tree-view
-npx mason map AlertDialog --from shadcn
-npx mason map --tokens --from tailwind
-npx mason audit --strict
-npx mason skills install --target auto
-npx mason mcp --print-config      # Print .mcp.json / Codex client config snippet
+npx mason-design-system info fx-tree-view
+npx mason-design-system map AlertDialog --from shadcn
+npx mason-design-system map --tokens --from tailwind
+npx mason-design-system audit --strict
+npx mason-design-system skills install --target auto
+npx mason-design-system mcp --print-config      # Print .mcp.json / Codex client config snippet
 ```
 
 ### Built-In Stdio MCP Server (`npx mason-design-system mcp`)

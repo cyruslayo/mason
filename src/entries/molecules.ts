@@ -21,7 +21,7 @@ import { FxSurface } from '../atoms/fx-surface';
 import { FxTabs } from '../molecules/fx-tabs';
 import { FxDropdown } from '../molecules/fx-dropdown';
 import { FxToastStack, toast } from '../molecules/fx-toast-stack';
-import type { ToastOptions, ToastHandle } from '../molecules/fx-toast-stack';
+import type { ToastOptions, ToastHandle, ToastVariant } from '../molecules/fx-toast-stack';
 import { FxCombobox } from '../molecules/fx-combobox';
 import { FxFormField } from '../molecules/fx-form-field';
 import { FxRating } from '../molecules/fx-rating';
@@ -136,6 +136,7 @@ export {
 export type {
   ToastOptions,
   ToastHandle,
+  ToastVariant,
   SwipeAction,
   SwipeActionVariant,
   ActionSheetItem,
@@ -231,6 +232,21 @@ registerMolecules();
 
 declare global {
   interface HTMLElementTagNameMap {
+    'fx-avatar': FxAvatar;
+    'fx-badge': FxBadge;
+    'fx-chip': FxChip;
+    'fx-close-button': FxCloseButton;
+    'fx-color-swatch': FxColorSwatch;
+    'fx-copy-button': FxCopyButton;
+    'fx-icon': FxIcon;
+    'fx-icon-button': FxIconButton;
+    'fx-input': FxInput;
+    'fx-kbd': FxKbd;
+    'fx-link': FxLink;
+    'fx-number-flow': FxNumberFlow;
+    'fx-slider': FxSlider;
+    'fx-spinner': FxSpinner;
+    'fx-surface': FxSurface;
     'fx-tabs': FxTabs;
     'fx-dropdown': FxDropdown;
     'fx-toast-stack': FxToastStack;

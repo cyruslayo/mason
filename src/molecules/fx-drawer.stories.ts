@@ -34,7 +34,7 @@ const createPanel = (args: DrawerArgs): { wrap: HTMLElement; drawer: FxDrawer } 
   const trigger = makeButton(`Open ${args.side} drawer`);
 
   const drawer = document.createElement('fx-drawer') as FxDrawer;
-  drawer.setAttribute('title', args.title);
+  drawer.setAttribute('heading', args.title);
   drawer.setAttribute('side', args.side);
   drawer.setAttribute('size', args.size);
   if (!args.dismissible) drawer.setAttribute('dismissible', 'false');

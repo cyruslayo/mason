@@ -12,13 +12,13 @@ Replace an incumbent UI library with `mason-design-system` (`<fx-*>`) screen by 
 1. Install and initialize Mason in the target repo (also registers `mcpServers.mason` in `.mcp.json`):
    ```bash
    npm install mason-design-system
-   npx mason init
+   npx mason-design-system init
    ```
 2. **Prefer Mason MCP tools when connected** (`mason` MCP server), falling back to CLI when MCP is not enabled:
-   - Crosswalk & tokens: call `map_from_library({ from: "shadcn" })` and `map_from_library({ from: "shadcn", tokens: true })` (fallback: `npx mason map --from shadcn --json` / `npx mason map --tokens --from shadcn`).
+   - Crosswalk & tokens: call `map_from_library({ from: "shadcn" })` and `map_from_library({ from: "shadcn", tokens: true })` (fallback: `npx mason-design-system map --from shadcn --json` / `npx mason-design-system map --tokens --from shadcn`).
    - Supported `--from` values: `shadcn`, `mui`, `chakra`, `bootstrap`, `ionic`, `html`.
 3. Inspect any target element before writing markup:
-   - Call `get_component({ tag: "fx-data-table" })` or `search_components({ query: "table" })` (fallback: `npx mason info fx-data-table`).
+   - Call `get_component({ tag: "fx-data-table" })` or `search_components({ query: "table" })` (fallback: `npx mason-design-system info fx-data-table`).
 
 ## Phase 2: Theme & Shell First
 
@@ -37,16 +37,16 @@ Replace an incumbent UI library with `mason-design-system` (`<fx-*>`) screen by 
 
 1. **Forms & Pickers:** Replace inputs with `<fx-form-field>` + `<fx-input>`, `<fx-textarea>`, `<fx-select>`, `<fx-combobox>`, `<fx-multi-select>`, `<fx-checkbox>`, `<fx-toggle>`, `<fx-date-picker mode="range" presets>`.
 2. **Tables & Bulk Actions:** Replace tables with `<fx-data-table selectable>` paired with `<fx-bulk-bar>`.
-3. **Dialogs & Notifications:** Replace `AlertDialog` / `window.confirm` with `await confirmDialog({ heading, variant: 'danger', confirmText: 'DELETE' })` and toasts with `toast.show({ title, variant })`.
+3. **Dialogs & Notifications:** Replace `AlertDialog` / `window.confirm` with `await confirmDialog({ heading, variant: 'danger', confirmLabel: 'Delete' })` (add `confirmText: 'DELETE'` as an opt-in type-to-confirm gate for irreversible actions) and toasts with `toast.show({ title, variant })`.
 4. **Mobile Touch Rows:** Replace `IonList` / `IonItemSliding` with `<fx-list>`, `<fx-list-item>`, `<fx-swipe-row>`, `<fx-action-sheet>`, and `<fx-pull-to-refresh>`.
 5. **Minimal Subpath Imports:** Import only the smallest subpath needed (`mason-design-system/dashboard`, `mason-design-system/mobile`, `mason-design-system/atoms`, etc.) instead of the full barrel when optimizing bundle size.
 6. **Obey House Rules #1–#5:**
-   - Never pass `title="..."` on `<fx-hero>`, `<fx-navbar>`, `<fx-list-item>`, `<fx-action-sheet>`, `<fx-popover>`, `<fx-confirm-dialog>`, or `<fx-description-list>` — use `heading="..."` (or `page-title="..."` on `<fx-navbar>`).
+   - Never pass `title="..."` on `<fx-hero>` (use `headline="..."`), `<fx-navbar>` (use `page-title="..."`), or `<fx-dialog>`, `<fx-drawer>`, `<fx-alert>`, `<fx-empty-state>`, `<fx-list-item>`, `<fx-action-sheet>`, `<fx-popover>`, `<fx-confirm-dialog>`, `<fx-description-list>` (use `heading="..."`). Use `value-prefix="..."` on `<fx-stat-card>`.
    - Never use `innerHTML` / `outerHTML` / `insertAdjacentHTML`; use `textContent` and DOM APIs.
 
 ## Phase 4: Legacy Style Removal & Verification
 
 1. Remove unused CSS/component imports from the incumbent UI library only after all screens using them are migrated.
 2. Run the static auditor in strict mode and fix every error/warning:
-   - Call `audit_workspace({ strict: true })` via MCP (fallback: `npx mason audit --strict`).
+   - Call `audit_workspace({ strict: true })` via MCP (fallback: `npx mason-design-system audit --strict`).
 3. Visually verify both `data-theme="dark"` and `data-theme="light"` at desktop (`1440px`) and mobile (`390px`) widths with zero horizontal overflow.

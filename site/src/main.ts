@@ -400,7 +400,7 @@ const mobileNavDrawer = document.createElement('fx-drawer');
 mobileNavDrawer.className = 'mobile-nav-drawer';
 mobileNavDrawer.setAttribute('side', 'left');
 mobileNavDrawer.setAttribute('size', 'sm');
-mobileNavDrawer.setAttribute('title', 'Mason Explorer');
+mobileNavDrawer.setAttribute('heading', 'Mason Explorer');
 
 const closeMobileDrawer = (): void => {
   mobileNavDrawer.removeAttribute('open');

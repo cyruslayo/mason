@@ -21,7 +21,7 @@ const create = (args: StatArgs): HTMLElement => {
   const node = document.createElement('fx-stat-card');
   node.setAttribute('label', args.label);
   node.setAttribute('value', String(args.value));
-  if (args.prefix) node.setAttribute('prefix', args.prefix);
+  if (args.prefix) node.setAttribute('value-prefix', args.prefix);
   if (args.suffix) node.setAttribute('suffix', args.suffix);
   node.setAttribute('decimals', String(args.decimals));
   if (args.delta) node.setAttribute('delta', args.delta);

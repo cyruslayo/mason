@@ -140,6 +140,31 @@ registerOrganisms();
 
 declare global {
   interface HTMLElementTagNameMap {
+    'fx-avatar': FxAvatar;
+    'fx-badge': FxBadge;
+    'fx-breadcrumb': FxBreadcrumb;
+    'fx-calendar': FxCalendar;
+    'fx-checkbox': FxCheckbox;
+    'fx-chip': FxChip;
+    'fx-close-button': FxCloseButton;
+    'fx-date-picker': FxDatePicker;
+    'fx-drawer': FxDrawer;
+    'fx-empty-state': FxEmptyState;
+    'fx-featured-icon': FxFeaturedIcon;
+    'fx-icon': FxIcon;
+    'fx-icon-button': FxIconButton;
+    'fx-kbd': FxKbd;
+    'fx-link': FxLink;
+    'fx-menu': FxMenu;
+    'fx-multi-select': FxMultiSelect;
+    'fx-number-flow': FxNumberFlow;
+    'fx-pagination': FxPagination;
+    'fx-search-input': FxSearchInput;
+    'fx-skeleton': FxSkeleton;
+    'fx-spinner': FxSpinner;
+    'fx-surface': FxSurface;
+    'fx-time': FxTime;
+    'fx-tooltip': FxTooltip;
     'fx-command-palette': FxCommandPalette;
     'fx-navbar': FxNavbar;
     'fx-sidebar': FxSidebar;

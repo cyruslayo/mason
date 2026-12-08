@@ -65,11 +65,11 @@ export const MOLECULE_SPECS: ComponentSpec[] = [
     summary: 'Inline status callout with semantic icon, title, and optional dismiss control.',
     subpath: 'mason/molecules',
     storybookId: 'molecules-alert--info',
-    htmlSnippet: '<fx-alert variant="info" title="Subpath Ready">All 2,506 Lucide icons resolve locally.</fx-alert>',
+    htmlSnippet: '<fx-alert variant="info" heading="Subpath Ready">All 2,506 Lucide icons resolve locally.</fx-alert>',
     mount(stage) {
       const alert = document.createElement('fx-alert');
       alert.setAttribute('variant', 'info');
-      alert.setAttribute('title', 'Subpath-safe asset resolution');
+      alert.setAttribute('heading', 'Subpath-safe asset resolution');
       alert.setAttribute('dismissible', '');
       alert.textContent = 'Explorer and Storybook both resolve Lucide SVGs relative to document.baseURI.';
       alert.style.width = '100%';
@@ -344,10 +344,10 @@ export const MOLECULE_SPECS: ComponentSpec[] = [
     summary: 'Top-layer modal dialog with spring entrance and backdrop blur.',
     subpath: 'mason/dashboard',
     storybookId: 'molecules-dialog--default',
-    htmlSnippet: '<fx-dialog title="Publish Pages" description="Deploy Explorer + Storybook."></fx-dialog>',
+    htmlSnippet: '<fx-dialog heading="Publish Pages" description="Deploy Explorer + Storybook."></fx-dialog>',
     mount(stage) {
       const dlg = document.createElement('fx-dialog');
-      dlg.setAttribute('title', 'Deploy to GitHub Pages');
+      dlg.setAttribute('heading', 'Deploy to GitHub Pages');
       dlg.setAttribute('description', 'Publishes dist-site/ and storybook-static/ into dist-pages/.');
       dlg.setAttribute('dismissible', '');
 
@@ -377,11 +377,11 @@ export const MOLECULE_SPECS: ComponentSpec[] = [
     summary: 'Edge-anchored slide-over panel with spring physics and focus trapping.',
     subpath: 'mason/dashboard',
     storybookId: 'molecules-drawer--right',
-    htmlSnippet: '<fx-drawer side="right" title="Inspector"></fx-drawer>',
+    htmlSnippet: '<fx-drawer side="right" heading="Inspector"></fx-drawer>',
     mount(stage) {
       const drw = document.createElement('fx-drawer');
       drw.setAttribute('side', 'right');
-      drw.setAttribute('title', 'Token Inspector');
+      drw.setAttribute('heading', 'Token Inspector');
       drw.setAttribute('dismissible', '');
       const p = document.createElement('p');
       p.style.margin = '0';
@@ -430,11 +430,11 @@ export const MOLECULE_SPECS: ComponentSpec[] = [
     summary: 'Centered empty/zero-results placeholder with icon, copy, and action slot.',
     subpath: 'mason/molecules',
     storybookId: 'molecules-empty-state--default',
-    htmlSnippet: '<fx-empty-state icon="search" title="No matches" description="Try another query."></fx-empty-state>',
+    htmlSnippet: '<fx-empty-state icon="search" heading="No matches" description="Try another query."></fx-empty-state>',
     mount(stage) {
       const es = document.createElement('fx-empty-state');
       es.setAttribute('icon', 'lucide:sparkles');
-      es.setAttribute('title', 'No matching filters');
+      es.setAttribute('heading', 'No matching filters');
       es.setAttribute('description', 'Clear your active filters or search across all 108 components.');
       const btn = document.createElement('fx-button');
       btn.setAttribute('size', 'sm');

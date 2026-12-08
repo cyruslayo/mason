@@ -5,7 +5,7 @@ import { playError, playSuccess, playTick } from '../tokens/audio';
 import { MOTION, duration, prefersReducedMotion, springVars } from '../tokens/motion';
 
 type ToastPosition = 'bottom-right' | 'top-right' | 'bottom-center';
-type ToastVariant = 'info' | 'success' | 'danger';
+export type ToastVariant = 'info' | 'success' | 'warning' | 'danger';
 
 export interface ToastOptions {
   title: string;
@@ -31,6 +31,7 @@ const positions: readonly ToastPosition[] = ['bottom-right', 'top-right', 'botto
 const ICONS: Record<ToastVariant, string> = {
   info: `<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v4"/><circle cx="8" cy="4.9" r="0.85" fill="currentColor" stroke="none"/></svg>`,
   success: `<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.4 8.5 6.5 11.6 12.7 4.9"/></svg>`,
+  warning: `<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.4 14.2 13.2H1.8Z"/><path d="M8 6.4v3.1"/><circle cx="8" cy="11.4" r="0.7" fill="currentColor" stroke="none"/></svg>`,
   danger: `<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M5.9 5.9 10.1 10.1M10.1 5.9 5.9 10.1"/></svg>`,
 };
 
@@ -108,8 +109,16 @@ const stackStyles = `
     background: var(--fx-accent, #5e6ad2);
   }
 
+  .toast[data-variant="warning"] {
+    background: color-mix(in srgb, var(--fx-warning, var(--fx-warning-text, #f59e0b)) 6%, var(--fx-surface-elevated, #121316));
+  }
+
   .toast[data-variant="success"] .accent {
     background: var(--fx-success, #30a46c);
+  }
+
+  .toast[data-variant="warning"] .accent {
+    background: var(--fx-warning-text, #fbbf24);
   }
 
   .toast[data-variant="danger"] .accent {
@@ -129,6 +138,10 @@ const stackStyles = `
 
   .toast[data-variant="success"] .icon {
     color: var(--fx-success, #30a46c);
+  }
+
+  .toast[data-variant="warning"] .icon {
+    color: var(--fx-warning-text, #fbbf24);
   }
 
   .toast[data-variant="danger"] .icon {
@@ -227,6 +240,10 @@ const stackStyles = `
 
   .toast[data-variant="success"] .progress-bar {
     background: var(--fx-success, #30a46c);
+  }
+
+  .toast[data-variant="warning"] .progress-bar {
+    background: var(--fx-warning-text, #fbbf24);
   }
 
   .toast[data-variant="danger"] .progress-bar {

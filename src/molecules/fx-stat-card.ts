@@ -161,6 +161,7 @@ export class FxStatCard extends FxElement {
     return [
       'label',
       'value',
+      'value-prefix',
       'prefix',
       'suffix',
       'decimals',
@@ -213,6 +214,15 @@ export class FxStatCard extends FxElement {
     this.area.setAttribute('fill', `url(#${id})`);
   }
 
+  public get valuePrefix(): string {
+    return this.getAttribute('value-prefix') ?? '';
+  }
+
+  public set valuePrefix(next: string) {
+    if (next) this.setAttribute('value-prefix', next);
+    else this.removeAttribute('value-prefix');
+  }
+
   public get agentState(): AgentState {
     return normalizeAgentState(this.getAttribute('agent-state'));
   }
@@ -251,7 +261,11 @@ export class FxStatCard extends FxElement {
     this.labelEl.textContent = this.getAttribute('label') ?? '';
 
     setAttr(this.flow, 'value', String(value));
-    setAttr(this.flow, 'prefix', this.getAttribute('prefix') ?? '');
+    setAttr(
+      this.flow,
+      'prefix',
+      this.getAttribute('value-prefix') ?? this.getAttribute('prefix') ?? '',
+    );
     setAttr(this.flow, 'suffix', this.getAttribute('suffix') ?? '');
     setAttr(this.flow, 'decimals', String(decimals));
 

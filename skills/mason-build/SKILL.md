@@ -21,8 +21,8 @@ Always import `mason-design-system/tokens.css` once at the app root and set `dat
 
 When the `mason` MCP server is connected, prefer `get_template({ slug: "saas-app-shell" })`, `search_components(...)`, `get_component({ tag: "fx-tree-view" })`, and `get_tokens(...)`; otherwise use the CLI:
 ```bash
-npx mason info saas-app-shell
-npx mason info fx-tree-view
+npx mason-design-system info saas-app-shell
+npx mason-design-system info fx-tree-view
 ```
 Available templates: `saas-app-shell`, `mobile-pwa`, `workspace-settings`, `auth-onboarding`, `ai-workspace`.
 
@@ -48,6 +48,6 @@ if (ok) toast.show({ title: 'Deployment started', variant: 'success' });
 
 ## 5. House Rules & Pre-Flight Audit
 
-- Never use `title="..."` on `<fx-hero>`, `<fx-navbar>`, `<fx-list-item>`, `<fx-action-sheet>`, `<fx-popover>`, `<fx-confirm-dialog>`, or `<fx-description-list>` (use `heading="..."` or `page-title="..."`).
+- Never use `title="..."` on `<fx-hero>` (use `headline="..."`), `<fx-navbar>` (use `page-title="..."`), or `<fx-dialog>`, `<fx-drawer>`, `<fx-alert>`, `<fx-empty-state>`, `<fx-list-item>`, `<fx-action-sheet>`, `<fx-popover>`, `<fx-confirm-dialog>`, `<fx-description-list>` (use `heading="..."`). Use `value-prefix="..."` on `<fx-stat-card>`.
 - Always pair `--fx-accent` with `--fx-on-accent` in CSS overrides.
-- Run `audit_workspace({ strict: true })` via MCP (fallback: `npx mason audit --strict`) before shipping.
+- Run `audit_workspace({ strict: true })` via MCP (fallback: `npx mason-design-system audit --strict`) before shipping.

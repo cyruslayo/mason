@@ -24,7 +24,7 @@ const actionButton = (label: string, variant: 'primary' | 'secondary', slot = 'a
 const create = (args: EmptyArgs): HTMLElement => {
   const node = document.createElement('fx-empty-state');
   node.setAttribute('icon', args.icon);
-  node.setAttribute('title', args.title);
+  node.setAttribute('heading', args.title);
   node.setAttribute('description', args.description);
   setFlag(node, 'compact', args.compact);
   if (args.actions) {
@@ -93,7 +93,7 @@ export const CustomVisual: Story = {
     const wrapper = stage({ align: 'stretch' });
 
     const node = document.createElement('fx-empty-state');
-    node.setAttribute('title', 'Nothing to chart');
+    node.setAttribute('heading', 'Nothing to chart');
     node.setAttribute('description', 'Connect a data source to render your first series.');
 
     const visual = document.createElement('fx-icon');

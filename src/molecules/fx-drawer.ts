@@ -19,6 +19,7 @@ type DrawerSize = 'sm' | 'md' | 'lg';
 
 const SIDES: readonly DrawerSide[] = ['right', 'left', 'top', 'bottom'];
 const SIZES: readonly DrawerSize[] = ['sm', 'md', 'lg'];
+type RequestCloseReason = 'escape' | 'backdrop' | 'close-button' | 'drag';
 
 const deepActiveElement = (): HTMLElement | null => {
   if (typeof document === 'undefined') return null;
@@ -270,6 +271,7 @@ export class FxDrawer extends FxElement {
     return [
       'open',
       'side',
+      'heading',
       'title',
       'size',
       'dismissible',
@@ -331,6 +333,7 @@ export class FxDrawer extends FxElement {
     this.titleEl.id = `${this.uid}-title`;
 
     this.closeButton.addEventListener('fx-close', this.onCloseClick);
+    this.dialog.addEventListener('keydown', this.onKeyDown);
     this.dialog.addEventListener('cancel', this.onCancel);
     this.dialog.addEventListener('click', this.onBackdropClick);
     this.dialog.addEventListener('close', this.onNativeClose);
@@ -342,6 +345,24 @@ export class FxDrawer extends FxElement {
     this.handle.addEventListener('pointercancel', this.onPointerUp);
   }
 
+  public get open(): boolean {
+    return this.flag('open');
+  }
+
+  public set open(next: boolean) {
+    if (next) this.setAttribute('open', '');
+    else this.removeAttribute('open');
+  }
+
+  public get heading(): string {
+    return this.getAttribute('heading') ?? '';
+  }
+
+  public set heading(next: string) {
+    if (next) this.setAttribute('heading', next);
+    else this.removeAttribute('heading');
+  }
+
   public show(): void {
     if (this.isOpenState && !this.closing) return;
     this.setAttribute('open', '');
@@ -350,6 +371,10 @@ export class FxDrawer extends FxElement {
   public hide(reason = 'api'): void {
     if (!this.isOpenState) return;
     this.requestClose(reason, false);
+  }
+
+  public close(reason = 'api'): void {
+    this.hide(reason);
   }
 
   public get isOpen(): boolean {
@@ -428,7 +453,7 @@ export class FxDrawer extends FxElement {
   protected sync(): void {
     if (!this.dialog) return;
 
-    const title = this.getAttribute('title') ?? '';
+    const title = this.getAttribute('heading') || this.getAttribute('title') || '';
     const dismissible = this.isDismissible();
 
     this.titleEl.textContent = title;
@@ -672,6 +697,16 @@ export class FxDrawer extends FxElement {
     );
   }
 
+  private dispatchRequestClose(reason: RequestCloseReason): boolean {
+    const reqEvent = new CustomEvent('fx-request-close', {
+      bubbles: true,
+      composed: true,
+      cancelable: true,
+      detail: { reason },
+    });
+    return this.dispatchEvent(reqEvent);
+  }
+
   private attachViewportListeners(): void {
     if (this.viewportListening || this.safeSide() !== 'bottom') return;
     if (typeof window === 'undefined' || !window.visualViewport) return;
@@ -700,17 +735,31 @@ export class FxDrawer extends FxElement {
 
   private onCloseClick = (event: Event): void => {
     event.stopPropagation();
-    this.requestClose('close', false);
+    if (!this.dispatchRequestClose('close-button')) return;
+    this.requestClose('close-button', false);
+  };
+
+  private onKeyDown = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape') return;
+    if (event.defaultPrevented) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!this.isDismissible()) return;
+    if (!this.dispatchRequestClose('escape')) return;
+    this.requestClose('escape', false);
   };
 
   private onCancel = (event: Event): void => {
     event.preventDefault();
-    if (this.isDismissible()) this.requestClose('escape', false);
+    if (!this.isDismissible()) return;
+    if (!this.dispatchRequestClose('escape')) return;
+    this.requestClose('escape', false);
   };
 
   private onBackdropClick = (event: MouseEvent): void => {
     if (!this.isModal()) return;
     if (event.target === this.dialog && this.isDismissible()) {
+      if (!this.dispatchRequestClose('backdrop')) return;
       this.requestClose('backdrop', false);
     }
   };
@@ -720,6 +769,15 @@ export class FxDrawer extends FxElement {
       this.isOpenState = false;
       this.detachViewportListeners();
       if (this.hasAttribute('open')) this.removeAttribute('open');
+      const restore = this.previousFocus;
+      this.previousFocus = null;
+      if (restore && restore.isConnected) {
+        try {
+          restore.focus({ preventScroll: true });
+        } catch {
+          // Ignore if element is no longer focusable.
+        }
+      }
     }
   };
 
@@ -839,7 +897,7 @@ export class FxDrawer extends FxElement {
       (this.dragOffset > height * DRAWER_MOTION.dragDismissRatio ||
         velocity > flickPxPerSec);
 
-    if (shouldDismiss) {
+    if (shouldDismiss && this.dispatchRequestClose('drag')) {
       this.dragSpring?.destroy();
       this.dragSpring = null;
       this.requestClose('drag', true);
@@ -874,7 +932,7 @@ export class FxDrawer extends FxElement {
         this.commitDetentDrag(currentIdx - 1, detents, -velocity);
         return;
       }
-      if (this.isDismissible()) {
+      if (this.isDismissible() && this.dispatchRequestClose('drag')) {
         this.requestClose('drag', true);
         return;
       }
@@ -884,7 +942,8 @@ export class FxDrawer extends FxElement {
 
     if (
       this.dragDownOffset > minH * DRAWER_DETENT_MOTION.dragDismissRatio &&
-      this.isDismissible()
+      this.isDismissible() &&
+      this.dispatchRequestClose('drag')
     ) {
       this.requestClose('drag', true);
       return;

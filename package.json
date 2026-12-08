@@ -1,6 +1,6 @@
 {
   "name": "mason-design-system",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "description": "Framework-agnostic Web Components (<fx-*>) built for kinetic interfaces, OKLCH materiality, and live A2UI agent streams.",
   "license": "MIT",
   "type": "module",

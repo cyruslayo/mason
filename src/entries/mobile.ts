@@ -36,7 +36,7 @@ import { FxBadge } from '../atoms/fx-badge';
 import { FxToggle } from '../atoms/fx-toggle';
 import { FxAvatar } from '../atoms/fx-avatar';
 import { FxToastStack, toast } from '../molecules/fx-toast-stack';
-import type { ToastOptions, ToastHandle } from '../molecules/fx-toast-stack';
+import type { ToastOptions, ToastHandle, ToastVariant } from '../molecules/fx-toast-stack';
 
 export {
   FxAppShell,
@@ -72,6 +72,7 @@ export type {
   ActionSheetItem,
   ToastOptions,
   ToastHandle,
+  ToastVariant,
 };
 
 const MOBILE_TRANSITIVE_DEPS: ReadonlyArray<readonly [string, CustomElementConstructor]> = [
@@ -114,6 +115,11 @@ registerMobile();
 
 declare global {
   interface HTMLElementTagNameMap {
+    'fx-close-button': FxCloseButton;
+    'fx-icon': FxIcon;
+    'fx-pagination': FxPagination;
+    'fx-spinner': FxSpinner;
+    'fx-tooltip': FxTooltip;
     'fx-app-shell': FxAppShell;
     'fx-navbar': FxNavbar;
     'fx-sidebar': FxSidebar;

@@ -101,7 +101,16 @@ const content = `
 
 export class FxEmptyState extends FxElement {
   static get observedAttributes(): string[] {
-    return ['icon', 'title', 'description', 'compact'];
+    return ['icon', 'heading', 'title', 'description', 'compact'];
+  }
+
+  public get heading(): string {
+    return this.getAttribute('heading') ?? '';
+  }
+
+  public set heading(next: string) {
+    if (next) this.setAttribute('heading', next);
+    else this.removeAttribute('heading');
   }
 
   private glyph!: HTMLElement;
@@ -133,7 +142,8 @@ export class FxEmptyState extends FxElement {
 
     this.glyph.setAttribute('name', this.getAttribute('icon') ?? 'sparkles');
     this.glyph.setAttribute('size', this.flag('compact') ? 'lg' : 'xl');
-    this.titleEl.textContent = this.getAttribute('title') ?? '';
+    this.titleEl.textContent =
+      this.getAttribute('heading') || this.getAttribute('title') || '';
     this.descriptionEl.textContent = this.getAttribute('description') ?? '';
 
     this.refreshActions();

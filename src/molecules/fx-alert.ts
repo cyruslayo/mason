@@ -139,7 +139,16 @@ const content = `
 
 export class FxAlert extends FxElement {
   static get observedAttributes(): string[] {
-    return ['variant', 'title', 'dismissible'];
+    return ['variant', 'heading', 'title', 'dismissible'];
+  }
+
+  public get heading(): string {
+    return this.getAttribute('heading') ?? '';
+  }
+
+  public set heading(next: string) {
+    if (next) this.setAttribute('heading', next);
+    else this.removeAttribute('heading');
   }
 
   private alertEl!: HTMLDivElement;
@@ -187,7 +196,8 @@ export class FxAlert extends FxElement {
     setAttr(this, 'role', role);
 
     this.glyph.setAttribute('name', ICONS[variant]);
-    this.titleEl.textContent = this.getAttribute('title') ?? '';
+    this.titleEl.textContent =
+      this.getAttribute('heading') || this.getAttribute('title') || '';
     this.closeEl.hidden = !this.flag('dismissible');
 
     this.refreshAction();

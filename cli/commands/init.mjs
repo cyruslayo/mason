@@ -152,8 +152,8 @@ export function runInitCommand(_args, flags) {
     actions,
     nextSteps: [
       `Import './${cssRel}' and '${recommendedSubpath}' in your app entry`,
-      `Run \`npx mason map --from ${detected.primaryUiLibrary}\` to translate existing components`,
-      'Run `npx mason audit` after replacing screens to verify imports & House Rules',
+      `Run \`npx mason-design-system map --from ${detected.primaryUiLibrary}\` to translate existing components`,
+      'Run `npx mason-design-system audit` after replacing screens to verify imports & House Rules',
     ],
   };
 

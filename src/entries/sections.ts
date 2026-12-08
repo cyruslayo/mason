@@ -133,6 +133,36 @@ registerSections();
 
 declare global {
   interface HTMLElementTagNameMap {
+    'fx-accordion': FxAccordion;
+    'fx-accordion-item': FxAccordionItem;
+    'fx-avatar': FxAvatar;
+    'fx-avatar-group': FxAvatarGroup;
+    'fx-badge': FxBadge;
+    'fx-badge-group': FxBadgeGroup;
+    'fx-button': FxButton;
+    'fx-card': FxCard;
+    'fx-chip': FxChip;
+    'fx-close-button': FxCloseButton;
+    'fx-copy-button': FxCopyButton;
+    'fx-dialog': FxDialog;
+    'fx-divider': FxDivider;
+    'fx-empty-state': FxEmptyState;
+    'fx-featured-icon': FxFeaturedIcon;
+    'fx-icon': FxIcon;
+    'fx-icon-button': FxIconButton;
+    'fx-image': FxImage;
+    'fx-input': FxInput;
+    'fx-kbd': FxKbd;
+    'fx-link': FxLink;
+    'fx-number-flow': FxNumberFlow;
+    'fx-pagination': FxPagination;
+    'fx-progress': FxProgress;
+    'fx-rating': FxRating;
+    'fx-search-input': FxSearchInput;
+    'fx-spinner': FxSpinner;
+    'fx-surface': FxSurface;
+    'fx-time': FxTime;
+    'fx-toggle': FxToggle;
     'fx-announcement-bar': FxAnnouncementBar;
     'fx-hero': FxHero;
     'fx-editorial-menu': FxEditorialMenu;

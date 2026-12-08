@@ -320,7 +320,7 @@ const buildMobilePwa = (root: HTMLElement): void => {
 
   const drawer = document.createElement('fx-drawer') as FxDrawer;
   drawer.setAttribute('side', 'bottom');
-  drawer.setAttribute('title', 'Thread Details');
+  drawer.setAttribute('heading', 'Thread Details');
   drawer.setAttribute('detents', '0.4,0.8');
   drawer.setAttribute('detent', '0.4');
   const drawerBody = document.createElement('p');

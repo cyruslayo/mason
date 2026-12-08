@@ -150,6 +150,10 @@ function parseSiteTemplates() {
 const HOUSE_RULE_5_TAGS = new Set([
   'fx-hero',
   'fx-navbar',
+  'fx-dialog',
+  'fx-drawer',
+  'fx-alert',
+  'fx-empty-state',
   'fx-list-item',
   'fx-action-sheet',
   'fx-popover',
@@ -364,8 +368,10 @@ function extractComponentMetadata(sourcePath, className, tagName) {
 
   // 3. Events dispatched via new CustomEvent('fx-...') or emit('fx-...')
   const eventSet = new Set();
-  for (const m of raw.matchAll(/new\s+CustomEvent(?:<[^>]+>)?\(\s*['"](fx-[a-z0-9-]+)['"]/g)) {
-    eventSet.add(m[1]);
+  for (const m of raw.matchAll(/new\s+CustomEvent(?:<[^>]+>)?\(\s*([^,\n]+)/g)) {
+    for (const nameMatch of m[1].matchAll(/['"](fx-[a-z0-9-]+)['"]/g)) {
+      eventSet.add(nameMatch[1]);
+    }
   }
   for (const m of raw.matchAll(/\bemit\(\s*(?:this\s*,\s*)?['"](fx-[a-z0-9-]+)['"]/g)) {
     eventSet.add(m[1]);
@@ -402,7 +408,11 @@ function extractComponentMetadata(sourcePath, className, tagName) {
   const usesPageTitle = attrSet.has('page-title');
   const houseRules = [];
   if (HOUSE_RULE_5_TAGS.has(tagName) || usesHeading || usesPageTitle) {
-    const prop = usesPageTitle ? 'page-title' : 'heading';
+    const prop = usesPageTitle
+      ? 'page-title'
+      : attrSet.has('headline') && !usesHeading
+        ? 'headline'
+        : 'heading';
     houseRules.push({
       rule: 'noNativeTitleShadow',
       note: `Use \`${prop}="..."\` instead of \`title="..."\` (House Rule #5: never shadow native HTMLElement.title).`,
@@ -791,20 +801,20 @@ function buildLlmsTxt(manifest, tagMap, templates) {
   lines.push('3. Repaint interactive grids/calendars/tables in place (preserve focus).');
   lines.push('4. Filter `composedPath()` with `n instanceof Node` before `contains()`.');
   lines.push(
-    '5. Never shadow native `HTMLElement` properties (`title`, `hidden`, `remove`, `slot`, `prefix`): use `heading="..."` on `<fx-hero>`, `<fx-list-item>`, `<fx-action-sheet>`, `<fx-popover>`, `<fx-confirm-dialog>`, `<fx-description-list>` and `page-title="..."` on `<fx-navbar>`.',
+    '5. Never shadow native `HTMLElement` properties (`title`, `hidden`, `remove`, `slot`, `prefix`): use `headline="..."` on `<fx-hero>`, `heading="..."` on `<fx-dialog>`, `<fx-drawer>`, `<fx-alert>`, `<fx-empty-state>`, `<fx-list-item>`, `<fx-action-sheet>`, `<fx-popover>`, `<fx-confirm-dialog>`, `<fx-description-list>`, `page-title="..."` on `<fx-navbar>`, and `value-prefix="..."` on `<fx-stat-card>`.',
   );
   lines.push(
-    '- Imperative helpers: `await confirmDialog({ heading, variant: "danger", confirmText })` and `toast.show({ title, variant })`.',
+    '- Imperative helpers: `await confirmDialog({ heading, variant: "danger", confirmLabel: "Delete" })` (add `confirmText` only for opt-in type-to-confirm irreversible actions) and `toast.show({ title, variant })`.',
   );
   lines.push('');
   lines.push('## CLI & MCP Commands');
-  lines.push('- `npx mason init` — detect framework/UI library, create `mason.setup.css`, `mason-jsx.d.ts`, `.mcp.json`, install skills');
-  lines.push('- `npx mason info <tag-or-query>` — inspect attributes, events, slots, parts, and snippets');
-  lines.push('- `npx mason map <query> --from <shadcn|mui|chakra|bootstrap|ionic|html>` — component & `--tokens` crosswalk');
-  lines.push('- `npx mason audit [--strict]` — static check for unknown tags, missing imports, House Rule #5, and HTML sinks');
-  lines.push('- `npx mason skills install` — install `mason-migrate`, `mason-build`, `mason-mobile`, `mason-weaver`');
-  lines.push('- `npx mason mcp` — start zero-dependency stdio MCP server (6 tools, 4 resources, 4 prompts)');
-  lines.push('- `npx mason mcp --print-config` — print `.mcp.json` / client MCP config snippet');
+  lines.push('- `npx mason-design-system init` — detect framework/UI library, create `mason.setup.css`, `mason-jsx.d.ts`, `.mcp.json`, install skills');
+  lines.push('- `npx mason-design-system info <tag-or-query>` — inspect attributes, events, slots, parts, and snippets');
+  lines.push('- `npx mason-design-system map <query> --from <shadcn|mui|chakra|bootstrap|ionic|html>` — component & `--tokens` crosswalk');
+  lines.push('- `npx mason-design-system audit [--strict]` — static check for unknown tags, missing imports, House Rule #5, and HTML sinks');
+  lines.push('- `npx mason-design-system skills install` — install `mason-migrate`, `mason-build`, `mason-mobile`, `mason-weaver`');
+  lines.push('- `npx mason-design-system mcp` — start zero-dependency stdio MCP server (6 tools, 4 resources, 4 prompts)');
+  lines.push('- `npx mason-design-system mcp --print-config` — print `.mcp.json` / client MCP config snippet');
   lines.push('');
   lines.push('## 5 Full Page Templates');
   for (const tpl of templates) {

@@ -40,7 +40,7 @@ const createPanel = (args: DialogArgs): { wrap: HTMLElement; dialog: FxDialog } 
   const trigger = makeTrigger('Open dialog');
 
   const dialog = document.createElement('fx-dialog') as FxDialog;
-  dialog.setAttribute('title', args.title);
+  dialog.setAttribute('heading', args.title);
   dialog.setAttribute('description', args.description);
   dialog.setAttribute('size', args.size);
   if (!args.dismissible) dialog.setAttribute('dismissible', 'false');

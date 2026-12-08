@@ -26,7 +26,7 @@ const actionButton = (label: string): HTMLElement => {
 const create = (args: AlertArgs): HTMLElement => {
   const node = document.createElement('fx-alert');
   node.setAttribute('variant', args.variant);
-  node.setAttribute('title', args.title);
+  node.setAttribute('heading', args.title);
   setFlag(node, 'dismissible', args.dismissible);
   node.append(document.createTextNode(args.body));
   if (args.action) node.append(actionButton('View details'));

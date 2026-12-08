@@ -337,7 +337,7 @@ const renderBadge = ({ document, properties }: Input): Node => {
 const renderAlert = ({ document, properties, relationships }: Input): Node => {
   const alert = el(document, 'fx-alert');
   setAttr(alert, 'variant', oneOf(properties.variant, ['info', 'success', 'warning', 'danger'], 'info'));
-  setAttr(alert, 'title', asString(properties.title));
+  setAttr(alert, 'heading', asString(properties.title));
   const body = asOptionalString(properties.description);
   if (body !== undefined) alert.appendChild(text(document, body));
   for (const child of relationshipChildren(relationships, 'children')) alert.appendChild(child);
@@ -367,7 +367,7 @@ const renderIcon = ({ document, properties }: Input): Node => {
 const renderEmptyState = ({ document, properties }: Input): Node => {
   const empty = el(document, 'fx-empty-state');
   setAttr(empty, 'icon', asOptionalString(properties.icon) ?? 'sparkles');
-  setAttr(empty, 'title', asString(properties.title));
+  setAttr(empty, 'heading', asString(properties.title));
   setAttr(empty, 'description', asString(properties.description));
   return empty;
 };
@@ -656,7 +656,7 @@ const renderStatCard = ({ document, properties }: Input): Node => {
   const card = el(document, 'fx-stat-card');
   setAttr(card, 'label', asString(properties.label));
   card.setAttribute('value', String(asNumber(properties.value)));
-  setAttr(card, 'prefix', asOptionalString(properties.prefix));
+  setAttr(card, 'value-prefix', asOptionalString(properties.prefix));
   setAttr(card, 'suffix', asOptionalString(properties.suffix));
   const decimals = asOptionalNumber(properties.decimals);
   if (decimals !== undefined) card.setAttribute('decimals', String(decimals));

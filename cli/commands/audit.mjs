@@ -28,8 +28,12 @@ const SCAN_EXTS = new Set([
 ]);
 
 const HOUSE_RULE_5_ATTR = {
-  'fx-hero': 'heading',
+  'fx-hero': 'headline',
   'fx-navbar': 'page-title',
+  'fx-dialog': 'heading',
+  'fx-drawer': 'heading',
+  'fx-alert': 'heading',
+  'fx-empty-state': 'heading',
   'fx-list-item': 'heading',
   'fx-action-sheet': 'heading',
   'fx-popover': 'heading',

@@ -38,7 +38,19 @@ test('dist/custom-elements.json has schemaVersion 1.0.0 and all 123 <fx-*> decla
   const confirmDlg = byTag.get('fx-confirm-dialog');
   assert.ok(confirmDlg);
   assert.ok(confirmDlg.attributes.some((a) => a.name === 'heading'));
+  assert.ok(confirmDlg.events.some((e) => e.name === 'fx-confirm'));
+  assert.ok(confirmDlg.events.some((e) => e.name === 'fx-cancel'));
   assert.ok(confirmDlg.houseRules.some((r) => r.rule === 'noNativeTitleShadow'));
+
+  const dialogDecl = byTag.get('fx-dialog');
+  assert.ok(dialogDecl);
+  assert.ok(dialogDecl.attributes.some((a) => a.name === 'heading'));
+  assert.ok(dialogDecl.events.some((e) => e.name === 'fx-request-close'));
+
+  const drawerDecl = byTag.get('fx-drawer');
+  assert.ok(drawerDecl);
+  assert.ok(drawerDecl.attributes.some((a) => a.name === 'heading'));
+  assert.ok(drawerDecl.events.some((e) => e.name === 'fx-request-close'));
 
   const shader = byTag.get('fx-shader-surface');
   assert.ok(shader);
@@ -104,6 +116,26 @@ test('dist/llms.txt is concise and references all 123 tags and 5 templates', () 
   }
   for (const tpl of cem.mason.templates) {
     assert.ok(llms.includes(tpl.slug), `llms.txt missing template ${tpl.slug}`);
+  }
+  assert.equal(/\bnpx\s+mason\s+/.test(llms), false, 'dist/llms.txt must not contain bare "npx mason "');
+});
+
+test('every (subpath, tag) in custom-elements.json subpathTags is declared in dist/entries/<subpath>.d.ts', () => {
+  const cem = JSON.parse(fs.readFileSync(path.join(distDir, 'custom-elements.json'), 'utf8'));
+  const subpathTags = cem.mason?.subpathTags ?? {};
+
+  for (const [subpath, tags] of Object.entries(subpathTags)) {
+    if (subpath === 'mason-design-system') continue;
+    const entryName = subpath.replace('mason-design-system/', '');
+    const dtsPath = path.join(distDir, 'entries', `${entryName}.d.ts`);
+    assert.ok(fs.existsSync(dtsPath), `Missing entry declaration file ${dtsPath}`);
+    const dts = fs.readFileSync(dtsPath, 'utf8');
+    const missing = tags.filter((t) => !dts.includes(`'${t}':`) && !dts.includes(`"${t}":`));
+    assert.deepEqual(
+      missing,
+      [],
+      `${subpath} is missing HTMLElementTagNameMap declarations in ${entryName}.d.ts: ${missing.join(', ')}`,
+    );
   }
 });
 
