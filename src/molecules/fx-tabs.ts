@@ -62,7 +62,7 @@ const styles = `
     background: var(--fx-surface-elevated, #121316);
     border: 1px solid var(--fx-border, rgba(255, 255, 255, 0.08));
     box-shadow: var(--fx-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.18));
-    overflow: hidden;
+    overflow: visible;
     isolation: isolate;
   }
 
@@ -111,6 +111,8 @@ const styles = `
     align-items: stretch;
     gap: 2px;
     max-width: 100%;
+    padding: 4px;
+    margin: -4px;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -171,6 +173,8 @@ const styles = `
   .tab:focus-visible {
     outline: none;
     box-shadow: var(--fx-ring);
+    position: relative;
+    z-index: 2;
   }
 
   :host([variant="underline"]) .tab:focus-visible {

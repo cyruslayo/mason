@@ -90,7 +90,7 @@ const styles = `
 
   .dot:focus-visible {
     outline: none;
-    box-shadow: inset 0 0 0 2px var(--fx-accent-glow);
+    box-shadow: var(--fx-ring);
   }
 
   .dot:disabled {

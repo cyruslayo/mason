@@ -183,6 +183,7 @@ const styles = `
     background: color-mix(in srgb, var(--fx-danger) 88%, #000000 10%);
   }
 
+  :host([variant]) .trigger:focus-visible,
   .trigger:focus-visible {
     outline: none;
     box-shadow: var(--fx-ring), var(--fx-shadow-md);

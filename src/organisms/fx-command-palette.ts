@@ -347,6 +347,7 @@ const styles = `
 
   .row:focus-visible {
     outline: none;
+    box-shadow: var(--fx-ring);
   }
 
   .row-icon {

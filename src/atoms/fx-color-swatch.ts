@@ -35,8 +35,9 @@ const styles = `
   }
 
   .control:focus-visible {
-    outline: 2px solid var(--fx-accent, #5e6ad2);
-    outline-offset: 3px;
+    outline: none;
+    box-shadow: var(--fx-ring);
+    border-radius: var(--fx-radius-sm, 6px);
   }
 
   .swatch {

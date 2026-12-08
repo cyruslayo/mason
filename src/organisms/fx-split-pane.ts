@@ -74,10 +74,6 @@ const styles = `
     outline: none;
   }
 
-  .divider:focus-visible .hairline {
-    box-shadow: var(--fx-ring);
-  }
-
   /* Accent hairline that brightens on hover / drag / focus. */
   .hairline {
     position: absolute;
@@ -102,8 +98,7 @@ const styles = `
   }
 
   .divider[data-hover] .hairline,
-  .divider[data-drag] .hairline,
-  .divider:focus-visible .hairline {
+  .divider[data-drag] .hairline {
     background: var(--_accent);
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--_accent) 30%, transparent);
   }
@@ -112,6 +107,11 @@ const styles = `
     box-shadow:
       0 0 0 1px color-mix(in srgb, var(--_accent) 40%, transparent),
       0 0 12px color-mix(in srgb, var(--_accent) 45%, transparent);
+  }
+
+  .divider:focus-visible .hairline {
+    background: var(--_accent);
+    box-shadow: var(--fx-ring);
   }
 
   /* Grip pill. */

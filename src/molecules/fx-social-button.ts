@@ -124,9 +124,11 @@ const styles = `
     filter: brightness(1.06);
   }
 
+  :host(:not([theme])) .button:focus-visible,
+  :host([theme]) .button:focus-visible,
   .button:focus-visible {
     outline: none;
-    box-shadow: var(--fx-ring);
+    box-shadow: var(--fx-ring), var(--fx-shadow-sm);
   }
 
   :host([icon-only]) .button {

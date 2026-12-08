@@ -79,7 +79,7 @@ const styles = `
   }
 
   .control[data-error][data-focused] {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--fx-danger) 30%, transparent);
+    box-shadow: var(--fx-ring);
   }
 
   .control[data-disabled] {

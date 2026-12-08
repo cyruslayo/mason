@@ -205,12 +205,6 @@ const styles = `
     background: var(--fx-surface-hover);
   }
 
-  .action-btn:focus-visible,
-  .cancel-btn:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 2px var(--fx-accent);
-  }
-
   .action-btn[data-destructive="true"] {
     color: var(--fx-danger-text);
   }
@@ -243,6 +237,18 @@ const styles = `
 
   .cancel-btn:hover {
     background: var(--fx-surface-hover);
+  }
+
+  .action-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--fx-ring);
+    position: relative;
+    z-index: 1;
+  }
+
+  .cancel-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--fx-ring), var(--fx-shadow-sm);
   }
 
   @media (prefers-reduced-motion: reduce) {

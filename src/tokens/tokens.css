@@ -28,7 +28,7 @@
   --fx-agent-approval: rgba(245, 166, 35, 0.9);
   --fx-accent-subtle: rgba(79, 70, 229, 0.14);
 
-  --fx-ring: 0 0 0 1px var(--fx-surface-elevated), 0 0 0 4px var(--fx-accent-glow);
+  --fx-ring: 0 0 0 2px var(--fx-surface-elevated), 0 0 0 4px var(--fx-accent);
 
   --fx-font-sans:
     "Inter", "Inter Variable", ui-sans-serif, system-ui, -apple-system,
@@ -97,7 +97,7 @@
   --fx-agent-approval: rgba(245, 166, 35, 0.95);
   --fx-accent-subtle: rgba(79, 70, 229, 0.18);
 
-  --fx-ring: 0 0 0 1px var(--fx-surface-elevated), 0 0 0 4px var(--fx-accent-glow);
+  --fx-ring: 0 0 0 2px var(--fx-surface-elevated), 0 0 0 4px var(--fx-accent-text);
 
   --fx-sheen: linear-gradient(
     180deg,
@@ -127,8 +127,8 @@
     --fx-accent-text: color-mix(in oklch, var(--fx-accent) 60%, #000000);
     --fx-accent-glow: color-mix(in oklch, var(--fx-accent) 28%, transparent);
     --fx-accent-subtle: color-mix(in oklch, var(--fx-accent) 14%, transparent);
-    --fx-ring: 0 0 0 1px var(--fx-surface-elevated),
-      0 0 0 4px var(--fx-accent-glow);
+    --fx-ring: 0 0 0 2px var(--fx-surface-elevated),
+      0 0 0 4px var(--fx-accent);
     --fx-sheen: linear-gradient(
       180deg,
       color-mix(in oklch, var(--fx-ink) 5%, transparent) 0%,
@@ -146,8 +146,8 @@
     --fx-accent-text: color-mix(in oklch, var(--fx-accent) 62%, #ffffff);
     --fx-accent-glow: color-mix(in oklch, var(--fx-accent) 36%, transparent);
     --fx-accent-subtle: color-mix(in oklch, var(--fx-accent) 18%, transparent);
-    --fx-ring: 0 0 0 1px var(--fx-surface-elevated),
-      0 0 0 4px var(--fx-accent-glow);
+    --fx-ring: 0 0 0 2px var(--fx-surface-elevated),
+      0 0 0 4px var(--fx-accent-text);
     --fx-sheen: linear-gradient(
       180deg,
       color-mix(in oklch, var(--fx-ink) 12%, transparent) 0%,

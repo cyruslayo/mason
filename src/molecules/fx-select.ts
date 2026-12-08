@@ -148,7 +148,7 @@ const styles = `
   }
 
   :host([invalid]) .trigger:focus-visible {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--fx-danger, #e5484d) 28%, transparent);
+    box-shadow: var(--fx-ring);
   }
 
   .trigger:disabled {

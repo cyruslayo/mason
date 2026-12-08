@@ -31,8 +31,7 @@ const styles = `
   }
 
   .control:focus-visible {
-    outline: 2px solid var(--fx-accent, #5e6ad2);
-    outline-offset: 3px;
+    outline: none;
   }
 
   .control:disabled {
@@ -56,6 +55,12 @@ const styles = `
 
   :host(:not([checked])) .control:hover .ring {
     box-shadow: inset 0 0 0 1.5px var(--fx-ink-muted);
+  }
+
+  .control:focus-visible .ring,
+  :host([checked]) .control:focus-visible .ring,
+  :host(:not([checked])) .control:hover:focus-visible .ring {
+    box-shadow: var(--fx-ring), inset 0 0 0 1.5px var(--fx-accent, #5e6ad2);
   }
 
   .dot {

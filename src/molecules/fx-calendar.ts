@@ -178,7 +178,9 @@ const styles = `
 
   .cell:focus-visible {
     outline: none;
-    box-shadow: inset 0 0 0 1.5px var(--fx-accent, #5e6ad2);
+    box-shadow: var(--fx-ring);
+    position: relative;
+    z-index: 1;
   }
 
   .cell[aria-selected="true"] {

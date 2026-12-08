@@ -32,7 +32,14 @@ const styles = `
 
   .control {
     padding-right: 6px;
+  }
+
+  .wave-clip {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
     overflow: hidden;
+    pointer-events: none;
   }
 
   input {
@@ -105,7 +112,9 @@ const content = `
     <label class="label" part="label"></label>
     <span class="control" part="control">
       <input class="input" part="input" type="password" autocomplete="current-password" />
-      <span class="wave" part="wave" aria-hidden="true"></span>
+      <span class="wave-clip" aria-hidden="true">
+        <span class="wave" part="wave"></span>
+      </span>
       <button class="reveal" part="reveal" type="button" aria-pressed="false" aria-label="Show password">
         <fx-icon class="eye" size="sm"></fx-icon>
       </button>

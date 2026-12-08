@@ -133,6 +133,7 @@ const styles = `
     flex: 1;
     min-height: 0;
     margin-top: 6px;
+    margin-inline: -4px;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -144,7 +145,7 @@ const styles = `
     flex-direction: column;
     gap: 2px;
     margin: 0;
-    padding: 0;
+    padding: 4px;
     list-style: none;
   }
 
@@ -270,7 +271,7 @@ const styles = `
     flex-direction: column;
     gap: 1px;
     margin: 1px 0;
-    padding: 0;
+    padding: 4px;
     list-style: none;
     overflow: hidden;
   }

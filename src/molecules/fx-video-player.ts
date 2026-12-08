@@ -255,7 +255,7 @@ const styles = `
 
   .ctl:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px rgba(94, 106, 210, 0.8);
+    box-shadow: var(--fx-ring);
   }
 
   .ctl[hidden] { display: none; }

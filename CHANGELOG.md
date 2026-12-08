@@ -2,6 +2,17 @@
 
 All notable changes to `mason-design-system` are documented in this file.
 
+## [1.4.5] - 2026-12-08
+
+### Fixed
+- **WCAG 1.4.11 `--fx-ring` Contrast (`src/tokens/tokens.css`):** Updated default `--fx-ring` to `0 0 0 2px var(--fx-surface-elevated), 0 0 0 4px var(--fx-accent)` in Light theme (6.16:1–6.29:1) and `0 0 0 2px var(--fx-surface-elevated), 0 0 0 4px var(--fx-accent-text)` in Dark theme (6.23:1–6.53:1), preserving `--fx-accent` derivation and consumer `--fx-ring` overrides.
+- **Specificity & Cascade `:focus-visible` Clobbers:** Restored `var(--fx-ring)` across all variants and states in `fx-button` (`primary`, `secondary`, `ghost`), `fx-icon-button` (`primary`, `secondary`, `ghost`), `fx-fab` (`accent`, `surface`, `danger`), `fx-social-button` (`darkroom`, `brand`, default), `fx-radio-card` (checked + focused), `fx-stepper` (current step), `fx-split-pane` (divider hairline), `fx-action-sheet` (`action-btn`, `cancel-btn`), `fx-file-input` (`drop`), and `fx-checkbox` (hover + focused).
+- **Standardized `var(--fx-ring)` Propagation:** Replaced hardcoded `outline` / custom `box-shadow` focus rules and added missing `:focus-visible` rings in `fx-checkbox`, `fx-radio`, `fx-color-swatch`, `fx-rating`, `fx-pagination`, `fx-calendar`, `fx-list-item`, `fx-video-player`, `fx-select` (`[invalid]`), `fx-input` (`[data-error]`), `fx-tag-input` (`[data-error]`), `form-utils`, `fx-command-palette`, and `fx-feature-grid`.
+- **Unclipped Focus Rings (`overflow: hidden`):** Prevented outer `var(--fx-ring)` clipping in `fx-password-input` (`.wave-clip` wrapper), `fx-tabs` (`.bar` `overflow: visible` + `.tabs` padding/negative margin), and `fx-sidebar` (`.list` / `.children` padding + `.nav` negative inline margin).
+
+### Added
+- **Permanent Focus-Ring Regression Suite (`tests/focus-ring.test.mjs`):** Verifies Light/Dark `--fx-ring` WCAG 1.4.11 contrast (`>= 3:1`), `var(--fx-ring)` coverage across all audited interactive components, and zero CSS specificity/source-order `box-shadow` clobbers across all 123 `<fx-*>` components.
+
 ## [1.4.4] - 2026-12-08
 
 ### Added

@@ -193,6 +193,10 @@ const styles = `
     background: color-mix(in srgb, var(--_tone) 8%, var(--fx-surface-elevated, #121316));
   }
 
+  .step[data-status="current"] .marker-button:focus-visible {
+    box-shadow: var(--fx-ring);
+  }
+
   .step[data-status="complete"] .marker-button {
     border-color: var(--_tone);
     background: var(--_tone);

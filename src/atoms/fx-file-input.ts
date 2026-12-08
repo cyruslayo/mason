@@ -47,14 +47,14 @@ const styles = `
     border-color: var(--fx-ink-muted);
   }
 
-  .drop:focus-visible {
-    outline: none;
-    box-shadow: var(--fx-ring);
-  }
-
   .drop[data-dragging] {
     border-color: var(--fx-accent);
     background: color-mix(in srgb, var(--fx-accent) 7%, var(--fx-surface-elevated));
+    box-shadow: var(--fx-ring);
+  }
+
+  .drop:focus-visible {
+    outline: none;
     box-shadow: var(--fx-ring);
   }
 

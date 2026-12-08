@@ -50,7 +50,7 @@ const styles = `
 
   .row:focus-visible {
     outline: none;
-    box-shadow: inset 0 0 0 2px var(--fx-accent);
+    box-shadow: var(--fx-ring);
   }
 
   :host([disabled]) .row {

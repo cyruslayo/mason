@@ -42,16 +42,23 @@ const styles = `
     background: var(--fx-surface-hover, #1a1c20);
   }
 
-  .card:focus-visible {
-    outline: none;
-    box-shadow: var(--fx-ring);
-  }
-
   .card[aria-checked="true"] {
     border-color: var(--fx-accent);
     box-shadow:
       inset 0 0 0 1px color-mix(in srgb, var(--fx-accent) 55%, transparent),
       0 0 0 3px color-mix(in srgb, var(--fx-accent) 16%, transparent);
+  }
+
+  .card:focus-visible {
+    outline: none;
+    box-shadow: var(--fx-ring);
+  }
+
+  .card[aria-checked="true"]:focus-visible {
+    outline: none;
+    box-shadow:
+      var(--fx-ring),
+      inset 0 0 0 1px color-mix(in srgb, var(--fx-accent) 55%, transparent);
   }
 
   .card:disabled,

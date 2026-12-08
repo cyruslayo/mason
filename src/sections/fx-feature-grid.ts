@@ -174,6 +174,11 @@ const styles = `
     box-shadow: var(--fx-shadow-md, 0 8px 24px rgba(0, 0, 0, 0.24));
   }
 
+  .card[data-interactive]:focus-visible {
+    outline: none;
+    box-shadow: var(--fx-ring), var(--fx-shadow-md, 0 8px 24px rgba(0, 0, 0, 0.24));
+  }
+
   .icon-row {
     display: flex;
     align-items: center;

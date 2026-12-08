@@ -89,8 +89,9 @@ const styles = `
   }
 
   .star:focus-visible {
-    outline: 2px solid var(--fx-accent);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: var(--fx-ring);
+    border-radius: var(--fx-radius-sm, 6px);
   }
 
   :host([size="sm"]) .star {
