@@ -16,7 +16,7 @@ import type { AppShellMode, ShowBottomNav } from '../organisms/fx-app-shell';
 import { FxNavbar } from '../organisms/fx-navbar';
 import { FxSidebar } from '../organisms/fx-sidebar';
 import { FxBottomNav } from '../organisms/fx-bottom-nav';
-import type { BottomNavItem } from '../organisms/fx-bottom-nav';
+import type { BottomNavItem, BottomNavItemKind } from '../organisms/fx-bottom-nav';
 import { FxFab } from '../atoms/fx-fab';
 import type { FabAction } from '../atoms/fx-fab';
 import { FxList } from '../molecules/fx-list';
@@ -36,7 +36,12 @@ import { FxBadge } from '../atoms/fx-badge';
 import { FxToggle } from '../atoms/fx-toggle';
 import { FxAvatar } from '../atoms/fx-avatar';
 import { FxToastStack, toast } from '../molecules/fx-toast-stack';
-import type { ToastOptions, ToastHandle, ToastVariant } from '../molecules/fx-toast-stack';
+import type {
+  ToastOptions,
+  ToastHandle,
+  ToastVariant,
+  ToastPosition,
+} from '../molecules/fx-toast-stack';
 
 export {
   FxAppShell,
@@ -66,6 +71,7 @@ export type {
   AppShellMode,
   ShowBottomNav,
   BottomNavItem,
+  BottomNavItemKind,
   FabAction,
   SwipeAction,
   SwipeActionVariant,
@@ -73,6 +79,7 @@ export type {
   ToastOptions,
   ToastHandle,
   ToastVariant,
+  ToastPosition,
 };
 
 const MOBILE_TRANSITIVE_DEPS: ReadonlyArray<readonly [string, CustomElementConstructor]> = [

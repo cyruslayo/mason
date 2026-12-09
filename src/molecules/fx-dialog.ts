@@ -133,6 +133,15 @@ const styles = `
     margin: -4px -2px 0 0;
   }
 
+  /* Narrow phones always get a 44px close target, even when coarse-pointer
+     media emulation is unavailable. --fx-close-size on the host still wins. */
+  @media (max-width: 480px) {
+    .close {
+      --_size: 44px;
+      --_icon: 16px;
+    }
+  }
+
   .body {
     flex: 1;
     min-height: 0;

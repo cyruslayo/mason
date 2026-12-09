@@ -2,6 +2,17 @@
 
 All notable changes to `mason-design-system` are documented in this file.
 
+## [1.4.6] - 2026-12-09
+
+### Added
+- **`fx-bottom-nav` Actions, Links & Roving Focus (`src/organisms/fx-bottom-nav.ts`):** `BottomNavItem` now accepts `kind: 'nav' | 'action'`, `href`, and `ariaLabel`. Action items fire `CustomEvent('fx-action', { detail: { id, value, item } })` without changing `value`, moving the indicator, or firing `fx-change`; `href` nav items render `<a href>` with `aria-current="page"` and a cancelable `fx-change` so SPA routers can `preventDefault()`. Arrow keys/`Home`/`End` now move roving `tabindex` focus only (RTL-aware, wrapping, disabled-aware), while `Enter`/`Space` activate.
+- **Independent Bottom-Nav Label Tokens:** Public `--fx-bottom-nav-label-size|weight` and `--fx-bottom-nav-active-label-size|weight` custom properties plus `part="label"`, so inactive and active labels can be styled separately without disturbing the selection pill.
+- **`fx-sidebar` Default Body Slot (`src/organisms/fx-sidebar.ts`):** Added an unnamed `<slot>` inside the scrollable nav region between `header` and `footer`. Works standalone (empty `.list` collapses) or alongside `items`, with 4px padding parity so slotted focus rings are never clipped.
+- **`top-center` / `bottom-center` Toasts & Offset Tokens (`src/molecules/fx-toast-stack.ts`):** Exported `ToastPosition` union now includes `top-center` (and `bottom-center`), with horizontal centering that cannot overflow `390px`. Added public `--fx-toast-offset-top`, `--fx-toast-offset-bottom`, and `--fx-toast-offset-inline` (top/bottom include `env(safe-area-inset-*)`); all `top-*` stacks now enter from above and exit upward.
+- **Public `--fx-close-size` Token (`fx-close-button`, `fx-dialog`, `fx-drawer`):** Documented hit-target override that always beats `size` variants, defaulting to `34px` (`44px` on `@media (pointer: coarse)` and on `<=480px` dialog/drawer viewports). `fx-dialog` and `fx-drawer` inherit it directly to their internal close button.
+- **`fx-drawer` Detents Hardening:** `detents` now accepts `half` / `full` keywords alongside explicit ratios (`detents="half,full"` === `"0.5,0.92"`); the drag handle is a focusable `role="slider"` with `aria-label`, `aria-valuenow/valuetext`, `--fx-ring` focus, and keyboard `ArrowUp`/`ArrowDown`/`Home`/`End`/`Enter`/`Space` detent cycling. Drawer bodies now scroll independently (`overflow-x: hidden`, contained overscroll) at half and full detents.
+- **Manifest & Regression Coverage:** `dist/custom-elements.json` now documents `fx-action`, bottom-nav item shape/tokens, the sidebar default slot, `top-center`, `--fx-toast-offset-*`, `--fx-close-size`, and drawer detents; `dist/tokens.json` gained `componentTokens`, and `dist/llms.txt` gained a Mobile Shell Ergonomics section. Added `tests/mobile-shell-ergonomics.test.mjs` (static + real-Chromium) covering every item above.
+
 ## [1.4.5] - 2026-12-08
 
 ### Fixed

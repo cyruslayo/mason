@@ -4,7 +4,11 @@ import { FxElement } from '../atoms/base';
 import { playError, playSuccess, playTick } from '../tokens/audio';
 import { MOTION, duration, prefersReducedMotion, springVars } from '../tokens/motion';
 
-type ToastPosition = 'bottom-right' | 'top-right' | 'bottom-center';
+export type ToastPosition =
+  | 'bottom-right'
+  | 'top-right'
+  | 'bottom-center'
+  | 'top-center';
 export type ToastVariant = 'info' | 'success' | 'warning' | 'danger';
 
 export interface ToastOptions {
@@ -26,7 +30,12 @@ export interface ToastHandle {
 const DEFAULT_DURATION = 4500;
 const EXIT_DURATION = 0.22;
 
-const positions: readonly ToastPosition[] = ['bottom-right', 'top-right', 'bottom-center'];
+const positions: readonly ToastPosition[] = [
+  'bottom-right',
+  'top-right',
+  'bottom-center',
+  'top-center',
+];
 
 const ICONS: Record<ToastVariant, string> = {
   info: `<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v4"/><circle cx="8" cy="4.9" r="0.85" fill="currentColor" stroke="none"/></svg>`,
@@ -37,12 +46,18 @@ const ICONS: Record<ToastVariant, string> = {
 
 const stackStyles = `
   :host {
+    /* Public offsets applied to every anchored position. */
+    --fx-toast-offset-top: calc(16px + env(safe-area-inset-top, 0px));
+    --fx-toast-offset-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    --fx-toast-offset-inline: 16px;
+
     position: fixed;
     z-index: 2147483000;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    width: min(360px, calc(100vw - 32px));
+    width: min(360px, calc(100vw - 2 * var(--fx-toast-offset-inline)));
+    max-width: calc(100vw - 2 * var(--fx-toast-offset-inline));
     pointer-events: none;
     font-family: var(--fx-font-sans, system-ui, sans-serif);
     color: var(--fx-ink, #f7f8f8);
@@ -50,25 +65,33 @@ const stackStyles = `
 
   :host([position="bottom-right"]),
   :host(:not([position])) {
-    right: 16px;
-    bottom: 16px;
+    right: var(--fx-toast-offset-inline);
+    bottom: var(--fx-toast-offset-bottom);
     align-items: stretch;
   }
 
   :host([position="top-right"]) {
-    right: 16px;
-    top: 16px;
+    right: var(--fx-toast-offset-inline);
+    top: var(--fx-toast-offset-top);
     align-items: stretch;
   }
 
   :host([position="bottom-center"]) {
     left: 50%;
-    bottom: 16px;
+    bottom: var(--fx-toast-offset-bottom);
     transform: translateX(-50%);
     align-items: stretch;
   }
 
-  :host([position="top-right"]) .toast {
+  :host([position="top-center"]) {
+    left: 50%;
+    top: var(--fx-toast-offset-top);
+    transform: translateX(-50%);
+    align-items: stretch;
+  }
+
+  :host([position="top-right"]) .toast,
+  :host([position="top-center"]) .toast {
     --_enter-offset: -16px;
   }
 
@@ -250,7 +273,8 @@ const stackStyles = `
     background: var(--fx-danger, #e5484d);
   }
 
-  :host([position="top-right"]) .progress {
+  :host([position="top-right"]) .progress,
+  :host([position="top-center"]) .progress {
     top: 0;
     bottom: auto;
   }
@@ -295,6 +319,11 @@ export class FxToastStack extends FxElement {
     if (!position || !positions.includes(position as ToastPosition)) {
       this.setAttribute('position', 'bottom-right');
     }
+  }
+
+  /** Top-anchored stacks slide down on enter and up on exit. */
+  private isTopPosition(): boolean {
+    return (this.getAttribute('position') ?? '').startsWith('top');
   }
 
   /** Programmatic entry point used by the module-level `toast` helper too. */
@@ -480,7 +509,7 @@ export class FxToastStack extends FxElement {
     }
 
     const spring = springVars('toast');
-    const upward = this.getAttribute('position') === 'top-right';
+    const upward = this.isTopPosition();
     const offset = MOTION.toastTravel * (upward ? -1 : 1);
 
     // Toast.exode: opacity 0 → 1 by 0.16s, y 66 → 48 over 0.46s, scale
@@ -553,7 +582,7 @@ export class FxToastStack extends FxElement {
       return;
     }
 
-    const upward = this.getAttribute('position') === 'top-right';
+    const upward = this.isTopPosition();
     const offset = MOTION.toastTravel * (upward ? -1 : 1);
 
     gsap.killTweensOf(toast);

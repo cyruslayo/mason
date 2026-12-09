@@ -30,11 +30,25 @@ const deepActiveElement = (): HTMLElement | null => {
   return active instanceof HTMLElement ? active : null;
 };
 
+/**
+ * Detent syntax: comma-separated viewport ratios in `(0.15, 0.98]`, optionally
+ * using the `half` (0.5) and `full` (0.92) keywords.
+ * e.g. `detents="half,full"` or `detents="0.4,0.75,0.92"`.
+ */
+const DETENT_KEYWORDS: Readonly<Record<string, number>> = {
+  half: 0.5,
+  full: 0.92,
+};
+
 const parseDetents = (raw: string | null): number[] => {
   if (!raw) return [];
   const values = raw
     .split(',')
-    .map((part) => Number.parseFloat(part.trim()))
+    .map((part) => {
+      const token = part.trim().toLowerCase();
+      if (token in DETENT_KEYWORDS) return DETENT_KEYWORDS[token];
+      return Number.parseFloat(token);
+    })
     .filter((num) => Number.isFinite(num) && num > 0.15 && num <= 0.98);
   return Array.from(new Set(values)).sort((a, b) => a - b);
 };
@@ -165,7 +179,10 @@ const styles = `
     align-items: center;
     justify-content: center;
     min-height: 28px;
+    /* 4px inset keeps the outer focus ring inside the clipped panel edge. */
+    margin: 4px 4px 0;
     padding: 10px 0 4px;
+    border-radius: var(--fx-radius-md, 10px);
     cursor: grab;
     touch-action: none;
     -webkit-tap-highlight-color: transparent;
@@ -177,6 +194,11 @@ const styles = `
 
   .handle:active {
     cursor: grabbing;
+  }
+
+  .handle:focus-visible {
+    outline: none;
+    box-shadow: var(--fx-ring);
   }
 
   .grip {
@@ -213,11 +235,23 @@ const styles = `
     margin: -4px -2px 0 0;
   }
 
+  /* Narrow phones always get a 44px close target, even when coarse-pointer
+     media emulation is unavailable. --fx-close-size on the host still wins. */
+  @media (max-width: 480px) {
+    .close {
+      --_size: 44px;
+      --_icon: 16px;
+    }
+  }
+
   .body {
     flex: 1;
     min-height: 0;
     padding: 2px 20px 20px;
+    overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: break-word;
     color: var(--fx-ink-muted);
     font-size: var(--fx-text-sm, 0.8125rem);
     line-height: 1.55;
@@ -343,6 +377,7 @@ export class FxDrawer extends FxElement {
     this.handle.addEventListener('pointermove', this.onPointerMove);
     this.handle.addEventListener('pointerup', this.onPointerUp);
     this.handle.addEventListener('pointercancel', this.onPointerUp);
+    this.handle.addEventListener('keydown', this.onHandleKeyDown);
   }
 
   public get open(): boolean {
@@ -421,6 +456,43 @@ export class FxDrawer extends FxElement {
     return Math.min(count - 1, Math.max(0, Math.round(index)));
   }
 
+  private detentLabel(fraction: number | undefined): string {
+    if (fraction === undefined) return '';
+    if (Math.abs(fraction - DETENT_KEYWORDS.half) < 0.001) return 'Half height';
+    if (Math.abs(fraction - DETENT_KEYWORDS.full) < 0.001) return 'Full height';
+    return `${Math.round(fraction * 100)}% height`;
+  }
+
+  /**
+   * The drag handle is a real keyboard control only when a bottom drawer has
+   * detents to move between; otherwise it stays a pointer-only affordance.
+   */
+  private syncHandle(detents: number[]): void {
+    if (!this.handle) return;
+    const interactive = this.safeSide() === 'bottom' && detents.length > 0;
+    if (!interactive) {
+      this.handle.removeAttribute('role');
+      this.handle.removeAttribute('tabindex');
+      this.handle.removeAttribute('aria-label');
+      this.handle.removeAttribute('aria-orientation');
+      this.handle.removeAttribute('aria-valuemin');
+      this.handle.removeAttribute('aria-valuemax');
+      this.handle.removeAttribute('aria-valuenow');
+      this.handle.removeAttribute('aria-valuetext');
+      return;
+    }
+
+    const index = this.activeDetent;
+    this.handle.tabIndex = 0;
+    this.handle.setAttribute('role', 'slider');
+    this.handle.setAttribute('aria-label', 'Resize drawer');
+    this.handle.setAttribute('aria-orientation', 'vertical');
+    this.handle.setAttribute('aria-valuemin', '0');
+    this.handle.setAttribute('aria-valuemax', String(detents.length - 1));
+    this.handle.setAttribute('aria-valuenow', String(index));
+    this.handle.setAttribute('aria-valuetext', this.detentLabel(detents[index]));
+  }
+
   private viewportHeight(): number {
     if (typeof window === 'undefined') return 800;
     return window.visualViewport?.height ?? window.innerHeight ?? 800;
@@ -471,6 +543,8 @@ export class FxDrawer extends FxElement {
     if (this.getAttribute('size') !== size) this.setAttribute('size', size);
 
     const detents = this.detentList();
+    this.syncHandle(detents);
+
     if (this.isOpenState && !this.closing && side === 'bottom' && detents.length > 0 && !this.dragging) {
       const idx = this.activeDetent;
       if (this.getAttribute('active-detent') !== String(idx)) {
@@ -595,6 +669,7 @@ export class FxDrawer extends FxElement {
   }
 
   private emitDetentChange(index: number, detent: number): void {
+    this.syncHandle(this.detentList());
     this.dispatchEvent(
       new CustomEvent('fx-detent-change', {
         detail: { index, detent },
@@ -603,6 +678,25 @@ export class FxDrawer extends FxElement {
       }),
     );
   }
+
+  private onHandleKeyDown = (event: KeyboardEvent): void => {
+    const detents = this.detentList();
+    if (detents.length === 0 || this.safeSide() !== 'bottom') return;
+    if (!this.isOpenState || this.closing) return;
+
+    const current = this.activeDetent;
+    let next = -1;
+    if (event.key === 'ArrowUp') next = Math.min(detents.length - 1, current + 1);
+    else if (event.key === 'ArrowDown') next = Math.max(0, current - 1);
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = detents.length - 1;
+    else if (event.key === 'Enter' || event.key === ' ') {
+      next = current < detents.length - 1 ? current + 1 : 0;
+    } else return;
+
+    event.preventDefault();
+    if (next !== current) this.snapToDetent(next);
+  };
 
   private requestClose(reason: string, drag: boolean): void {
     if (!this.isOpenState || this.closing) return;

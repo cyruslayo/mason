@@ -16,6 +16,8 @@ const SIZES: readonly CloseSize[] = ['sm', 'md', 'lg'];
 
 const styles = `
   :host {
+    /* Public hit-target token. Falls back to the per-size internal default so
+       consumer overrides of --fx-close-size always win. */
     --_size: 34px;
     --_icon: 16px;
 
@@ -27,6 +29,16 @@ const styles = `
   :host([size="md"]) { --_size: 34px; --_icon: 16px; }
   :host([size="lg"]) { --_size: 40px; --_icon: 20px; }
 
+  /* Comfortable 44px touch target on coarse pointers (phones/tablets). */
+  @media (pointer: coarse) {
+    :host,
+    :host([size="sm"]),
+    :host([size="md"]),
+    :host([size="lg"]) {
+      --_size: 44px;
+    }
+  }
+
   :host([hidden]) { display: none; }
 
   .button {
@@ -34,8 +46,8 @@ const styles = `
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--_size);
-    height: var(--_size);
+    width: var(--fx-close-size, var(--_size));
+    height: var(--fx-close-size, var(--_size));
     border-radius: var(--fx-radius-pill, 999px);
     border: 1px solid transparent;
     background: transparent;

@@ -47,7 +47,12 @@ import { FxStatCard } from '../molecules/fx-stat-card';
 import { FxBadge } from '../atoms/fx-badge';
 import { FxTabs } from '../molecules/fx-tabs';
 import { FxToastStack, toast } from '../molecules/fx-toast-stack';
-import type { ToastOptions, ToastHandle, ToastVariant } from '../molecules/fx-toast-stack';
+import type {
+  ToastOptions,
+  ToastHandle,
+  ToastVariant,
+  ToastPosition,
+} from '../molecules/fx-toast-stack';
 import { FxDialog } from '../molecules/fx-dialog';
 import { FxDrawer } from '../molecules/fx-drawer';
 import { FxButton } from '../atoms/fx-button';
@@ -109,6 +114,7 @@ export type {
   ToastOptions,
   ToastHandle,
   ToastVariant,
+  ToastPosition,
   PopoverPlacement,
   PopoverTriggerMode,
   SelectMobileSheet,

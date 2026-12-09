@@ -7,10 +7,24 @@ import { BOTTOM_NAV_MOTION, bottomNavIconPopVars } from '../tokens/motion';
 import { SpringValue } from '../tokens/physics';
 import '../atoms/fx-icon';
 
+export type BottomNavItemKind = 'nav' | 'action';
+
 export interface BottomNavItem {
   id: string;
   label: string;
   icon: string;
+  /**
+   * `'nav'` (default) participates in selection and the active indicator;
+   * `'action'` is a stateless command that fires `fx-action` instead.
+   */
+  kind?: BottomNavItemKind;
+  /**
+   * When present on a `'nav'` item, renders `<a href>` instead of `<button>`.
+   * `'action'` items always render `<button type="button">`.
+   */
+  href?: string;
+  /** Optional accessible-name override, e.g. `"Zoe, ready to review"`. */
+  ariaLabel?: string;
   badge?: string | number;
   dot?: boolean;
   disabled?: boolean;
@@ -24,7 +38,7 @@ interface Rect {
 }
 
 interface ItemRefs {
-  button: HTMLButtonElement;
+  control: HTMLElement;
   iconWrap: HTMLSpanElement;
   icon: HTMLElement;
   badge: HTMLSpanElement;
@@ -52,6 +66,12 @@ const parseItems = (raw: string | null): BottomNavItem[] => {
           id: candidate.id,
           label: candidate.label,
           icon: candidate.icon,
+          kind: candidate.kind === 'action' ? 'action' : 'nav',
+          href: typeof candidate.href === 'string' && candidate.href.length > 0 ? candidate.href : undefined,
+          ariaLabel:
+            typeof candidate.ariaLabel === 'string' && candidate.ariaLabel.length > 0
+              ? candidate.ariaLabel
+              : undefined,
           badge:
             typeof candidate.badge === 'string' || typeof candidate.badge === 'number'
               ? candidate.badge
@@ -68,6 +88,13 @@ const parseItems = (raw: string | null): BottomNavItem[] => {
 
 const styles = `
   :host {
+    /* Public label tokens: override on the host to restyle inactive/active
+       labels independently without touching the selection indicator. */
+    --fx-bottom-nav-label-size: 11px;
+    --fx-bottom-nav-label-weight: 500;
+    --fx-bottom-nav-active-label-size: var(--fx-bottom-nav-label-size);
+    --fx-bottom-nav-active-label-weight: 600;
+
     display: block;
     width: 100%;
     position: relative;
@@ -160,9 +187,13 @@ const styles = `
     align-items: center;
     justify-content: center;
     gap: 3px;
+    border: 0;
     border-radius: var(--fx-radius-md, 10px);
+    background: transparent;
     color: var(--fx-ink-muted);
     font-family: var(--fx-font-sans, system-ui, sans-serif);
+    text-decoration: none;
+    cursor: pointer;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
     transition: color 150ms ease, background-color 150ms ease;
@@ -172,17 +203,17 @@ const styles = `
     border-radius: var(--fx-radius-pill, 999px);
   }
 
-  .item:hover:not(:disabled):not([aria-current="page"]) {
+  .item:hover:not(:disabled):not([aria-disabled="true"]):not([aria-current="page"]) {
     color: var(--fx-ink);
     background: var(--fx-highlight);
   }
 
   .item[aria-current="page"] {
     color: var(--fx-accent-text);
-    font-weight: var(--fx-weight-semibold, 600);
   }
 
-  .item:disabled {
+  .item:disabled,
+  .item[aria-disabled="true"] {
     opacity: 0.42;
     cursor: not-allowed;
   }
@@ -232,13 +263,19 @@ const styles = `
   }
 
   .label {
-    font-size: 11px;
+    font-size: var(--fx-bottom-nav-label-size);
+    font-weight: var(--fx-bottom-nav-label-weight);
     line-height: 1.15;
     letter-spacing: var(--fx-tracking-tight, -0.011em);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 100%;
+  }
+
+  .item[aria-current="page"] .label {
+    font-size: var(--fx-bottom-nav-active-label-size);
+    font-weight: var(--fx-bottom-nav-active-label-weight);
   }
 `;
 
@@ -265,6 +302,7 @@ export class FxBottomNav extends FxElement {
   private lastItemsRaw: string | null = null;
   private itemRefs: ItemRefs[] = [];
   private activeIndex = -1;
+  private rovingIndex = -1;
   private didInitLayout = false;
   private traveling = false;
 
@@ -435,24 +473,35 @@ export class FxBottomNav extends FxElement {
     this.lastScrollY = currentY;
   };
 
-  /** Repaint existing button nodes in place (House Rule 3) whenever possible. */
+  /** Repaint existing item nodes in place (House Rule 3) whenever possible. */
   private reconcileItems(): void {
     const count = this.itemsData.length;
 
     while (this.itemRefs.length > count) {
       const removed = this.itemRefs.pop();
-      removed?.button.remove();
+      removed?.control.remove();
     }
 
     for (let i = 0; i < count; i += 1) {
       const item = this.itemsData[i];
-      let refs = this.itemRefs[i];
+      const isAnchor =
+        item.kind !== 'action' && typeof item.href === 'string' && item.href.length > 0;
+      const desiredTag = isAnchor ? 'a' : 'button';
+      let refs: ItemRefs | undefined = this.itemRefs[i];
+
+      // A link and a button cannot be repainted into one another without
+      // changing the host node; rebuild only that row and keep the rest intact.
+      if (refs && refs.control.tagName.toLowerCase() !== desiredTag) {
+        refs.control.remove();
+        this.itemRefs.splice(i, 1);
+        refs = undefined;
+      }
 
       if (!refs) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'item';
-        button.setAttribute('part', 'item');
+        const control = document.createElement(desiredTag) as HTMLElement;
+        if (control instanceof HTMLButtonElement) control.type = 'button';
+        control.className = 'item';
+        control.setAttribute('part', 'item');
 
         const iconWrap = document.createElement('span');
         iconWrap.className = 'icon-wrap';
@@ -463,27 +512,48 @@ export class FxBottomNav extends FxElement {
 
         const badge = document.createElement('span');
         badge.className = 'badge';
+        badge.setAttribute('aria-hidden', 'true');
         badge.hidden = true;
 
         const dot = document.createElement('span');
         dot.className = 'dot';
+        dot.setAttribute('aria-hidden', 'true');
         dot.hidden = true;
 
         iconWrap.append(icon, badge, dot);
 
         const label = document.createElement('span');
         label.className = 'label';
+        label.setAttribute('part', 'label');
 
-        button.append(iconWrap, label);
-        this.listEl.append(button);
+        control.append(iconWrap, label);
+        this.listEl.append(control);
 
-        refs = { button, iconWrap, icon, badge, dot, label };
+        refs = { control, iconWrap, icon, badge, dot, label };
         this.itemRefs.push(refs);
       }
 
-      refs.button.dataset.id = item.id;
-      refs.button.dataset.index = String(i);
-      refs.button.disabled = item.disabled === true;
+      const { control } = refs;
+      control.dataset.id = item.id;
+      control.dataset.index = String(i);
+      control.dataset.kind = item.kind === 'action' ? 'action' : 'nav';
+
+      if (control instanceof HTMLAnchorElement) {
+        control.href = item.href as string;
+      } else {
+        (control as HTMLButtonElement).disabled = item.disabled === true;
+      }
+
+      if (item.disabled === true) {
+        control.setAttribute('aria-disabled', 'true');
+        if (control instanceof HTMLAnchorElement) control.setAttribute('tabindex', '-1');
+      } else {
+        control.removeAttribute('aria-disabled');
+      }
+
+      if (item.ariaLabel) control.setAttribute('aria-label', item.ariaLabel);
+      else control.removeAttribute('aria-label');
+
       refs.icon.setAttribute('name', item.icon);
       refs.label.textContent = item.label;
 
@@ -496,17 +566,74 @@ export class FxBottomNav extends FxElement {
         refs.dot.hidden = item.dot !== true;
       }
     }
+
+    this.applyRovingTabindex();
+  }
+
+  private isAction(index: number): boolean {
+    return this.itemsData[index]?.kind === 'action';
   }
 
   private resolveActiveIndex(): number {
     if (this.itemsData.length === 0) return -1;
     const current = this.value;
     if (current) {
-      const found = this.itemsData.findIndex((item) => item.id === current);
+      const found = this.itemsData.findIndex(
+        (item) => item.id === current && item.kind !== 'action',
+      );
       if (found >= 0) return found;
     }
-    const firstEnabled = this.itemsData.findIndex((item) => !item.disabled);
-    return firstEnabled >= 0 ? firstEnabled : 0;
+    const firstEnabled = this.itemsData.findIndex(
+      (item) => item.kind !== 'action' && !item.disabled,
+    );
+    return firstEnabled >= 0 ? firstEnabled : -1;
+  }
+
+  /**
+   * Roving tabindex: exactly one focusable item carries `tabindex="0"` so the
+   * bar is a single Tab stop. Arrow keys move focus without changing `value`.
+   */
+  private applyRovingTabindex(): void {
+    const count = this.itemRefs.length;
+    let target = this.rovingIndex;
+    if (
+      target < 0 ||
+      target >= count ||
+      this.itemsData[target]?.disabled === true
+    ) {
+      target = this.activeIndex >= 0 ? this.activeIndex : this.firstEnabledIndex();
+    }
+    if (target < 0) {
+      this.itemRefs.forEach(({ control }) => {
+        control.tabIndex = -1;
+      });
+      return;
+    }
+    this.rovingIndex = target;
+    this.itemRefs.forEach(({ control }, i) => {
+      control.tabIndex = i === target ? 0 : -1;
+    });
+  }
+
+  private firstEnabledIndex(): number {
+    return this.itemsData.findIndex((item) => item.disabled !== true);
+  }
+
+  private firstEnabled(from: number, step: number): number {
+    const count = this.itemsData.length;
+    for (let offset = 1; offset <= count; offset += 1) {
+      const candidate = (from + step * offset + count) % count;
+      if (this.itemsData[candidate]?.disabled !== true) return candidate;
+    }
+    return -1;
+  }
+
+  private moveFocusTo(index: number): void {
+    const refs = this.itemRefs[index];
+    if (!refs) return;
+    this.rovingIndex = index;
+    this.applyRovingTabindex();
+    refs.control.focus();
   }
 
   private syncActiveState(animate: boolean): void {
@@ -515,16 +642,18 @@ export class FxBottomNav extends FxElement {
     this.activeIndex = nextIndex;
 
     for (let i = 0; i < this.itemRefs.length; i += 1) {
-      const { button } = this.itemRefs[i];
-      const active = i === nextIndex;
+      const { control } = this.itemRefs[i];
+      const active = i === nextIndex && !this.isAction(i);
       if (active) {
-        button.setAttribute('aria-current', 'page');
-        button.tabIndex = 0;
+        control.setAttribute('aria-current', 'page');
+        control.setAttribute('data-active', '');
       } else {
-        button.removeAttribute('aria-current');
-        button.tabIndex = -1;
+        control.removeAttribute('aria-current');
+        control.removeAttribute('data-active');
       }
     }
+
+    this.applyRovingTabindex();
 
     if (!this.didInitLayout) {
       this.didInitLayout = true;
@@ -541,9 +670,9 @@ export class FxBottomNav extends FxElement {
 
   private measureActive(): Rect | null {
     const refs = this.itemRefs[this.activeIndex];
-    if (!refs || !this.listEl) return null;
+    if (!refs || !this.listEl || this.isAction(this.activeIndex)) return null;
     const listRect = this.listEl.getBoundingClientRect();
-    const btnRect = refs.button.getBoundingClientRect();
+    const btnRect = refs.control.getBoundingClientRect();
     if (listRect.width === 0 || btnRect.width === 0) return null;
     return {
       x: btnRect.left - listRect.left,
@@ -615,14 +744,32 @@ export class FxBottomNav extends FxElement {
     );
   }
 
-  private selectIndex(index: number, focus: boolean): void {
+  /**
+   * Activate a row from pointer or keyboard.
+   * - `'action'` items dispatch `fx-action` and never touch `value`.
+   * - `'nav'` items update `value`/the indicator and dispatch `fx-change`.
+   *   Link items get a cancelable event so SPA routers can `preventDefault()`.
+   */
+  private activateIndex(index: number, cancelable: boolean): void {
     const item = this.itemsData[index];
     const refs = this.itemRefs[index];
     if (!item || !refs || item.disabled) return;
-    if (focus) refs.button.focus();
 
+    this.rovingIndex = index;
+    this.applyRovingTabindex();
     playTick();
     this.popIcon(index);
+
+    if (item.kind === 'action') {
+      this.dispatchEvent(
+        new CustomEvent('fx-action', {
+          detail: { id: item.id, value: item.id, item },
+          bubbles: true,
+          composed: true,
+        }),
+      );
+      return;
+    }
 
     if (this.value !== item.id) {
       this.value = item.id;
@@ -635,61 +782,129 @@ export class FxBottomNav extends FxElement {
         detail: { value: item.id, item },
         bubbles: true,
         composed: true,
+        cancelable,
       }),
     );
   }
 
-  private onListClick = (event: MouseEvent): void => {
-    const target = event
+  private itemIndexFromEvent(event: Event): { control: HTMLElement; index: number } | null {
+    const control = event
       .composedPath()
       .find(
-        (node): node is HTMLButtonElement =>
-          node instanceof Node && node instanceof HTMLButtonElement && node.classList.contains('item'),
+        (node): node is HTMLElement =>
+          node instanceof HTMLElement && node.classList.contains('item'),
       );
-    if (!target) return;
-    const index = Number.parseInt(target.dataset.index ?? '', 10);
-    if (!Number.isFinite(index)) return;
-    this.selectIndex(index, false);
+    if (!control) return null;
+    const index = Number.parseInt(control.dataset.index ?? '', 10);
+    if (!Number.isFinite(index)) return null;
+    return { control, index };
+  }
+
+  private onListClick = (event: MouseEvent): void => {
+    const hit = this.itemIndexFromEvent(event);
+    if (!hit) return;
+    const item = this.itemsData[hit.index];
+    if (!item) return;
+
+    if (item.disabled) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+
+    this.rovingIndex = hit.index;
+    this.applyRovingTabindex();
+
+    const isLink = hit.control instanceof HTMLAnchorElement;
+    if (isLink) {
+      const plainPrimary =
+        event.button === 0 &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.shiftKey &&
+        !event.altKey;
+      // Modified / non-primary clicks keep native behavior (new tab, etc.).
+      if (!plainPrimary) return;
+    }
+
+    if (isLink) {
+      const allowed = this.dispatchCancelableSelection(hit.index, item);
+      if (!allowed) event.preventDefault();
+      return;
+    }
+
+    this.activateIndex(hit.index, false);
   };
+
+  /** Dispatch the link's cancelable `fx-change` and return whether it was allowed. */
+  private dispatchCancelableSelection(index: number, item: BottomNavItem): boolean {
+    const refs = this.itemRefs[index];
+    if (!refs) return true;
+    playTick();
+    this.popIcon(index);
+    if (this.value !== item.id) this.value = item.id;
+    else this.syncActiveState(true);
+    return this.dispatchEvent(
+      new CustomEvent('fx-change', {
+        detail: { value: item.id, item },
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      }),
+    );
+  }
 
   private onListKeyDown = (event: KeyboardEvent): void => {
     const count = this.itemsData.length;
     if (count === 0) return;
+    if (event.defaultPrevented) return;
 
-    const current = this.activeIndex >= 0 ? this.activeIndex : 0;
-    let step = 0;
+    const hit = this.itemIndexFromEvent(event);
+    const current = hit
+      ? hit.index
+      : this.rovingIndex >= 0
+        ? this.rovingIndex
+        : Math.max(0, this.activeIndex);
+
+    if (event.key === 'Enter') {
+      // Buttons natively emit click; anchors navigate natively. Both paths run
+      // through `onListClick`, so no duplicate activation here.
+      return;
+    }
+
+    if (event.key === ' ' || event.key === 'Spacebar') {
+      // Space activates buttons natively but scrolls the page for anchors.
+      if (hit?.control instanceof HTMLAnchorElement) {
+        event.preventDefault();
+        hit.control.click();
+      }
+      return;
+    }
+
     let targetIndex = -1;
-
-    if (event.key === 'ArrowRight') step = 1;
-    else if (event.key === 'ArrowLeft') step = -1;
-    else if (event.key === 'Home') targetIndex = 0;
-    else if (event.key === 'End') targetIndex = count - 1;
-    else return;
-
-    event.preventDefault();
-
-    if (targetIndex === -1) {
-      for (let offset = 1; offset <= count; offset += 1) {
-        const candidate = (current + step * offset + count) % count;
-        if (!this.itemsData[candidate]?.disabled) {
-          targetIndex = candidate;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      const rtl =
+        typeof window !== 'undefined' &&
+        window.getComputedStyle(this).direction === 'rtl';
+      const forward = event.key === 'ArrowRight' ? 1 : -1;
+      targetIndex = this.firstEnabled(current, rtl ? -forward : forward);
+    } else if (event.key === 'Home') {
+      const first = this.firstEnabledIndex();
+      targetIndex = first;
+    } else if (event.key === 'End') {
+      for (let i = count - 1; i >= 0; i -= 1) {
+        if (this.itemsData[i]?.disabled !== true) {
+          targetIndex = i;
           break;
         }
       }
     } else {
-      const dir = event.key === 'Home' ? 1 : -1;
-      for (let offset = 0; offset < count; offset += 1) {
-        const candidate = (targetIndex + dir * offset + count) % count;
-        if (!this.itemsData[candidate]?.disabled) {
-          targetIndex = candidate;
-          break;
-        }
-      }
+      return;
     }
 
-    if (targetIndex >= 0) {
-      this.selectIndex(targetIndex, true);
-    }
+    // Arrow/Home/End move focus only — never value, navigation or events.
+    event.preventDefault();
+    if (targetIndex >= 0) this.moveFocusTo(targetIndex);
   };
 }
 

@@ -49,7 +49,7 @@ import { FxSplitPane } from '../organisms/fx-split-pane';
 import { FxAppShell } from '../organisms/fx-app-shell';
 import type { AppShellMode, ShowBottomNav } from '../organisms/fx-app-shell';
 import { FxBottomNav } from '../organisms/fx-bottom-nav';
-import type { BottomNavItem } from '../organisms/fx-bottom-nav';
+import type { BottomNavItem, BottomNavItemKind } from '../organisms/fx-bottom-nav';
 import { FxCarousel } from '../organisms/fx-carousel';
 import { FxTreeView } from '../organisms/fx-tree-view';
 import type { TreeNode, TreeSelectionMode } from '../organisms/fx-tree-view';
@@ -77,7 +77,7 @@ export {
   FxCarousel,
   FxTreeView,
 };
-export type { ChatMessage, AppShellMode, ShowBottomNav, BottomNavItem, TreeNode, TreeSelectionMode };
+export type { ChatMessage, AppShellMode, ShowBottomNav, BottomNavItem, BottomNavItemKind, TreeNode, TreeSelectionMode };
 
 const ORGANISM_TRANSITIVE_DEPS: ReadonlyArray<readonly [string, CustomElementConstructor]> = [
   ['fx-avatar', FxAvatar],

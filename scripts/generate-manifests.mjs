@@ -443,6 +443,123 @@ function extractComponentMetadata(sourcePath, className, tagName) {
   };
 }
 
+/**
+ * Curated documentation for public API surface that can't be inferred from
+ * TypeScript alone (JSON attribute shapes, CSS custom properties, slot intent).
+ */
+const COMPONENT_DOCS = {
+  'fx-bottom-nav': {
+    attributes: {
+      items:
+        'JSON array of `{ id, label, icon, kind?: "nav" | "action", href?, ariaLabel?, badge?, dot?, disabled? }`. `kind: "action"` fires `fx-action` without changing `value` or the active indicator; `href` on a `nav` item renders `<a href>` with `aria-current="page"` and a cancelable `fx-change`.',
+      value: 'Active `nav` item id. Action items never change this value.',
+    },
+    events: {
+      'fx-action': 'Dispatched by `kind: "action"` items. Detail: `{ id, value, item }`.',
+      'fx-change':
+        'Dispatched by `nav` items after activation. Detail: `{ value, item }`. Cancelable for `href` items so SPA routers can call `preventDefault()`.',
+    },
+    cssProperties: [
+      { name: '--fx-bottom-nav-label-size', default: '11px', description: 'Inactive label font size.' },
+      { name: '--fx-bottom-nav-label-weight', default: '500', description: 'Inactive label font weight.' },
+      {
+        name: '--fx-bottom-nav-active-label-size',
+        default: 'var(--fx-bottom-nav-label-size)',
+        description: 'Active (aria-current) label font size.',
+      },
+      {
+        name: '--fx-bottom-nav-active-label-weight',
+        default: '600',
+        description: 'Active (aria-current) label font weight.',
+      },
+    ],
+  },
+  'fx-sidebar': {
+    attributes: {
+      items: 'JSON array of navigation items. Can be combined with the default slot.',
+    },
+    slots: {
+      '': 'Free-form body content rendered inside the scrollable nav region, between the `header` and `footer` slots.',
+      header: 'Brand/switcher area at the top of the rail.',
+      footer: 'Account or secondary controls pinned to the bottom of the rail.',
+    },
+  },
+  'fx-toast-stack': {
+    attributes: {
+      position:
+        'Anchor: `bottom-right` (default), `top-right`, `bottom-center`, or `top-center`. Unknown values fall back to `bottom-right`.',
+    },
+    cssProperties: [
+      {
+        name: '--fx-toast-offset-top',
+        default: 'calc(16px + env(safe-area-inset-top, 0px))',
+        description: 'Top inset for `top-*` positions.',
+      },
+      {
+        name: '--fx-toast-offset-bottom',
+        default: 'calc(16px + env(safe-area-inset-bottom, 0px))',
+        description: 'Bottom inset for `bottom-*` positions.',
+      },
+      {
+        name: '--fx-toast-offset-inline',
+        default: '16px',
+        description: 'Inline inset on every position; also constrains stack width.',
+      },
+    ],
+  },
+  'fx-close-button': {
+    cssProperties: [
+      {
+        name: '--fx-close-size',
+        default: '34px (44px on coarse pointers)',
+        description:
+          'Square hit-target size. Overrides `size` variants; the `×` glyph stays centered.',
+      },
+    ],
+  },
+  'fx-dialog': {
+    cssProperties: [
+      {
+        name: '--fx-close-size',
+        default: '34px (44px on coarse pointers / ≤480px viewports)',
+        description: 'Inherited by the internal close button.',
+      },
+    ],
+  },
+  'fx-drawer': {
+    attributes: {
+      detents:
+        'Comma-separated bottom-drawer heights as viewport ratios in `(0.15, 0.98]`, or the keywords `half` (0.5) and `full` (0.92). Example: `detents="half,full"` or `detents="0.4,0.75,0.92"`. Sorted ascending.',
+      'active-detent':
+        'Zero-based index into the parsed `detents` array (default `0`). Changing it snaps the panel and is reflected as `aria-valuenow` on the drag handle.',
+    },
+    events: {
+      'fx-detent-change':
+        'Fired after a drag or `snapToDetent()` settles on a new detent. Detail: `{ index, detent }` where `detent` is the ratio.',
+      'fx-request-close':
+        'Cancelable. Detail: `{ reason }` (`escape`, `backdrop`, `close-button`, or `drag`). Preventing a `drag` request snaps back to the previous detent.',
+    },
+    cssProperties: [
+      {
+        name: '--fx-close-size',
+        default: '34px (44px on coarse pointers / ≤480px viewports)',
+        description: 'Inherited by the internal close button.',
+      },
+    ],
+  },
+};
+
+function docsFor(tagName) {
+  return COMPONENT_DOCS[tagName] ?? {};
+}
+
+function withDescriptions(entries, docs = {}) {
+  return entries.map((entry) => {
+    const description = docs[entry.name];
+    return description ? { ...entry, description } : entry;
+  });
+}
+
 function buildCustomElementsManifest() {
   const iconsEntry = parseEntryFile('src/entries/icons.ts');
   const atomsEntry = parseEntryFile('src/entries/atoms.ts');
@@ -545,6 +662,7 @@ function buildCustomElementsManifest() {
       const siteInfo = siteCatalog.get(item.tagName);
       const subpaths = priorityOrder.filter((sp) => subpathSets[sp].has(item.tagName));
       const recommendedSubpath = subpaths[0] ?? 'mason-design-system';
+      const docs = docsFor(item.tagName);
 
       const declaration = {
         kind: 'class',
@@ -557,11 +675,12 @@ function buildCustomElementsManifest() {
         storybookId: siteInfo?.storybookId || '',
         subpaths,
         recommendedSubpath,
-        attributes: meta.attributes,
+        attributes: withDescriptions(meta.attributes, docs.attributes),
         members: meta.members,
-        events: meta.events,
-        slots: meta.slots,
+        events: withDescriptions(meta.events, docs.events),
+        slots: withDescriptions(meta.slots, docs.slots),
         cssParts: meta.cssParts,
+        cssProperties: docs.cssProperties ?? [],
         hasAgentState: meta.hasAgentState,
         houseRules: meta.houseRules,
       };
@@ -729,6 +848,50 @@ function buildTokensManifest() {
       amber: { label: 'Amber', accent: '#f59e0b', onAccent: '#111214' },
       cyan: { label: 'Cyan', accent: '#0e7490', onAccent: '#ffffff' },
     },
+    /** Component-scoped tokens (not theme colors, so they live outside groups). */
+    componentTokens: {
+      '--fx-close-size': {
+        default: '34px',
+        coarsePointer: '44px',
+        components: ['fx-close-button', 'fx-dialog', 'fx-drawer'],
+        description: 'Square close-button hit target; overrides `size` variants.',
+      },
+      '--fx-toast-offset-top': {
+        default: 'calc(16px + env(safe-area-inset-top, 0px))',
+        components: ['fx-toast-stack'],
+        description: 'Top inset for `top-right` / `top-center` toast stacks.',
+      },
+      '--fx-toast-offset-bottom': {
+        default: 'calc(16px + env(safe-area-inset-bottom, 0px))',
+        components: ['fx-toast-stack'],
+        description: 'Bottom inset for `bottom-right` / `bottom-center` toast stacks.',
+      },
+      '--fx-toast-offset-inline': {
+        default: '16px',
+        components: ['fx-toast-stack'],
+        description: 'Inline inset on every toast position; constrains stack width.',
+      },
+      '--fx-bottom-nav-label-size': {
+        default: '11px',
+        components: ['fx-bottom-nav'],
+        description: 'Inactive label font size.',
+      },
+      '--fx-bottom-nav-label-weight': {
+        default: '500',
+        components: ['fx-bottom-nav'],
+        description: 'Inactive label font weight.',
+      },
+      '--fx-bottom-nav-active-label-size': {
+        default: 'var(--fx-bottom-nav-label-size)',
+        components: ['fx-bottom-nav'],
+        description: 'Active label font size.',
+      },
+      '--fx-bottom-nav-active-label-weight': {
+        default: '600',
+        components: ['fx-bottom-nav'],
+        description: 'Active label font weight.',
+      },
+    },
   };
 }
 
@@ -805,6 +968,23 @@ function buildLlmsTxt(manifest, tagMap, templates) {
   );
   lines.push(
     '- Imperative helpers: `await confirmDialog({ heading, variant: "danger", confirmLabel: "Delete" })` (add `confirmText` only for opt-in type-to-confirm irreversible actions) and `toast.show({ title, variant })`.',
+  );
+  lines.push('');
+  lines.push('## Mobile Shell Ergonomics');
+  lines.push(
+    '- `<fx-bottom-nav>` items accept `kind: "nav" | "action"`, `href`, and `ariaLabel` in addition to `id`, `label`, `icon`, `badge`, `dot`, and `disabled`. Action items fire `fx-action` (`detail: { id, value, item }`) and never change `value`. `href` nav items render `<a href>` with `aria-current="page"` and a cancelable `fx-change` for SPA routers. Arrow keys / Home / End move roving focus only; Enter or Space activates. Style labels with `--fx-bottom-nav-label-size|weight` and `--fx-bottom-nav-active-label-size|weight` (plus `part="label"`).',
+  );
+  lines.push(
+    '- `<fx-sidebar>` exposes `header`, `footer`, and an unnamed default `<slot>` inside its scrollable body. The default slot can replace or sit alongside `items`.',
+  );
+  lines.push(
+    '- `<fx-toast-stack>` positions: `bottom-right` (default), `top-right`, `bottom-center`, and `top-center`. Offsets: `--fx-toast-offset-top`, `--fx-toast-offset-bottom`, `--fx-toast-offset-inline` (top offsets include `env(safe-area-inset-top)`).',
+  );
+  lines.push(
+    '- `--fx-close-size` sets the close-button hit target on `<fx-close-button>`, `<fx-dialog>`, and `<fx-drawer>` (default `34px`; `44px` on coarse pointers and narrow dialog/drawer viewports).',
+  );
+  lines.push(
+    '- `<fx-drawer side="bottom">` detents: `detents="half,full"` (= `0.5,0.92`) or explicit ratios such as `detents="0.4,0.75,0.92"`. `active-detent` is the zero-based index and mirrors to the handle’s `aria-valuenow`; drag/keyboard changes emit `fx-detent-change` (`detail: { index, detent }`). Dragging below the lowest detent emits cancelable `fx-request-close` (`detail: { reason: "drag" }`).',
   );
   lines.push('');
   lines.push('## CLI & MCP Commands');

@@ -149,6 +149,21 @@ const styles = `
     list-style: none;
   }
 
+  .list[data-empty] {
+    display: none;
+  }
+
+  /* Optional free-form body content between the header and footer slots.
+     Same 4px inset as the list so slotted controls keep an unclipped ring. */
+  .body {
+    display: block;
+    padding: 4px;
+  }
+
+  .body[data-empty] {
+    display: none;
+  }
+
   .item {
     position: relative;
   }
@@ -385,7 +400,8 @@ const content = `
   <aside class="rail" part="rail">
     <div class="header" part="header" data-empty><slot name="header"></slot></div>
     <nav class="nav" part="nav" aria-label="Sidebar">
-      <ul class="list" part="list"></ul>
+      <ul class="list" part="list" data-empty></ul>
+      <div class="body" part="body" data-empty><slot></slot></div>
     </nav>
     <div class="footer" part="footer" data-empty><slot name="footer"></slot></div>
   </aside>
@@ -402,6 +418,13 @@ interface ItemNodes {
   chevron: HTMLElement | null;
 }
 
+/**
+ * Collapsible workspace rail.
+ *
+ * Slots: `header` (switcher/brand), the unnamed default slot (free-form body
+ * content inside the scrollable nav region), and `footer` (account controls).
+ * The default slot and the `items` list can be used together or independently.
+ */
 export class FxSidebar extends FxElement {
   static override readonly delegatesFocus: boolean = false;
 
@@ -411,6 +434,8 @@ export class FxSidebar extends FxElement {
 
   private rail!: HTMLElement;
   private list!: HTMLUListElement;
+  private body!: HTMLElement;
+  private bodySlot!: HTMLSlotElement;
   private header!: HTMLElement;
   private headerSlot!: HTMLSlotElement;
   private footer!: HTMLElement;
@@ -436,6 +461,8 @@ export class FxSidebar extends FxElement {
   protected init(): void {
     this.rail = this.query<HTMLElement>('.rail');
     this.list = this.query<HTMLUListElement>('.list');
+    this.body = this.query<HTMLElement>('.body');
+    this.bodySlot = this.query<HTMLSlotElement>('slot:not([name])');
     this.header = this.query<HTMLElement>('.header');
     this.headerSlot = this.query<HTMLSlotElement>('slot[name="header"]');
     this.footer = this.query<HTMLElement>('.footer');
@@ -446,6 +473,7 @@ export class FxSidebar extends FxElement {
     this.list.addEventListener('click', this.onListClick as EventListener);
     this.collapseBtn.addEventListener('click', this.onCollapseClick);
     this.headerSlot.addEventListener('slotchange', this.refreshHeader);
+    this.bodySlot.addEventListener('slotchange', this.refreshBody);
     this.footerSlot.addEventListener('slotchange', this.refreshFooter);
   }
 
@@ -491,6 +519,7 @@ export class FxSidebar extends FxElement {
 
     this.applyActive();
     this.refreshHeader();
+    this.refreshBody();
     this.refreshFooter();
 
     if (!this.didInit) {
@@ -516,6 +545,14 @@ export class FxSidebar extends FxElement {
       .assignedNodes({ flatten: true })
       .some((node) => node.nodeType === 1 || (node.textContent ?? '').trim().length > 0);
     this.header.toggleAttribute('data-empty', !has);
+  };
+
+  private refreshBody = (): void => {
+    const has = this.bodySlot
+      .assignedNodes({ flatten: true })
+      .some((node) => node.nodeType === 1 || (node.textContent ?? '').trim().length > 0);
+    this.body.toggleAttribute('data-empty', !has);
+    this.list.toggleAttribute('data-empty', this.items.length === 0);
   };
 
   private refreshFooter = (): void => {

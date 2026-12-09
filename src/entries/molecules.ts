@@ -21,7 +21,12 @@ import { FxSurface } from '../atoms/fx-surface';
 import { FxTabs } from '../molecules/fx-tabs';
 import { FxDropdown } from '../molecules/fx-dropdown';
 import { FxToastStack, toast } from '../molecules/fx-toast-stack';
-import type { ToastOptions, ToastHandle, ToastVariant } from '../molecules/fx-toast-stack';
+import type {
+  ToastOptions,
+  ToastHandle,
+  ToastVariant,
+  ToastPosition,
+} from '../molecules/fx-toast-stack';
 import { FxCombobox } from '../molecules/fx-combobox';
 import { FxFormField } from '../molecules/fx-form-field';
 import { FxRating } from '../molecules/fx-rating';
@@ -137,6 +142,7 @@ export type {
   ToastOptions,
   ToastHandle,
   ToastVariant,
+  ToastPosition,
   SwipeAction,
   SwipeActionVariant,
   ActionSheetItem,
