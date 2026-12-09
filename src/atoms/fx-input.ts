@@ -145,6 +145,7 @@ export class FxInput extends FxElement {
   private inputId = '';
   private lastValue = '';
   private shakeTween: gsap.core.Tween | null = null;
+  private pendingFocus: FocusOptions | null = null;
 
   protected styles(): string {
     return styles;
@@ -184,6 +185,51 @@ export class FxInput extends FxElement {
 
   public focusInput(): void {
     this.input?.focus();
+  }
+
+  /** Focus the internal text input; queues until render if called early. */
+  public focus(options?: FocusOptions): void {
+    if (this.input) {
+      this.input.focus(options);
+      return;
+    }
+    this.pendingFocus = options ?? {};
+  }
+
+  public blur(): void {
+    this.input?.blur();
+  }
+
+  public select(): void {
+    this.input?.select();
+  }
+
+  public setSelectionRange(start: number | null, end: number | null, direction: 'forward' | 'backward' | 'none' = 'none'): void {
+    this.input?.setSelectionRange(start, end, direction);
+  }
+
+  public get selectionStart(): number | null {
+    return this.input ? this.input.selectionStart : null;
+  }
+
+  public set selectionStart(value: number | null) {
+    if (this.input) this.input.selectionStart = value;
+  }
+
+  public get selectionEnd(): number | null {
+    return this.input ? this.input.selectionEnd : null;
+  }
+
+  public set selectionEnd(value: number | null) {
+    if (this.input) this.input.selectionEnd = value;
+  }
+
+  public get selectionDirection(): 'forward' | 'backward' | 'none' | null {
+    return this.input ? this.input.selectionDirection : null;
+  }
+
+  public set selectionDirection(value: 'forward' | 'backward' | 'none' | null) {
+    if (this.input) this.input.selectionDirection = value;
   }
 
   /** Current text value, kept in sync with the attribute. */
@@ -310,6 +356,15 @@ export class FxInput extends FxElement {
       }),
     );
   };
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    if (this.pendingFocus) {
+      const options = this.pendingFocus;
+      this.pendingFocus = null;
+      this.input?.focus(options);
+    }
+  }
 
   disconnectedCallback(): void {
     this.shakeTween?.kill();

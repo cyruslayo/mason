@@ -2,6 +2,22 @@
 
 All notable changes to `mason-design-system` are documented in this file.
 
+## [1.4.7] - 2026-12-09
+
+### Added
+- **`fx-button` `variant="danger"` (`src/atoms/fx-button.ts`):** Added the Wave 1 destructive companion to `primary`/`secondary`/`ghost`. Danger fills with `var(--fx-danger)` and renders `var(--fx-on-danger, #111214)` for **4.79:1** WCAG 2.1 AA text contrast in both Light and Dark, plus `:host([variant="danger"]) .button:focus-visible { box-shadow: var(--fx-ring), … }`.
+- **`--fx-on-danger` Semantic Token (`src/tokens/tokens.css`):** New `#111214` foreground paired with `--fx-danger` (`#e5484d`) in Light and Dark (4.79:1), exported through `dist/tokens.json` under `groups.semantic`.
+- **`fx-search-input` & `fx-input` Selection API (`src/molecules/fx-search-input.ts`, `src/atoms/fx-input.ts`):** Public `focus(options?)`, `blur()`, `select()`, `setSelectionRange(start, end, direction?)`, `selectionStart`, `selectionEnd`, and `selectionDirection` forward directly to the internal `<input>`. Getters return `null` before render, setters/methods are safe no-ops, and `focus()` calls made before connection queue until render. Exported into `dist/entries/*.d.ts`.
+- **`fx-action-sheet` Per-Item `ariaLabel` (`src/molecules/fx-action-sheet.ts`):** `ActionSheetItem` now accepts optional `ariaLabel` (e.g. `{ label: "Edit", ariaLabel: "Edit Annual Gala" }`) and renders it on that action button while the visible label stays concise.
+- **`fx-swipe-row` `label` Attribute (`src/molecules/fx-swipe-row.ts`):** `label` / `label` property applies `role="group"` + `aria-label` on the internal row and never sets `title=` on the host.
+
+### Fixed
+- **`fx-swipe-row` Closed-Tray Focus & AT Leakage:** Closed leading/trailing trays are now `inert` (property + attribute) and `aria-hidden="true"`; opening via swipe, `openLeading()`/`openTrailing()` removes both, and `close()` restores them immediately. Removed the extra `tabindex="0"` wrapper stop (`tabindex="-1"` retains programmatic/keyboard handling), so `Tab` goes straight through slotted row links/buttons across long lists. Open-tray actions now use `var(--fx-ring)` on `:focus-visible`.
+- **`fx-swipe-row` Semantic Tray Colors:** Replaced hardcoded `#b91c1c` danger fill with `var(--fx-danger)` / `var(--fx-on-danger, #111214)`; `accent` and `neutral` continue to derive from `--fx-*` tokens.
+- **`fx-action-sheet` Shadow-Piercing Focus Return:** Closing now captures the deepest opener before `showModal()` and restores focus across shadow roots on Escape, backdrop, Cancel, action selection, and programmatic close. Restoration is skipped when an item handler intentionally moved focus elsewhere (e.g. opened `confirmDialog()` or a form sheet).
+- **`fx-action-sheet` Cancelable `fx-request-close`:** `escape`, `backdrop`, and `cancel` now dispatch cancelable `fx-request-close` (`detail: { reason }`); `defaultPrevented` aborts the close. `heading=` remains canonical and all action/cancel targets stay `>= 44px` with `var(--fx-ring)`.
+- **Manifest & Regression Coverage:** `dist/custom-elements.json` documents the swipe-row `label` and action shapes, action-sheet `fx-request-close`, and the button `variant` union; `dist/llms.txt` gained a Touch & Input Ergonomics section. Added `tests/wave2-ergonomics.test.mjs` (static + real-Chromium at `390×844` and `1440×900`, Light & Dark) and extended `tests/focus-ring.test.mjs` with `--fx-on-danger` contrast and danger focus-ring coverage.
+
 ## [1.4.6] - 2026-12-09
 
 ### Added

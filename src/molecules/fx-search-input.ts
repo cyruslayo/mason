@@ -154,6 +154,7 @@ export class FxSearchInput extends FxElement {
   private hasText = false;
   private lastValue = '';
   private didSync = false;
+  private pendingFocus: FocusOptions | null = null;
 
   protected styles(): string {
     return styles;
@@ -189,6 +190,54 @@ export class FxSearchInput extends FxElement {
 
   public focusInput(): void {
     this.input?.focus();
+  }
+
+  /**
+   * Focus the internal `<input>` directly. Calls made before the host is
+   * connected/render complete are queued and flushed on connection.
+   */
+  public focus(options?: FocusOptions): void {
+    if (this.input) {
+      this.input.focus(options);
+      return;
+    }
+    this.pendingFocus = options ?? {};
+  }
+
+  public blur(): void {
+    this.input?.blur();
+  }
+
+  public select(): void {
+    this.input?.select();
+  }
+
+  public setSelectionRange(start: number | null, end: number | null, direction: 'forward' | 'backward' | 'none' = 'none'): void {
+    this.input?.setSelectionRange(start, end, direction);
+  }
+
+  public get selectionStart(): number | null {
+    return this.input ? this.input.selectionStart : null;
+  }
+
+  public set selectionStart(value: number | null) {
+    if (this.input) this.input.selectionStart = value;
+  }
+
+  public get selectionEnd(): number | null {
+    return this.input ? this.input.selectionEnd : null;
+  }
+
+  public set selectionEnd(value: number | null) {
+    if (this.input) this.input.selectionEnd = value;
+  }
+
+  public get selectionDirection(): 'forward' | 'backward' | 'none' | null {
+    return this.input ? this.input.selectionDirection : null;
+  }
+
+  public set selectionDirection(value: 'forward' | 'backward' | 'none' | null) {
+    if (this.input) this.input.selectionDirection = value;
   }
 
   private crossfade(element: HTMLElement, show: boolean, animate: boolean): void {
@@ -362,6 +411,15 @@ export class FxSearchInput extends FxElement {
   private onBlur = (): void => {
     this.control.toggleAttribute('data-focused', false);
   };
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    if (this.pendingFocus) {
+      const options = this.pendingFocus;
+      this.pendingFocus = null;
+      this.input?.focus(options);
+    }
+  }
 
   disconnectedCallback(): void {
     gsap.killTweensOf([this.kbd, this.clearButton]);

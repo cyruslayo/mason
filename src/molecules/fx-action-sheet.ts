@@ -14,7 +14,10 @@ import '../atoms/fx-icon';
 
 export interface ActionSheetItem {
   id: string;
+  /** Concise visible label, e.g. "Edit". */
   label: string;
+  /** Optional fuller accessible name, e.g. "Edit Annual Gala". */
+  ariaLabel?: string;
   icon?: string;
   destructive?: boolean;
   disabled?: boolean;
@@ -50,6 +53,7 @@ const parseItems = (raw: string | null): ActionSheetItem[] => {
       .map((item) => ({
         id: item.id,
         label: item.label,
+        ariaLabel: typeof item.ariaLabel === 'string' ? item.ariaLabel : undefined,
         icon: typeof item.icon === 'string' ? item.icon : undefined,
         destructive: Boolean(item.destructive),
         disabled: Boolean(item.disabled),
@@ -443,6 +447,7 @@ export class FxActionSheet extends FxElement {
       btn.className = 'action-btn';
       btn.setAttribute('part', `action-${item.id}`);
       btn.dataset.actionId = item.id;
+      if (item.ariaLabel) btn.setAttribute('aria-label', item.ariaLabel);
       if (item.destructive) btn.dataset.destructive = 'true';
       if (item.disabled) btn.disabled = true;
 
@@ -524,12 +529,23 @@ export class FxActionSheet extends FxElement {
     this.dialog.removeAttribute('data-closing');
     gsap.set(this.sheetEl, { clearProps: 'transform,opacity' });
 
+    // Decide before closing the native dialog: if an action handler moved focus
+    // into a newly opened confirm dialog (or another control), we must not yank
+    // it back to the original trigger.
+    const active = deepActiveElement();
+    const focusMovedAway =
+      active !== null &&
+      active !== document.body &&
+      active !== document.documentElement &&
+      !this.contains(active) &&
+      !(this.shadowRoot?.contains(active) ?? false);
+
     if (this.dialog.open) this.dialog.close();
     if (this.hasAttribute('open')) this.removeAttribute('open');
 
     const restore = this.previousFocus;
     this.previousFocus = null;
-    if (restore && restore.isConnected) {
+    if (!focusMovedAway && restore && restore.isConnected) {
       try {
         restore.focus({ preventScroll: true });
       } catch {
@@ -568,17 +584,31 @@ export class FxActionSheet extends FxElement {
     this.requestClose('select', false);
   };
 
+  private dispatchRequestClose(reason: string): boolean {
+    return this.dispatchEvent(
+      new CustomEvent('fx-request-close', {
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+        detail: { reason },
+      }),
+    );
+  }
+
   private onCancelBtnClick = (): void => {
+    if (!this.dispatchRequestClose('cancel')) return;
     this.requestClose('cancel', false);
   };
 
   private onNativeCancel = (event: Event): void => {
     event.preventDefault();
+    if (!this.dispatchRequestClose('escape')) return;
     this.requestClose('escape', false);
   };
 
   private onBackdropClick = (event: MouseEvent): void => {
     if (event.target === this.dialog) {
+      if (!this.dispatchRequestClose('backdrop')) return;
       this.requestClose('backdrop', false);
     }
   };

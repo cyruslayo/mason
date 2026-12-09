@@ -108,8 +108,10 @@ const styles = `
   }
 
   .action-btn:focus-visible {
-    outline: 2px solid var(--fx-on-accent);
-    outline-offset: -3px;
+    outline: none;
+    position: relative;
+    z-index: 2;
+    box-shadow: var(--fx-ring);
   }
 
   .action-btn[data-variant="accent"] {
@@ -118,8 +120,8 @@ const styles = `
   }
 
   .action-btn[data-variant="danger"] {
-    background: #b91c1c;
-    color: #ffffff;
+    background: var(--fx-danger);
+    color: var(--fx-on-danger, #111214);
   }
 
   .action-btn[data-variant="neutral"] {
@@ -142,9 +144,9 @@ const styles = `
 `;
 
 const content = `
-  <div class="row" part="row" role="group" aria-roledescription="swipeable row" tabindex="0">
-    <div class="tray leading" part="leading-actions" hidden></div>
-    <div class="tray trailing" part="trailing-actions" hidden></div>
+  <div class="row" part="row" role="group" aria-roledescription="swipeable row" tabindex="-1">
+    <div class="tray leading" part="leading-actions" hidden inert aria-hidden="true"></div>
+    <div class="tray trailing" part="trailing-actions" hidden inert aria-hidden="true"></div>
     <div class="foreground" part="foreground"><slot></slot></div>
   </div>
 `;
@@ -153,7 +155,14 @@ export class FxSwipeRow extends FxElement {
   static override readonly delegatesFocus: boolean = false;
 
   static get observedAttributes(): string[] {
-    return ['leading-actions', 'trailing-actions', 'threshold', 'full-swipe', 'disabled'];
+    return [
+      'leading-actions',
+      'trailing-actions',
+      'threshold',
+      'full-swipe',
+      'disabled',
+      'label',
+    ];
   }
 
   private rowEl!: HTMLDivElement;
@@ -265,6 +274,16 @@ export class FxSwipeRow extends FxElement {
     else this.removeAttribute('disabled');
   }
 
+  /** Accessible name for the swipeable row group (e.g. the row's entity name). */
+  public get label(): string {
+    return this.getAttribute('label') ?? '';
+  }
+
+  public set label(val: string) {
+    if (val) this.setAttribute('label', val);
+    else this.removeAttribute('label');
+  }
+
   public openLeading(): void {
     if (this.disabled || this.leadingList.length === 0) return;
     const target = this.leadingWidth();
@@ -305,8 +324,36 @@ export class FxSwipeRow extends FxElement {
     this.leadingTray.hidden = this.leadingList.length === 0;
     this.trailingTray.hidden = this.trailingList.length === 0;
 
+    const label = this.getAttribute('label') ?? '';
+    this.rowEl.setAttribute('role', 'group');
+    if (label) this.rowEl.setAttribute('aria-label', label);
+    else this.rowEl.removeAttribute('aria-label');
+
+    this.applyTrayState();
+
     if (this.disabled && this.openSideState !== null) {
       this.close();
+    }
+  }
+
+  /**
+   * Closed trays must leave both the tab order and the accessibility tree:
+   * `inert` blocks focus/click, `aria-hidden` stays for AT that ignores inert.
+   */
+  private applyTrayState(): void {
+    this.applyTray(this.leadingTray, this.openSideState === 'leading');
+    this.applyTray(this.trailingTray, this.openSideState === 'trailing');
+  }
+
+  private applyTray(tray: HTMLDivElement, open: boolean): void {
+    if (!tray) return;
+    tray.inert = !open;
+    if (open) {
+      tray.removeAttribute('inert');
+      tray.removeAttribute('aria-hidden');
+    } else {
+      tray.setAttribute('inert', '');
+      tray.setAttribute('aria-hidden', 'true');
     }
   }
 
@@ -352,6 +399,7 @@ export class FxSwipeRow extends FxElement {
   private setOpenSide(side: OpenSide, targetX: number): void {
     const changed = side !== this.openSideState;
     this.openSideState = side;
+    this.applyTrayState();
 
     if (side !== null) this.attachOutsideListener();
     else this.detachOutsideListener();

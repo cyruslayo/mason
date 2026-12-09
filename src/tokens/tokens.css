@@ -15,6 +15,7 @@
   --fx-accent-glow: rgba(79, 70, 229, 0.28);
   --fx-on-accent: #ffffff;
   --fx-danger: #e5484d;
+  --fx-on-danger: #111214;
   --fx-success: #30a46c;
   --fx-accent-text: #4338ca;
   --fx-success-text: #166534;
@@ -84,6 +85,7 @@
   --fx-accent-glow: rgba(79, 70, 229, 0.35);
   --fx-on-accent: #ffffff;
   --fx-danger: #e5484d;
+  --fx-on-danger: #111214;
   --fx-success: #30a46c;
   --fx-accent-text: #818cf8;
   --fx-success-text: #4ade80;

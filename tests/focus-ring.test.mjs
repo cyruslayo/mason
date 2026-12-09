@@ -110,6 +110,33 @@ test('tokens.css defines --fx-ring in Light and Dark themes with >= 3:1 WCAG 1.4
   assert.ok(contrastRatio(lightAccent, lightElev) >= 3, 'Light ring contrast vs --fx-surface-elevated must be >= 3:1');
   assert.ok(contrastRatio(darkAccentText, darkSurface) >= 3, 'Dark ring contrast vs --fx-surface must be >= 3:1');
   assert.ok(contrastRatio(darkAccentText, darkElev) >= 3, 'Dark ring contrast vs --fx-surface-elevated must be >= 3:1');
+
+  const lightDanger = hexToRgb(extractCssVar(lightBlock, '--fx-danger'));
+  const lightOnDanger = hexToRgb(extractCssVar(lightBlock, '--fx-on-danger'));
+  const darkDanger = hexToRgb(extractCssVar(darkBlock, '--fx-danger'));
+  const darkOnDanger = hexToRgb(extractCssVar(darkBlock, '--fx-on-danger'));
+
+  assert.ok(
+    contrastRatio(lightOnDanger, lightDanger) >= 4.5,
+    `Light --fx-on-danger vs --fx-danger must be >= 4.5:1 (got ${contrastRatio(lightOnDanger, lightDanger).toFixed(2)}:1)`,
+  );
+  assert.ok(
+    contrastRatio(darkOnDanger, darkDanger) >= 4.5,
+    `Dark --fx-on-danger vs --fx-danger must be >= 4.5:1 (got ${contrastRatio(darkOnDanger, darkDanger).toFixed(2)}:1)`,
+  );
+});
+
+test('fx-button danger variant ships semantic tokens and keeps var(--fx-ring) on :focus-visible', () => {
+  const src = fs.readFileSync(path.join(root, 'src/atoms/fx-button.ts'), 'utf8');
+
+  assert.match(src, /type\s+ButtonVariant\s*=\s*'primary'\s*\|\s*'secondary'\s*\|\s*'ghost'\s*\|\s*'danger'/);
+  assert.match(src, /const\s+VARIANTS[^=]*=\s*\[[^\]]*'danger'/);
+  assert.match(src, /:host\(\[variant="danger"\]\)\s*\.button\s*\{[^}]*background:\s*var\(--fx-danger\)/);
+  assert.match(src, /:host\(\[variant="danger"\]\)\s*\.button\s*\{[^}]*color:\s*var\(--fx-on-danger/);
+  assert.match(
+    src,
+    /:host\(\[variant="danger"\]\)\s*\.button:focus-visible\s*\{[^}]*var\(--fx-ring\)/,
+  );
 });
 
 test('all audited interactive components reference var(--fx-ring) or compose ring-enabled atoms', () => {

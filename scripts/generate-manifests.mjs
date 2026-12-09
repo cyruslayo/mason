@@ -448,6 +448,28 @@ function extractComponentMetadata(sourcePath, className, tagName) {
  * TypeScript alone (JSON attribute shapes, CSS custom properties, slot intent).
  */
 const COMPONENT_DOCS = {
+  'fx-swipe-row': {
+    attributes: {
+      label: 'Accessible name applied as `role="group"` + `aria-label` on the internal row.',
+      'leading-actions': 'JSON array of `{ id, label, icon?, variant?: "accent" | "danger" | "neutral" }`.',
+      'trailing-actions': 'JSON array of `{ id, label, icon?, variant?: "accent" | "danger" | "neutral" }`.',
+    },
+  },
+  'fx-action-sheet': {
+    attributes: {
+      actions:
+        'JSON array of `{ id, label, ariaLabel?, icon?, destructive?, disabled? }`. `ariaLabel` overrides the concise visible label for screen readers.',
+    },
+    events: {
+      'fx-request-close':
+        'Cancelable. Detail: `{ reason }` (`escape`, `backdrop`, or `cancel`). Preventing it aborts the close.',
+    },
+  },
+  'fx-button': {
+    attributes: {
+      variant: '`primary` (default) | `secondary` | `ghost` | `danger`.',
+    },
+  },
   'fx-bottom-nav': {
     attributes: {
       items:
@@ -755,6 +777,7 @@ function classifyTokenGroup(name) {
   if (name.startsWith('--fx-border')) return 'border';
   if (name.startsWith('--fx-accent') || name === '--fx-on-accent' || name === '--fx-ring') return 'accent';
   if (
+    name === '--fx-on-danger' ||
     name.startsWith('--fx-danger') ||
     name.startsWith('--fx-success') ||
     name.startsWith('--fx-warning')
@@ -985,6 +1008,20 @@ function buildLlmsTxt(manifest, tagMap, templates) {
   );
   lines.push(
     '- `<fx-drawer side="bottom">` detents: `detents="half,full"` (= `0.5,0.92`) or explicit ratios such as `detents="0.4,0.75,0.92"`. `active-detent` is the zero-based index and mirrors to the handle’s `aria-valuenow`; drag/keyboard changes emit `fx-detent-change` (`detail: { index, detent }`). Dragging below the lowest detent emits cancelable `fx-request-close` (`detail: { reason: "drag" }`).',
+  );
+  lines.push('');
+  lines.push('## Touch & Input Ergonomics');
+  lines.push(
+    '- `<fx-swipe-row label="...">` sets `role="group"` + `aria-label` on the row (never `title=`). Closed action trays are `inert` + `aria-hidden="true"` and leave the tab order; opening removes both, closing restores them. Danger actions use `var(--fx-danger)` with `var(--fx-on-danger)` (4.79:1) and open-tray buttons keep `var(--fx-ring)` on `:focus-visible`.',
+  );
+  lines.push(
+    '- `<fx-search-input>` and `<fx-input>` forward `focus()`, `blur()`, `select()`, `setSelectionRange(start, end, direction)`, `selectionStart`, `selectionEnd`, and `selectionDirection` to the internal `<input>` (getters return `null` before render; early `focus()` queues until connection).',
+  );
+  lines.push(
+    '- `<fx-action-sheet>` items accept `ariaLabel` for fuller screen-reader context (`{ id, label: "Edit", ariaLabel: "Edit Annual Gala" }`). `escape`, `backdrop`, and `cancel` emit cancelable `fx-request-close` (`detail: { reason }`); closing restores focus across shadow roots unless an action handler moved focus (for example into `confirmDialog()`).',
+  );
+  lines.push(
+    '- `<fx-button variant="danger">` uses `var(--fx-danger)` with `var(--fx-on-danger)` (4.79:1 Light and Dark) and composes `var(--fx-ring)` on `:focus-visible`.',
   );
   lines.push('');
   lines.push('## CLI & MCP Commands');

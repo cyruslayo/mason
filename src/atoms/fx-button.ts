@@ -9,10 +9,11 @@ import {
 } from '../tokens/motion';
 import { FxElement } from './base';
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+/** Visual variants. `danger` is the destructive-action companion to `primary`. */
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
-const VARIANTS: readonly ButtonVariant[] = ['primary', 'secondary', 'ghost'];
+const VARIANTS: readonly ButtonVariant[] = ['primary', 'secondary', 'ghost', 'danger'];
 const SIZES: readonly ButtonSize[] = ['sm', 'md', 'lg'];
 
 const styles = `
@@ -126,6 +127,20 @@ const styles = `
     background: var(--fx-highlight);
   }
 
+  :host([variant="danger"]) .button {
+    background: var(--fx-danger);
+    color: var(--fx-on-danger, #111214);
+    box-shadow:
+      var(--fx-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.18)),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+
+  :host([variant="danger"]) .button:hover:not(:disabled) {
+    /* Lift the fill on hover so dark ink keeps >= 4.5:1 contrast. */
+    background: color-mix(in srgb, var(--fx-danger) 88%, #ffffff);
+    color: var(--fx-on-danger, #111214);
+  }
+
   :host([variant="primary"]) .button:focus-visible {
     box-shadow:
       var(--fx-ring),
@@ -137,6 +152,13 @@ const styles = `
     box-shadow:
       var(--fx-ring),
       var(--fx-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.14));
+  }
+
+  :host([variant="danger"]) .button:focus-visible {
+    box-shadow:
+      var(--fx-ring),
+      var(--fx-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.18)),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
   }
 
   :host([variant="ghost"]) .button:focus-visible,
