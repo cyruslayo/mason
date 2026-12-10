@@ -3,10 +3,13 @@ import { gsap } from 'gsap';
 import { playError } from '../tokens/audio';
 import { MOTION, duration, prefersReducedMotion } from '../tokens/motion';
 import { FxElement } from './base';
+import { AriaForwarding, screenReaderStyles } from './form-utils';
 
 let uid = 0;
 
 const styles = `
+  ${screenReaderStyles}
+
   :host {
     display: block;
     vertical-align: middle;
@@ -134,7 +137,21 @@ const content = `
 
 export class FxInput extends FxElement {
   static get observedAttributes(): string[] {
-    return ['label', 'placeholder', 'value', 'type', 'error', 'helper', 'disabled'];
+    return [
+      'label',
+      'placeholder',
+      'value',
+      'type',
+      'error',
+      'helper',
+      'disabled',
+      'required',
+      'invalid',
+      'aria-required',
+      'aria-invalid',
+      'aria-describedby',
+      'aria-description',
+    ];
   }
 
   private field!: HTMLDivElement;
@@ -146,6 +163,7 @@ export class FxInput extends FxElement {
   private lastValue = '';
   private shakeTween: gsap.core.Tween | null = null;
   private pendingFocus: FocusOptions | null = null;
+  private aria!: AriaForwarding;
 
   protected styles(): string {
     return styles;
@@ -170,6 +188,10 @@ export class FxInput extends FxElement {
     this.input.addEventListener('focus', this.onFocus);
     this.input.addEventListener('blur', this.onBlur);
     this.input.addEventListener('input', this.onInput);
+
+    this.aria = new AriaForwarding(this, this.input, this.root, {
+      internalDescribedBy: () => [this.helperEl.textContent ? this.helperEl.id : null],
+    });
   }
 
   /** Programmatic error state with the damped harmonic shake. */
@@ -297,7 +319,6 @@ export class FxInput extends FxElement {
     this.input.type = type;
     this.input.placeholder = placeholder;
     this.input.disabled = disabled;
-    this.input.setAttribute('aria-invalid', String(error.length > 0));
 
     if (label) {
       this.input.setAttribute('aria-label', label);
@@ -313,11 +334,13 @@ export class FxInput extends FxElement {
 
     this.helperEl.id = `${this.inputId}-helper`;
 
-    this.control.toggleAttribute('data-error', error.length > 0);
-    this.control.toggleAttribute('data-disabled', disabled);
-
     this.helperEl.toggleAttribute('data-error', error.length > 0);
     this.helperEl.textContent = error || helper;
+
+    this.aria.sync();
+    const showInvalid = error.length > 0 || this.aria.isInvalid;
+    this.control.toggleAttribute('data-error', showInvalid);
+    this.control.toggleAttribute('data-disabled', disabled);
 
     const valueChanged = value !== this.lastValue;
     if (valueChanged && this.root.activeElement !== this.input) {
@@ -367,6 +390,7 @@ export class FxInput extends FxElement {
   }
 
   disconnectedCallback(): void {
+    this.aria?.disconnect();
     this.shakeTween?.kill();
   }
 }

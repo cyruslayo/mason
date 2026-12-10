@@ -2,6 +2,18 @@
 
 All notable changes to `mason-design-system` are documented in this file.
 
+## [1.4.9] - 2026-12-10
+
+### Added
+- **Shared ARIA Forwarding & Shadow IDREF Bridge (`src/atoms/form-utils.ts`):** New internal `AriaForwarding` helper forwards host `aria-required`, `aria-invalid`, and `aria-description` onto the shadow-internal control. Host `aria-describedby` IDREFs are resolved against the host's root node (document or enclosing shadow root), their text is mirrored into a stable visually-hidden `.sr-only` element (`fx-ext-desc-<n>`, `textContent` only), and that mirror ID is merged with Mason's own hint/error IDs without overwriting them. Referenced light-DOM captions are watched with a scoped `MutationObserver` (`characterData`, `childList`, `subtree`) so backend-rendered errors populate and clear live; observers and focus listeners are disconnected in `disconnectedCallback()`.
+
+### Fixed
+- **Form Control ARIA Forwarding (`fx-input`, `fx-textarea`, `fx-select`, `fx-combobox`, `fx-search-input`):** Host `aria-required`, `aria-invalid`, `aria-description`, and `aria-describedby` now reach the inner `<input>`, `<textarea>`, or select `role="combobox"` trigger. Explicit host ARIA wins (`"true"` / `"false"` / `"grammar"` / `"spelling"`), otherwise `required`, `invalid`, and non-empty `error` compose into the effective state. `fx-select` gains danger styling for `aria-invalid="true"` while keeping the `var(--fx-ring)` focus ring, empty-string option support, and keyboard navigation intact. No token or `dist/tokens.css` changes.
+- **Late-Rendered Captions:** If an `aria-describedby` target does not exist at connect time it is re-resolved on host attribute updates or when the inner control receives focus, so client-rendered error regions populate the mirror without a reconnect.
+
+### Tests
+- **`tests/aria-forwarding.test.mjs`:** Permanent static parity plus real-Chromium coverage at `390x844` and `1440x900` in Light and Dark: required/invalid/description forwarding, composition with `required`/`invalid`/`error`, internal hint ID merging, live `"" -> text -> ""` sibling caption mutation, late caption focus re-resolution, disconnect cleanup, keyboard `var(--fx-ring)`, and CDP `Accessibility.getFullAXTree` confirmation of description, required, invalid, and describedby.
+
 ## [1.4.8] - 2026-12-10
 
 ### Added

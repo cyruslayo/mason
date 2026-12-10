@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 
 import { FxElement } from '../atoms/base';
-import { setAttr } from '../atoms/form-utils';
+import { AriaForwarding, screenReaderStyles, setAttr } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
 import { prefersReducedMotion } from '../tokens/motion';
 import '../atoms/fx-close-button';
@@ -10,6 +10,8 @@ import '../atoms/fx-kbd';
 import '../atoms/fx-spinner';
 
 const styles = `
+  ${screenReaderStyles}
+
   :host {
     display: block;
     width: 100%;
@@ -139,7 +141,21 @@ const content = `
 
 export class FxSearchInput extends FxElement {
   static get observedAttributes(): string[] {
-    return ['value', 'placeholder', 'shortcut', 'loading', 'clearable', 'disabled', 'aria-label'];
+    return [
+      'value',
+      'placeholder',
+      'shortcut',
+      'loading',
+      'clearable',
+      'disabled',
+      'aria-label',
+      'required',
+      'invalid',
+      'aria-required',
+      'aria-invalid',
+      'aria-describedby',
+      'aria-description',
+    ];
   }
 
   private control!: HTMLSpanElement;
@@ -149,6 +165,7 @@ export class FxSearchInput extends FxElement {
   private trailing!: HTMLSpanElement;
   private kbd!: HTMLElement;
   private clearButton!: HTMLElement;
+  private aria!: AriaForwarding;
   private shortcut = '';
   private clearable = true;
   private hasText = false;
@@ -178,6 +195,8 @@ export class FxSearchInput extends FxElement {
     this.input.addEventListener('focus', this.onFocus);
     this.input.addEventListener('blur', this.onBlur);
     this.clearButton.addEventListener('fx-close', this.onClearClick);
+
+    this.aria = new AriaForwarding(this, this.input, this.root);
   }
 
   public get value(): string {
@@ -320,6 +339,7 @@ export class FxSearchInput extends FxElement {
     this.control.toggleAttribute('data-disabled', disabled);
     this.searchIcon.hidden = loading;
     this.spinner.hidden = !loading;
+    this.aria.sync();
 
     this.kbd.textContent = this.shortcut;
 
@@ -422,6 +442,7 @@ export class FxSearchInput extends FxElement {
   }
 
   disconnectedCallback(): void {
+    this.aria?.disconnect();
     gsap.killTweensOf([this.kbd, this.clearButton]);
   }
 }

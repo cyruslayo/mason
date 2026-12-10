@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 
 import { FxElement } from '../atoms/base';
-import { nextUid, setAttr } from '../atoms/form-utils';
+import { AriaForwarding, nextUid, screenReaderStyles, setAttr } from '../atoms/form-utils';
 import '../atoms/fx-icon';
 import { playTick } from '../tokens/audio';
 import {
@@ -61,6 +61,8 @@ const parseOptionsAttr = (raw: string | null): SelectOption[] => {
 };
 
 const styles = `
+  ${screenReaderStyles}
+
   :host {
     --_height: 38px;
     --_padding: 0 12px;
@@ -143,11 +145,13 @@ const styles = `
     border-color: var(--fx-accent);
   }
 
-  :host([invalid]) .trigger {
+  :host([invalid]) .trigger,
+  .trigger[aria-invalid="true"] {
     border-color: var(--fx-danger, #e5484d);
   }
 
-  :host([invalid]) .trigger:focus-visible {
+  :host([invalid]) .trigger:focus-visible,
+  .trigger[aria-invalid="true"]:focus-visible {
     box-shadow: var(--fx-ring);
   }
 
@@ -429,6 +433,11 @@ export class FxSelect extends FxElement {
       'size',
       'options',
       'mobile-sheet',
+      'required',
+      'aria-required',
+      'aria-invalid',
+      'aria-describedby',
+      'aria-description',
     ];
   }
 
@@ -442,6 +451,7 @@ export class FxSelect extends FxElement {
   private sheetTitle!: HTMLSpanElement;
   private sheetClose!: HTMLButtonElement;
   private listbox!: HTMLDivElement;
+  private aria!: AriaForwarding;
 
   private readonly uid = nextUid('fx-select');
   private optionsData: SelectOption[] = [];
@@ -504,6 +514,8 @@ export class FxSelect extends FxElement {
     this.labelEl.id = `${this.uid}-label`;
     this.listbox.id = `${this.uid}-listbox`;
     this.trigger.setAttribute('aria-controls', this.listbox.id);
+
+    this.aria = new AriaForwarding(this, this.trigger, this.root);
 
     this.trigger.addEventListener('click', this.onTriggerClick);
     this.trigger.addEventListener('keydown', this.onTriggerKeyDown);
@@ -630,7 +642,7 @@ export class FxSelect extends FxElement {
     else this.trigger.removeAttribute('aria-labelledby');
 
     this.trigger.disabled = this.disabled;
-    this.trigger.setAttribute('aria-invalid', String(this.invalid));
+    this.aria.sync();
 
     const selected = this.selectedOption();
     if (selected) {
@@ -1176,6 +1188,7 @@ export class FxSelect extends FxElement {
   };
 
   disconnectedCallback(): void {
+    this.aria?.disconnect();
     this.detachGlobalListeners();
     window.clearTimeout(this.typeTimer);
     gsap.killTweensOf(this.panel);

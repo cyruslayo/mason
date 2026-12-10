@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 
 import { FxElement } from '../atoms/base';
-import { nextUid, setAttr } from '../atoms/form-utils';
+import { AriaForwarding, nextUid, screenReaderStyles, setAttr } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
 import { MOTION, duration, prefersReducedMotion, springVars } from '../tokens/motion';
 import '../atoms/fx-close-button';
@@ -49,6 +49,8 @@ const supportsAnchorPositioning = (): boolean =>
     : false;
 
 const styles = `
+  ${screenReaderStyles}
+
   :host {
     display: block;
     width: 100%;
@@ -351,6 +353,12 @@ export class FxCombobox extends FxElement {
       'clearable',
       'empty-text',
       'disabled',
+      'required',
+      'invalid',
+      'aria-required',
+      'aria-invalid',
+      'aria-describedby',
+      'aria-description',
     ];
   }
 
@@ -360,6 +368,7 @@ export class FxCombobox extends FxElement {
   private clearButton!: HTMLElement;
   private chevron!: SVGElement;
   private menu!: HTMLDivElement;
+  private aria!: AriaForwarding;
 
   private optionsData: ComboboxOption[] = [];
   private lastOptionsAttr: string | null = null;
@@ -390,6 +399,8 @@ export class FxCombobox extends FxElement {
     this.menu.id = `${this.uid}-menu`;
     this.labelEl.id = `${this.uid}-label`;
     this.input.setAttribute('aria-controls', this.menu.id);
+
+    this.aria = new AriaForwarding(this, this.input, this.root);
 
     this.input.addEventListener('input', this.onInput);
     this.input.addEventListener('keydown', this.onKeyDown);
@@ -471,6 +482,7 @@ export class FxCombobox extends FxElement {
     this.input.placeholder = placeholder;
     this.input.disabled = disabled;
     this.control.toggleAttribute('data-disabled', disabled);
+    this.aria.sync();
 
     const option = this.selectedOption();
     const clearable = this.flag('clearable');
@@ -960,6 +972,7 @@ export class FxCombobox extends FxElement {
   };
 
   disconnectedCallback(): void {
+    this.aria?.disconnect();
     gsap.killTweensOf([this.menu, ...this.optionNodes]);
   }
 }

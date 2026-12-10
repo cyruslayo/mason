@@ -1,9 +1,17 @@
 import { playError } from '../tokens/audio';
 import { FxElement } from './base';
-import { fieldStyles, nextUid, setAttr, shakeElement } from './form-utils';
+import {
+  AriaForwarding,
+  fieldStyles,
+  nextUid,
+  screenReaderStyles,
+  setAttr,
+  shakeElement,
+} from './form-utils';
 
 const styles = `
   ${fieldStyles}
+  ${screenReaderStyles}
 
   :host {
     display: block;
@@ -85,6 +93,12 @@ export class FxTextarea extends FxElement {
       'error',
       'helper',
       'disabled',
+      'required',
+      'invalid',
+      'aria-required',
+      'aria-invalid',
+      'aria-describedby',
+      'aria-description',
     ];
   }
 
@@ -98,6 +112,7 @@ export class FxTextarea extends FxElement {
   private lastValue = '';
   private didInit = false;
   private shakeTween: gsap.core.Tween | null = null;
+  private aria!: AriaForwarding;
 
   protected styles(): string {
     return styles;
@@ -122,6 +137,11 @@ export class FxTextarea extends FxElement {
     this.input.addEventListener('focus', this.onFocus);
     this.input.addEventListener('blur', this.onBlur);
     this.input.addEventListener('input', this.onInput);
+
+    this.helperEl.id = `${this.inputId}-helper`;
+    this.aria = new AriaForwarding(this, this.input, this.root, {
+      internalDescribedBy: () => [this.helperEl.textContent ? this.helperEl.id : null],
+    });
   }
 
   public triggerError(message?: string): void {
@@ -212,13 +232,15 @@ export class FxTextarea extends FxElement {
     if (Number.isFinite(max) && max > 0) this.input.maxLength = max;
     else this.input.removeAttribute('maxlength');
     this.control.toggleAttribute('data-autogrow', this.autogrowEnabled());
-    this.input.setAttribute('aria-invalid', String(error.length > 0));
     this.input.setAttribute('aria-label', label || 'Text');
 
-    this.control.toggleAttribute('data-error', error.length > 0);
-    this.control.toggleAttribute('data-disabled', disabled);
     this.helperEl.toggleAttribute('data-error', error.length > 0);
     this.helperEl.textContent = error || helper;
+
+    this.aria.sync();
+    const showInvalid = error.length > 0 || this.aria.isInvalid;
+    this.control.toggleAttribute('data-error', showInvalid);
+    this.control.toggleAttribute('data-disabled', disabled);
 
     if (value !== this.lastValue) {
       if (this.root.activeElement !== this.input) {
@@ -262,6 +284,7 @@ export class FxTextarea extends FxElement {
   };
 
   disconnectedCallback(): void {
+    this.aria?.disconnect();
     this.shakeTween?.kill();
   }
 }
