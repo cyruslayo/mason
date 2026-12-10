@@ -453,6 +453,12 @@ export class FxSelect extends FxElement {
   private typeBuffer = '';
   private typeTimer = 0;
   private listenersAttached = false;
+  /**
+   * Distinguishes "nothing picked yet" from a genuine option whose value is
+   * `""` (e.g. `{ value: '', label: 'All' }`). Without this an initial empty
+   * value would suppress `fx-change` for the empty-string option.
+   */
+  private hasPickedValue = false;
 
   protected styles(): string {
     return styles;
@@ -1013,7 +1019,10 @@ export class FxSelect extends FxElement {
     const option = this.optionsData[index];
     if (!option || option.disabled) return;
 
-    const changed = option.value !== this.value;
+    // `""` is a real value when an option declares it. Treat the first pick of
+    // that option as a change even though the attribute already reads `""`.
+    const changed = !this.hasPickedValue || option.value !== this.value;
+    this.hasPickedValue = true;
     setAttr(this, 'value', option.value);
     if (closeAfter && this.open) this.hide(true);
 

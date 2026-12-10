@@ -18,11 +18,24 @@ const styles = `
     display: none !important;
   }
 
+  .item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+  }
+
+  :host([interactive]) .item[data-split] {
+    gap: 12px;
+    padding-right: 16px;
+  }
+
   .row {
     display: flex;
     align-items: center;
     gap: 12px;
-    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
     min-height: 44px;
     padding: 10px 16px;
     background: transparent;
@@ -30,6 +43,10 @@ const styles = `
     text-align: left;
     transition: background-color 140ms ease;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  :host([interactive]) .item[data-split] .row {
+    padding-right: 0;
   }
 
   :host([description]) .row {
@@ -108,27 +125,39 @@ const styles = `
     font-variant-numeric: var(--fx-numeric, tabular-nums);
   }
 
+  .actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex: none;
+    min-height: 44px;
+  }
+
   .chevron {
     color: var(--fx-ink-muted);
   }
 `;
 
 const content = `
-  <div class="row" part="row" role="listitem">
-    <span class="leading" part="leading">
-      <fx-icon class="icon" part="icon" size="md" hidden></fx-icon>
-      <slot name="leading"></slot>
-    </span>
-    <span class="body" part="body">
-      <span class="heading" part="heading"></span>
-      <span class="description" part="description" hidden></span>
-      <slot></slot>
-    </span>
-    <span class="trailing" part="trailing">
-      <span class="value" part="value" hidden></span>
-      <slot name="trailing"></slot>
-      <fx-icon class="chevron" part="chevron" name="chevron-right" size="sm" hidden></fx-icon>
-    </span>
+  <div class="item" part="item">
+    <div class="row" part="row" role="listitem">
+      <span class="leading" part="leading">
+        <fx-icon class="icon" part="icon" size="md" hidden></fx-icon>
+        <slot name="leading"></slot>
+      </span>
+      <span class="body" part="body">
+        <span class="heading" part="heading"></span>
+        <span class="description" part="description" hidden></span>
+        <slot></slot>
+      </span>
+      <span class="trailing" part="trailing">
+        <span class="value" part="value" hidden></span>
+        <slot name="trailing"></slot>
+        <fx-icon class="chevron" part="chevron" name="chevron-right" size="sm" hidden></fx-icon>
+        <span class="actions" part="actions" hidden><slot name="actions"></slot></span>
+      </span>
+    </div>
   </div>
 `;
 
@@ -149,6 +178,10 @@ export class FxListItem extends FxElement {
   }
 
   private rowEl!: HTMLDivElement;
+  private itemEl!: HTMLDivElement;
+  private trailingEl!: HTMLSpanElement;
+  private actionsEl!: HTMLSpanElement;
+  private actionsSlot!: HTMLSlotElement;
   private leadingEl!: HTMLSpanElement;
   private leadingSlot!: HTMLSlotElement;
   private iconEl!: HTMLElement;
@@ -167,6 +200,10 @@ export class FxListItem extends FxElement {
 
   protected init(): void {
     this.rowEl = this.query<HTMLDivElement>('.row');
+    this.itemEl = this.query<HTMLDivElement>('.item');
+    this.trailingEl = this.query<HTMLSpanElement>('.trailing');
+    this.actionsEl = this.query<HTMLSpanElement>('.actions');
+    this.actionsSlot = this.query<HTMLSlotElement>('slot[name="actions"]');
     this.leadingEl = this.query<HTMLSpanElement>('.leading');
     this.leadingSlot = this.query<HTMLSlotElement>('slot[name="leading"]');
     this.iconEl = this.query<HTMLElement>('.icon');
@@ -178,6 +215,7 @@ export class FxListItem extends FxElement {
     this.rowEl.addEventListener('click', this.onClick);
     this.rowEl.addEventListener('keydown', this.onKeyDown);
     this.leadingSlot.addEventListener('slotchange', this.updateLeadingVisibility);
+    this.actionsSlot.addEventListener('slotchange', this.updateActionsVisibility);
   }
 
   public get heading(): string {
@@ -258,12 +296,37 @@ export class FxListItem extends FxElement {
     } else {
       this.rowEl.removeAttribute('aria-disabled');
     }
+
+    this.updateActionsVisibility();
   }
 
   private updateLeadingVisibility = (): void => {
     const hasIcon = !this.iconEl.hidden;
     const hasSlotted = this.leadingSlot.assignedNodes({ flatten: true }).length > 0;
     this.leadingEl.hidden = !hasIcon && !hasSlotted;
+  };
+
+  /**
+   * Trailing actions must never nest inside the rows interactive region.
+   * When `slot="actions"` has content on an interactive row, the whole trailing
+   * group is promoted to a sibling of `.row` so action clicks/keys cannot
+   * bubble into the row's select handler.
+   */
+  private updateActionsVisibility = (): void => {
+    if (!this.actionsSlot) return;
+    const hasActions = this.actionsSlot
+      .assignedNodes({ flatten: true })
+      .some((node) => node.nodeType === 1 || (node.textContent ?? '').trim().length > 0);
+
+    this.actionsEl.hidden = !hasActions;
+
+    const split = this.flag('interactive') && hasActions;
+    this.itemEl.toggleAttribute('data-split', split);
+    if (split) {
+      if (this.trailingEl.parentElement !== this.itemEl) this.itemEl.append(this.trailingEl);
+    } else if (this.trailingEl.parentElement !== this.rowEl) {
+      this.rowEl.append(this.trailingEl);
+    }
   };
 
   private emitSelect(): void {

@@ -39,6 +39,10 @@ const styles = `
     opacity: 0.8;
   }
 
+  .visual[hidden] {
+    display: none;
+  }
+
   :host([compact]) .visual {
     opacity: 0.7;
   }
@@ -87,10 +91,8 @@ const styles = `
 const content = `
   <fx-surface class="surface" elevation="0" padding="none" radius="md" bordered="false">
     <div class="frame" part="frame">
-      <div class="visual" part="visual">
-        <slot name="visual">
-          <fx-icon class="glyph" name="sparkles" size="xl"></fx-icon>
-        </slot>
+      <div class="visual" part="visual" hidden>
+        <slot name="visual"></slot>
       </div>
       <p class="title" part="title"></p>
       <p class="description" part="description"></p>
@@ -99,9 +101,17 @@ const content = `
   </fx-surface>
 `;
 
+/**
+ * Empty / zero-state panel with heading, description and an optional action row.
+ *
+ * `icon="none"` or `icon=""` (and omitting `icon`) renders no built-in glyph and
+ * leaves no empty gap. `icon-library` forwards to the internal `<fx-icon>` so
+ * registered libraries resolve cleanly; `slot="visual"` replaces the built-in
+ * glyph entirely.
+ */
 export class FxEmptyState extends FxElement {
   static get observedAttributes(): string[] {
-    return ['icon', 'heading', 'title', 'description', 'compact'];
+    return ['icon', 'icon-library', 'heading', 'title', 'description', 'compact'];
   }
 
   public get heading(): string {
@@ -113,7 +123,19 @@ export class FxEmptyState extends FxElement {
     else this.removeAttribute('heading');
   }
 
-  private glyph!: HTMLElement;
+  /** Icon library forwarded to the internal `<fx-icon library="...">`. */
+  public get iconLibrary(): string {
+    return this.getAttribute('icon-library') ?? '';
+  }
+
+  public set iconLibrary(next: string) {
+    if (next) this.setAttribute('icon-library', next);
+    else this.removeAttribute('icon-library');
+  }
+
+  private visualEl!: HTMLDivElement;
+  private visualSlot!: HTMLSlotElement;
+  private glyph: HTMLElement | null = null;
   private titleEl!: HTMLParagraphElement;
   private descriptionEl!: HTMLParagraphElement;
   private actionsEl!: HTMLDivElement;
@@ -128,25 +150,62 @@ export class FxEmptyState extends FxElement {
   }
 
   protected init(): void {
-    this.glyph = this.query<HTMLElement>('.glyph');
+    this.visualEl = this.query<HTMLDivElement>('.visual');
+    this.visualSlot = this.query<HTMLSlotElement>('slot[name="visual"]');
     this.titleEl = this.query<HTMLParagraphElement>('.title');
     this.descriptionEl = this.query<HTMLParagraphElement>('.description');
     this.actionsEl = this.query<HTMLDivElement>('.actions');
     this.actionsSlot = this.query<HTMLSlotElement>('slot[name="actions"]');
 
     this.actionsSlot.addEventListener('slotchange', this.refreshActions);
+    this.visualSlot.addEventListener('slotchange', this.onVisualSlotChange);
   }
 
   protected sync(): void {
-    if (!this.glyph) return;
+    if (!this.titleEl) return;
 
-    this.glyph.setAttribute('name', this.getAttribute('icon') ?? 'sparkles');
-    this.glyph.setAttribute('size', this.flag('compact') ? 'lg' : 'xl');
+    const rawIcon = this.getAttribute('icon');
+    const suppressIcon = rawIcon === null || rawIcon.trim() === '' || rawIcon === 'none';
+
+    if (suppressIcon) {
+      this.glyph?.remove();
+      this.glyph = null;
+    } else {
+      if (!this.glyph) {
+        this.glyph = document.createElement('fx-icon');
+        this.glyph.className = 'glyph';
+        this.glyph.setAttribute('part', 'glyph');
+        this.visualEl.prepend(this.glyph);
+      }
+      this.glyph.setAttribute('name', rawIcon);
+      this.glyph.setAttribute('size', this.flag('compact') ? 'lg' : 'xl');
+      const library = this.getAttribute('icon-library');
+      if (library) this.glyph.setAttribute('library', library);
+      else this.glyph.removeAttribute('library');
+    }
+
     this.titleEl.textContent =
       this.getAttribute('heading') || this.getAttribute('title') || '';
     this.descriptionEl.textContent = this.getAttribute('description') ?? '';
 
     this.refreshActions();
+    this.refreshVisual();
+  }
+
+  private onVisualSlotChange = (): void => {
+    this.refreshVisual();
+  };
+
+  private hasSlottedVisual(): boolean {
+    return this.visualSlot
+      .assignedNodes({ flatten: true })
+      .some((node) => node.nodeType === 1 || (node.textContent ?? '').trim().length > 0);
+  }
+
+  private refreshVisual(): void {
+    const hasSlotted = this.hasSlottedVisual();
+    if (this.glyph) this.glyph.toggleAttribute('hidden', hasSlotted);
+    this.visualEl.hidden = !this.glyph && !hasSlotted;
   }
 
   private refreshActions = (): void => {

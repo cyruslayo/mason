@@ -6,7 +6,7 @@ import { playTick } from '../tokens/audio';
 import { MOTION, duration, prefersReducedMotion, springVars } from '../tokens/motion';
 import '../atoms/fx-close-button';
 
-interface ComboboxOption {
+export interface ComboboxOption {
   value: string;
   label: string;
   description?: string;
@@ -14,27 +14,30 @@ interface ComboboxOption {
   disabled?: boolean;
 }
 
+const normalizeOptions = (input: unknown): ComboboxOption[] => {
+  if (!Array.isArray(input)) return [];
+  return input.flatMap((entry): ComboboxOption[] => {
+    if (typeof entry === 'string') return [{ value: entry, label: entry }];
+    if (entry === null || typeof entry !== 'object') return [];
+    const candidate = entry as Partial<ComboboxOption>;
+    if (typeof candidate.value !== 'string' || typeof candidate.label !== 'string') return [];
+    return [
+      {
+        value: candidate.value,
+        label: candidate.label,
+        description:
+          typeof candidate.description === 'string' ? candidate.description : undefined,
+        group: typeof candidate.group === 'string' ? candidate.group : undefined,
+        disabled: candidate.disabled === true,
+      },
+    ];
+  });
+};
+
 const parseOptions = (raw: string | null): ComboboxOption[] => {
   if (!raw) return [];
   try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.flatMap((entry): ComboboxOption[] => {
-      if (typeof entry === 'string') return [{ value: entry, label: entry }];
-      if (entry === null || typeof entry !== 'object') return [];
-      const candidate = entry as Partial<ComboboxOption>;
-      if (typeof candidate.value !== 'string' || typeof candidate.label !== 'string') return [];
-      return [
-        {
-          value: candidate.value,
-          label: candidate.label,
-          description:
-            typeof candidate.description === 'string' ? candidate.description : undefined,
-          group: typeof candidate.group === 'string' ? candidate.group : undefined,
-          disabled: candidate.disabled === true,
-        },
-      ];
-    });
+    return normalizeOptions(JSON.parse(raw));
   } catch {
     return [];
   }
@@ -358,7 +361,8 @@ export class FxCombobox extends FxElement {
   private chevron!: SVGElement;
   private menu!: HTMLDivElement;
 
-  private options: ComboboxOption[] = [];
+  private optionsData: ComboboxOption[] = [];
+  private lastOptionsAttr: string | null = null;
   private visible: ComboboxOption[] = [];
   private optionNodes: HTMLDivElement[] = [];
   private open = false;
@@ -398,6 +402,14 @@ export class FxCombobox extends FxElement {
     this.menu.addEventListener('pointermove', this.onMenuPointerMove);
     this.menu.addEventListener('toggle', this.onToggle);
     this.control.addEventListener('click', this.onControlClick);
+
+    // Properties assigned before the element upgraded live as own data props
+    // and shadow the prototype accessors; replay them through the setters.
+    if (Object.prototype.hasOwnProperty.call(this, 'options')) {
+      const pending = (this as unknown as { options: ComboboxOption[] }).options;
+      delete (this as unknown as { options?: ComboboxOption[] }).options;
+      this.options = pending;
+    }
   }
 
   public get value(): string {
@@ -412,8 +424,26 @@ export class FxCombobox extends FxElement {
     return this.open;
   }
 
+  /**
+   * Live options list. Setting it re-renders immediately; reading it returns
+   * the same parsed array whether it came from this property or the JSON
+   * `options` attribute.
+   */
+  public get options(): ComboboxOption[] {
+    return this.optionsData;
+  }
+
+  public set options(next: ComboboxOption[]) {
+    this.optionsData = normalizeOptions(next);
+    // A property assignment wins over a stale attribute until that attribute
+    // is written again.
+    this.lastOptionsAttr = this.getAttribute('options');
+    if (!this.input) return;
+    this.sync();
+  }
+
   private selectedOption(): ComboboxOption | undefined {
-    return this.options.find((option) => option.value === this.value);
+    return this.optionsData.find((option) => option.value === this.value);
   }
 
   private selectedLabel(): string {
@@ -427,7 +457,11 @@ export class FxCombobox extends FxElement {
     const placeholder = this.getAttribute('placeholder') ?? 'Select…';
     const disabled = this.flag('disabled');
 
-    this.options = parseOptions(this.getAttribute('options'));
+    const rawOptions = this.getAttribute('options');
+    if (rawOptions !== this.lastOptionsAttr) {
+      this.lastOptionsAttr = rawOptions;
+      if (rawOptions !== null) this.optionsData = parseOptions(rawOptions);
+    }
 
     this.labelEl.textContent = label;
     this.labelEl.hidden = label.length === 0;
@@ -465,12 +499,12 @@ export class FxCombobox extends FxElement {
     const filter = this.filter.trim().toLowerCase();
 
     this.visible = filter
-      ? this.options.filter(
+      ? this.optionsData.filter(
           (option) =>
             option.label.toLowerCase().includes(filter) ||
             (option.description ?? '').toLowerCase().includes(filter),
         )
-      : this.options.slice();
+      : this.optionsData.slice();
 
     if (this.visible.length === 0) {
       const empty = document.createElement('div');

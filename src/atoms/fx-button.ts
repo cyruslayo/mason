@@ -266,6 +266,9 @@ export class FxButton extends FxElement {
     this.button.addEventListener('keydown', this.onKeyDown);
     this.button.addEventListener('keyup', this.onKeyUp);
     this.button.addEventListener('blur', this.onBlur);
+    // A programmatic `host.click()` bypasses the internal button; block it too
+    // so a loading button can never double-submit.
+    this.addEventListener('click', this.onHostClick, true);
 
     this.setAttribute('variant', this.safeVariant());
     this.setAttribute('size', this.safeSize());
@@ -283,6 +286,26 @@ export class FxButton extends FxElement {
       : 'primary';
   }
 
+  public get disabled(): boolean {
+    return this.flag('disabled');
+  }
+
+  public set disabled(next: boolean) {
+    this.toggleAttribute('disabled', next);
+  }
+
+  /**
+   * Reflected busy state. Loading keeps the button focusable (no native
+   * `disabled`) and blocks activation until it flips back to false.
+   */
+  public get loading(): boolean {
+    return this.flag('loading');
+  }
+
+  public set loading(next: boolean) {
+    this.toggleAttribute('loading', next);
+  }
+
   private safeSize(): ButtonSize {
     const raw = this.getAttribute('size');
     return SIZES.includes(raw as ButtonSize) ? (raw as ButtonSize) : 'md';
@@ -295,7 +318,9 @@ export class FxButton extends FxElement {
     const loading = this.flag('loading');
     const inert = disabled || loading;
 
-    this.button.disabled = inert;
+    // Loading must stay focusable: native `disabled` would eject keyboard focus
+    // to <body> mid-save. Only a genuine `disabled` uses the native attribute.
+    this.button.disabled = disabled;
     this.button.setAttribute('aria-busy', String(loading));
     this.button.setAttribute('aria-disabled', String(inert));
     this.button.dataset.variant = this.safeVariant();
@@ -382,6 +407,13 @@ export class FxButton extends FxElement {
   };
 
   private onKeyDown = (event: KeyboardEvent): void => {
+    if (this.flag('loading') && !this.flag('disabled')) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+      return;
+    }
     if (this.isInert()) return;
     if (event.key !== 'Enter' && event.key !== ' ') return;
     if (event.repeat) return;
@@ -390,13 +422,32 @@ export class FxButton extends FxElement {
     this.press();
   };
 
-  private onKeyUp = (): void => {
+  private onKeyUp = (event: KeyboardEvent): void => {
+    if (this.flag('loading') && !this.flag('disabled')) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        // Space synthesises its click on keyup; kill it before it escapes.
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+      return;
+    }
     this.pressed = false;
   };
 
-  private onClick = (): void => {
+  private onClick = (event: MouseEvent): void => {
+    if (this.flag('loading') && !this.flag('disabled')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
     if (this.isInert()) return;
     playTick();
+  };
+
+  private onHostClick = (event: MouseEvent): void => {
+    if (!(this.flag('loading') && !this.flag('disabled'))) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
   };
 
   private onBlur = (): void => {

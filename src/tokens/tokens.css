@@ -21,6 +21,8 @@
   --fx-success-text: #166534;
   --fx-warning-text: #92400e;
   --fx-danger-text: #b91c1c;
+  --fx-info: #0891b2;
+  --fx-info-text: #0e7490;
 
   /* Agent-state semantics (light). Literal defaults; OKLCH derives below. */
   --fx-agent-thinking: rgba(79, 70, 229, 0.6);
@@ -91,6 +93,8 @@
   --fx-success-text: #4ade80;
   --fx-warning-text: #fbbf24;
   --fx-danger-text: #f87171;
+  --fx-info: #0891b2;
+  --fx-info-text: #22d3ee;
 
   /* Agent-state semantics (dark). Literal defaults; OKLCH derives below. */
   --fx-agent-thinking: rgba(79, 70, 229, 0.65);

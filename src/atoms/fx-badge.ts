@@ -1,4 +1,16 @@
 import { FxElement } from './base';
+import { setAttr } from './form-utils';
+
+export type BadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info';
+
+const TONES: readonly BadgeTone[] = [
+  'neutral',
+  'accent',
+  'success',
+  'warning',
+  'danger',
+  'info',
+];
 
 const styles = `
   :host {
@@ -46,6 +58,44 @@ const styles = `
     --_fg: var(--fx-danger-text, var(--fx-danger));
     --_bg: color-mix(in oklch, var(--fx-danger) 12%, var(--fx-surface));
     --_bd: color-mix(in oklch, var(--fx-danger) 28%, var(--fx-surface));
+  }
+
+  /* Semantic tones are placed after variant so an explicit tone wins when
+     both are present; neutral reproduces the default badge exactly. */
+  :host([tone="neutral"]) {
+    --_fg: var(--fx-ink);
+    --_bg: color-mix(in oklch, var(--fx-ink) 8%, var(--fx-surface));
+    --_bd: var(--fx-border);
+  }
+
+  :host([tone="accent"]) {
+    --_fg: var(--fx-accent-text, var(--fx-accent));
+    --_bg: color-mix(in oklch, var(--fx-accent) 12%, var(--fx-surface));
+    --_bd: color-mix(in oklch, var(--fx-accent) 28%, var(--fx-surface));
+  }
+
+  :host([tone="success"]) {
+    --_fg: var(--fx-success-text, var(--fx-success));
+    --_bg: color-mix(in oklch, var(--fx-success) 12%, var(--fx-surface));
+    --_bd: color-mix(in oklch, var(--fx-success) 28%, var(--fx-surface));
+  }
+
+  :host([tone="warning"]) {
+    --_fg: var(--fx-warning-text, #92400e);
+    --_bg: color-mix(in oklch, #f59e0b 12%, var(--fx-surface));
+    --_bd: color-mix(in oklch, #f59e0b 30%, var(--fx-surface));
+  }
+
+  :host([tone="danger"]) {
+    --_fg: var(--fx-danger-text, var(--fx-danger));
+    --_bg: color-mix(in oklch, var(--fx-danger) 12%, var(--fx-surface));
+    --_bd: color-mix(in oklch, var(--fx-danger) 28%, var(--fx-surface));
+  }
+
+  :host([tone="info"]) {
+    --_fg: var(--fx-info-text, var(--fx-info));
+    --_bg: color-mix(in oklch, var(--fx-info) 12%, var(--fx-surface));
+    --_bd: color-mix(in oklch, var(--fx-info) 28%, var(--fx-surface));
   }
 
   .badge {
@@ -96,10 +146,20 @@ export class FxBadge extends FxElement {
   static override readonly delegatesFocus: boolean = false;
 
   static get observedAttributes(): string[] {
-    return ['dot'];
+    return ['dot', 'tone'];
   }
 
   private dot!: HTMLSpanElement;
+
+  /** Semantic color meaning; independent from `variant`'s visual treatment. */
+  public get tone(): BadgeTone {
+    const raw = this.getAttribute('tone');
+    return TONES.includes(raw as BadgeTone) ? (raw as BadgeTone) : 'neutral';
+  }
+
+  public set tone(next: BadgeTone) {
+    setAttr(this, 'tone', next);
+  }
 
   protected styles(): string {
     return styles;

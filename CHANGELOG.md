@@ -2,6 +2,24 @@
 
 All notable changes to `mason-design-system` are documented in this file.
 
+## [1.4.8] - 2026-12-10
+
+### Added
+- **`fx-tabs` Manual Activation & `label` (`src/molecules/fx-tabs.ts`):** `activation="automatic" | "manual"` (default `automatic`). Manual mode moves roving focus with `ArrowLeft`/`ArrowRight`/`Home`/`End` without changing `value`, moving the active panel, or emitting `fx-change`; `Enter`/`Space` selects and emits. `label` is reflected to `aria-label` on the internal `role="tablist"` (never `title=`).
+- **`fx-combobox` Live `options` Property (`src/molecules/fx-combobox.ts`):** Exported `ComboboxOption`; `el.options = [{ value, label }]` updates and re-renders immediately, and the getter returns the same array whether populated via property or the JSON attribute. Pre-upgrade property assignments are replayed through the setter.
+- **`fx-list-item` `slot="actions"` (`src/molecules/fx-list-item.ts`):** Interactive rows promote their trailing group to a sibling of the primary region when actions exist, so action controls never nest inside the row (zero nested buttons) and their clicks/keys cannot fire `fx-select`. Action targets keep `var(--fx-ring)` and >= 44px row clearance.
+- **`fx-checkbox` `description` + `slot="description"` (`src/atoms/fx-checkbox.ts`):** Muted helper text renders under the label and is wired through a stable `aria-describedby` ID on the internal checkbox; existing error IDs are preserved and never overwritten.
+- **`fx-empty-state` Icon Opt-Out & Library (`src/molecules/fx-empty-state.ts`):** `icon="none"` / `icon=""` (and omitting `icon`) renders zero icon elements and zero gap; `icon-library` / `iconLibrary` forwards to the internal `<fx-icon library="...">` (e.g. `zynra`). `slot="visual"` still replaces the built-in glyph.
+- **`fx-badge` `tone` (`src/atoms/fx-badge.ts`, `src/tokens/tokens.css`):** `tone="neutral" | "accent" | "success" | "warning" | "danger" | "info"` (default `neutral`) composes with the existing `variant` attribute. Added `--fx-info` / `--fx-info-text` semantic tokens in Light and Dark. Measured Light text ratios: neutral 15.09, accent 11.51, success 6.19, warning 6.38, danger 5.51, info 4.57. Dark: 16.78 / 6.72 / 10.39 / 10.50 / 6.61 / 10.06 — all >= 4.5:1.
+
+### Fixed
+- **`fx-button` Loading Keeps Focus (`src/atoms/fx-button.ts`):** `loading` no longer sets the native `disabled` attribute (which ejected keyboard focus to `<body>` mid-save). Instead the inner button gets `aria-disabled="true"` + `aria-busy="true"`, stays focusable, and blocks click/`Enter`/`Space`/submit with `preventDefault()` + `stopImmediatePropagation()`. `disabled` retains its original native behavior. Focus and `var(--fx-ring)` survive `loading: false -> true -> false` across `primary`, `secondary`, `ghost`, and `danger`. Added reflected `loading` / `disabled` properties.
+- **`fx-select` Empty-String Options (`src/molecules/fx-select.ts`):** `{ value: "", label: "All" }` is treated as a real selection: the trigger shows its label (not the placeholder), the listbox option is `aria-selected="true"`, and mouse/keyboard selection emits `fx-change` with `{ value: "" }` including the first pick from an initially empty value.
+- **Manifest `agent-state` Typing (`scripts/generate-manifests.mjs`):** `agent-state` is now emitted as the exact string union `'idle' | 'thinking' | 'streaming' | 'updated' | 'needs-approval'` (never `boolean`, default `idle`) across `dist/custom-elements.json`, MCP `get_component`, and `dist/llms.txt`; the `dist/entries/*.d.ts` / React types already expose `AgentState`.
+
+### Tests
+- **`tests/wave4-ergonomics.test.mjs`:** Permanent static + real-Chromium coverage for all nine fixes at `390x844` and `1440x900` in Light and Dark, including focus retention, empty-option events, manual tabs, options property parity, zero nested list buttons, checkbox `aria-describedby`, icon suppression/library forwarding, badge contrast, and manifest enums.
+
 ## [1.4.7] - 2026-12-09
 
 ### Added

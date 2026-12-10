@@ -1,11 +1,13 @@
 import { gsap } from 'gsap';
 
 import { FxElement } from '../atoms/base';
+import { setAttr } from '../atoms/form-utils';
 import { playTick } from '../tokens/audio';
 import { MOTION, duration, prefersReducedMotion } from '../tokens/motion';
 import { SpringValue } from '../tokens/physics';
 
 type TabVariant = 'segmented' | 'underline';
+type TabActivation = 'automatic' | 'manual';
 
 interface TabItem {
   value: string;
@@ -18,6 +20,7 @@ interface Rect {
 }
 
 const VARIANTS: readonly TabVariant[] = ['segmented', 'underline'];
+const ACTIVATIONS: readonly TabActivation[] = ['automatic', 'manual'];
 
 const parseItems = (raw: string | null): TabItem[] => {
   if (!raw) return [];
@@ -204,7 +207,7 @@ export class FxTabs extends FxElement {
   static override readonly delegatesFocus: boolean = false;
 
   static get observedAttributes(): string[] {
-    return ['value', 'variant', 'items', 'disabled'];
+    return ['value', 'variant', 'items', 'disabled', 'activation', 'label'];
   }
 
   private bar!: HTMLDivElement;
@@ -282,6 +285,26 @@ export class FxTabs extends FxElement {
     this.setAttribute('value', next);
   }
 
+  /** `automatic` (default) selects on arrow keys; `manual` only moves focus. */
+  public get activation(): TabActivation {
+    const raw = this.getAttribute('activation');
+    return ACTIVATIONS.includes(raw as TabActivation) ? (raw as TabActivation) : 'automatic';
+  }
+
+  public set activation(next: TabActivation) {
+    setAttr(this, 'activation', next);
+  }
+
+  /** Accessible name for the `role="tablist"` element (never sets `title`). */
+  public get label(): string {
+    return this.getAttribute('label') ?? '';
+  }
+
+  public set label(next: string) {
+    if (next) this.setAttribute('label', next);
+    else this.removeAttribute('label');
+  }
+
   protected sync(): void {
     if (!this.bar) return;
 
@@ -296,6 +319,10 @@ export class FxTabs extends FxElement {
 
     this.activeIndex = index;
     this.applyState(index);
+
+    const label = this.label;
+    if (label) this.tablist.setAttribute('aria-label', label);
+    else this.tablist.removeAttribute('aria-label');
 
     const nextValue = this.tabs[index]?.dataset.value ?? '';
     const changed = this.didInit && nextValue !== this.lastValue;
@@ -404,6 +431,16 @@ export class FxTabs extends FxElement {
   private isDisabled(index: number): boolean {
     const tab = this.tabs[index];
     return !tab || tab.hasAttribute('disabled') || tab.getAttribute('aria-disabled') === 'true';
+  }
+
+  /** Move roving focus (manual activation) without selecting or emitting. */
+  private roveFocus(index: number): void {
+    const tab = this.tabs[index];
+    if (!tab || this.flag('disabled') || this.isDisabled(index)) return;
+    this.tabs.forEach((candidate, i) => {
+      candidate.tabIndex = i === index ? 0 : -1;
+    });
+    tab.focus();
   }
 
   private select(index: number, focus: boolean): void {
@@ -574,25 +611,30 @@ export class FxTabs extends FxElement {
       (tab) => tab === event.target || tab === this.root.activeElement,
     );
     const current = focused >= 0 ? focused : this.activeIndex;
+    const manual = this.activation === 'manual';
 
     switch (event.key) {
       case 'ArrowRight':
       case 'ArrowDown':
         event.preventDefault();
-        this.select(this.step(current, 1), true);
+        if (manual) this.roveFocus(this.step(current, 1));
+        else this.select(this.step(current, 1), true);
         break;
       case 'ArrowLeft':
       case 'ArrowUp':
         event.preventDefault();
-        this.select(this.step(current, -1), true);
+        if (manual) this.roveFocus(this.step(current, -1));
+        else this.select(this.step(current, -1), true);
         break;
       case 'Home':
         event.preventDefault();
-        this.select(this.step(-1, 1), true);
+        if (manual) this.roveFocus(this.step(-1, 1));
+        else this.select(this.step(-1, 1), true);
         break;
       case 'End':
         event.preventDefault();
-        this.select(this.step(0, -1), true);
+        if (manual) this.roveFocus(this.step(0, -1));
+        else this.select(this.step(0, -1), true);
         break;
       case 'Enter':
       case ' ': {

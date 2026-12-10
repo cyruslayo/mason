@@ -125,11 +125,34 @@ const styles = `
     display: none;
   }
 
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .description {
+    font-size: var(--fx-text-xs, 0.6875rem);
+    line-height: 1.4;
+    color: var(--fx-text-muted, var(--fx-ink-muted));
+    letter-spacing: 0.01em;
+  }
+
+  .description[hidden] {
+    display: none;
+  }
+
+  .description-text:empty {
+    display: none;
+  }
+
   :host([disabled]) .control {
     opacity: 0.45;
   }
 
-  :host([disabled]) .label {
+  :host([disabled]) .label,
+  :host([disabled]) .description {
     opacity: 0.45;
     cursor: not-allowed;
   }
@@ -145,12 +168,18 @@ const content = `
       <span class="dash" part="dash" aria-hidden="true"></span>
     </span>
   </button>
-  <span class="label" part="label"></span>
+  <span class="text" part="text">
+    <span class="label" part="label"></span>
+    <span class="description" part="description" hidden>
+      <span class="description-text"></span>
+      <slot name="description"></slot>
+    </span>
+  </span>
 `;
 
 export class FxCheckbox extends FxElement {
   static get observedAttributes(): string[] {
-    return ['checked', 'indeterminate', 'disabled', 'label'];
+    return ['checked', 'indeterminate', 'disabled', 'label', 'description'];
   }
 
   private control!: HTMLButtonElement;
@@ -159,7 +188,11 @@ export class FxCheckbox extends FxElement {
   private tickPath!: SVGPathElement;
   private dash!: HTMLSpanElement;
   private labelEl!: HTMLSpanElement;
+  private descriptionEl!: HTMLSpanElement;
+  private descriptionTextEl!: HTMLSpanElement;
+  private descriptionSlot!: HTMLSlotElement;
   private labelId = '';
+  private descriptionId = '';
   private lastState: CheckState = 'unchecked';
   private didInit = false;
 
@@ -178,18 +211,33 @@ export class FxCheckbox extends FxElement {
     this.tickPath = this.query<SVGPathElement>('.tick-path');
     this.dash = this.query<HTMLSpanElement>('.dash');
     this.labelEl = this.query<HTMLSpanElement>('.label');
+    this.descriptionEl = this.query<HTMLSpanElement>('.description');
+    this.descriptionTextEl = this.query<HTMLSpanElement>('.description-text');
+    this.descriptionSlot = this.query<HTMLSlotElement>('slot[name="description"]');
 
     uid += 1;
     this.labelId = `fx-checkbox-label-${uid}`;
+    this.descriptionId = `fx-checkbox-description-${uid}`;
     this.labelEl.id = this.labelId;
+    this.descriptionEl.id = this.descriptionId;
 
     this.control.addEventListener('click', this.onClick);
     this.control.addEventListener('keydown', this.onKeyDown);
     this.labelEl.addEventListener('click', this.onLabelClick);
+    this.descriptionSlot.addEventListener('slotchange', this.onDescriptionSlotChange);
   }
 
   public get value(): string {
     return this.getAttribute('value') ?? 'on';
+  }
+
+  public get description(): string {
+    return this.getAttribute('description') ?? '';
+  }
+
+  public set description(next: string) {
+    if (next) this.setAttribute('description', next);
+    else this.removeAttribute('description');
   }
 
   protected sync(): void {
@@ -208,6 +256,29 @@ export class FxCheckbox extends FxElement {
 
     this.labelEl.textContent = label;
     this.labelEl.hidden = label.length === 0;
+
+    const description = this.getAttribute('description') ?? '';
+    const hasSlottedDescription = this.descriptionSlot
+      .assignedNodes({ flatten: true })
+      .some((node) => node.nodeType === 1 || (node.textContent ?? '').trim().length > 0);
+    const hasDescription = description.length > 0 || hasSlottedDescription;
+
+    this.descriptionTextEl.textContent = description;
+    this.descriptionEl.hidden = !hasDescription;
+
+    if (hasDescription) {
+      const ids = (this.control.getAttribute('aria-describedby') ?? '')
+        .split(/\s+/)
+        .filter((id) => id.length > 0 && id !== this.descriptionId);
+      ids.unshift(this.descriptionId);
+      this.control.setAttribute('aria-describedby', ids.join(' '));
+    } else {
+      const ids = (this.control.getAttribute('aria-describedby') ?? '')
+        .split(/\s+/)
+        .filter((id) => id.length > 0 && id !== this.descriptionId);
+      if (ids.length > 0) this.control.setAttribute('aria-describedby', ids.join(' '));
+      else this.control.removeAttribute('aria-describedby');
+    }
 
     if (label) {
       this.control.setAttribute('aria-labelledby', this.labelId);
@@ -326,6 +397,10 @@ export class FxCheckbox extends FxElement {
 
   private onLabelClick = (): void => {
     this.toggle();
+  };
+
+  private onDescriptionSlotChange = (): void => {
+    this.sync();
   };
 }
 

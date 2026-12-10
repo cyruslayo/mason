@@ -28,6 +28,7 @@ import type {
   ToastPosition,
 } from '../molecules/fx-toast-stack';
 import { FxCombobox } from '../molecules/fx-combobox';
+import type { ComboboxOption } from '../molecules/fx-combobox';
 import { FxFormField } from '../molecules/fx-form-field';
 import { FxRating } from '../molecules/fx-rating';
 import { FxSearchInput } from '../molecules/fx-search-input';
@@ -151,6 +152,7 @@ export type {
   SelectMobileSheet,
   SelectOption,
   SelectSize,
+  ComboboxOption,
   ConfirmDialogOptions,
   ConfirmDialogVariant,
   DescriptionBadgeVariant,

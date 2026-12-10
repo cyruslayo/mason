@@ -226,7 +226,17 @@ function extractBalancedBlock(source, openBraceIndex) {
   return source.slice(openBraceIndex + 1);
 }
 
+const AGENT_STATE_ENUM =
+  "'idle' | 'thinking' | 'streaming' | 'updated' | 'needs-approval'";
+
 function inferAttributeMeta(attrName, rawSource) {
+  // `agent-state` is a semantic string enum. The `hasAttribute('agent-state')`
+  // guard inside syncAgentState() controls the default, not the value type, so
+  // the generic boolean inference below must never see it.
+  if (attrName === 'agent-state') {
+    return { name: attrName, type: AGENT_STATE_ENUM, default: 'idle' };
+  }
+
   const meta = { name: attrName, type: 'string' };
 
   const boolHasAttr = new RegExp(`hasAttribute\\(\\s*['"]${attrName}['"]\\s*\\)`);
@@ -468,6 +478,76 @@ const COMPONENT_DOCS = {
   'fx-button': {
     attributes: {
       variant: '`primary` (default) | `secondary` | `ghost` | `danger`.',
+      loading:
+        'Keeps focus on the button while busy: uses `aria-disabled` + `aria-busy` (never native `disabled`) and blocks click/Enter/Space/submit.',
+    },
+  },
+  'fx-badge': {
+    attributes: {
+      tone:
+        'Semantic color: `neutral` (default) | `accent` | `success` | `warning` | `danger` | `info`. Composes with `variant`; an explicit `tone` wins.',
+    },
+  },
+  'fx-checkbox': {
+    attributes: {
+      description:
+        'Secondary helper text rendered under the label and wired to the internal checkbox via `aria-describedby`.',
+    },
+    slots: {
+      description:
+        'Rich description content rendered under the label (combined with `description` in `aria-describedby`).',
+    },
+  },
+  'fx-empty-state': {
+    attributes: {
+      icon:
+        'Icon name for the built-in visual. Omit or set `icon="none"` / `icon=""` to render no icon (and no empty gap).',
+      'icon-library':
+        'Optional icon library forwarded to the internal `<fx-icon library="...">` (for example `zynra`).',
+    },
+  },
+  'fx-list-item': {
+    slots: {
+      actions:
+        'Trailing action controls. On interactive rows these render outside the primary interactive region, so action clicks never trigger the row.',
+    },
+  },
+  'fx-select': {
+    attributes: {
+      options:
+        'JSON array of `{ value, label, description?, icon?, disabled?, group? }`. `value: ""` is a real option and renders its label instead of the placeholder.',
+    },
+  },
+  'fx-tabs': {
+    attributes: {
+      activation:
+        '`automatic` (default) selects on arrow keys. `manual` moves roving focus only; Enter/Space selects and emits `fx-change`.',
+      label: 'Accessible name applied to the internal `role="tablist"` (never `title=`).',
+    },
+  },
+  'fx-card': {
+    attributes: {
+      'agent-state': `Agent lifecycle: ${AGENT_STATE_ENUM}.`,
+    },
+  },
+  'fx-surface': {
+    attributes: {
+      'agent-state': `Agent lifecycle: ${AGENT_STATE_ENUM}.`,
+    },
+  },
+  'fx-stat-card': {
+    attributes: {
+      'agent-state': `Agent lifecycle: ${AGENT_STATE_ENUM}.`,
+    },
+  },
+  'fx-chart': {
+    attributes: {
+      'agent-state': `Agent lifecycle: ${AGENT_STATE_ENUM}.`,
+    },
+  },
+  'fx-data-table': {
+    attributes: {
+      'agent-state': `Agent lifecycle: ${AGENT_STATE_ENUM}.`,
     },
   },
   'fx-bottom-nav': {
@@ -780,7 +860,8 @@ function classifyTokenGroup(name) {
     name === '--fx-on-danger' ||
     name.startsWith('--fx-danger') ||
     name.startsWith('--fx-success') ||
-    name.startsWith('--fx-warning')
+    name.startsWith('--fx-warning') ||
+    name.startsWith('--fx-info')
   ) {
     return 'semantic';
   }
@@ -1022,6 +1103,35 @@ function buildLlmsTxt(manifest, tagMap, templates) {
   );
   lines.push(
     '- `<fx-button variant="danger">` uses `var(--fx-danger)` with `var(--fx-on-danger)` (4.79:1 Light and Dark) and composes `var(--fx-ring)` on `:focus-visible`.',
+  );
+  lines.push('');
+  lines.push('## Forms, Tabs & List Actions');
+  lines.push(
+    '- `<fx-button loading>` keeps keyboard focus: it sets `aria-disabled="true"` + `aria-busy="true"` instead of native `disabled`, and blocks click/Enter/Space/submit until loading ends.',
+  );
+  lines.push(
+    '- `<fx-select>` accepts `{ value: "", label: "All" }` as a real option; selecting it renders its label (not the placeholder) and emits `fx-change` with `{ value: "" }`.',
+  );
+  lines.push(
+    '- `<fx-tabs activation="manual" label="Report sections">` moves roving focus with Arrow/Home/End without changing `value`; Enter/Space selects. `label` sets `aria-label` on `role="tablist"`.',
+  );
+  lines.push(
+    '- `<fx-combobox>` exposes a live `options` property (`el.options = [{ value, label }]`) in addition to the JSON `options` attribute; both read back through the same getter.',
+  );
+  lines.push(
+    '- `<fx-list-item interactive>` renders `slot="actions"` outside its primary interactive region: zero nested buttons, action clicks never trigger the row, and both targets keep `var(--fx-ring)`.',
+  );
+  lines.push(
+    '- `<fx-checkbox description="...">` (or `<span slot="description">`) renders muted helper text and wires it through `aria-describedby` on the internal checkbox.',
+  );
+  lines.push(
+    '- `<fx-empty-state icon="none">` / `icon=""` renders no icon and no gap; omit `icon` for the same clean layout. `icon-library="zynra"` forwards to the internal `<fx-icon>`.',
+  );
+  lines.push(
+    '- `<fx-badge tone="neutral|accent|success|warning|danger|info">` is independent from `variant` and meets >= 4.5:1 text contrast in Light and Dark.',
+  );
+  lines.push(
+    '- `agent-state` is the string enum `\'idle\' | \'thinking\' | \'streaming\' | \'updated\' | \'needs-approval\'` (never boolean) on `<fx-card>`, `<fx-surface>`, `<fx-stat-card>`, `<fx-chart>`, and `<fx-data-table>`.',
   );
   lines.push('');
   lines.push('## CLI & MCP Commands');
